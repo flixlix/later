@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.14.2"
 
 [[package]]
@@ -1217,11 +1217,11 @@ wheels = [
 
 [[package]]
 name = "home-assistant-frontend"
-version = "20260930.5"
+version = "20261125.3"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/c1/0d/e8bf54c2ef163a668b9dbcf1cfff9d4aba4a07c576b12f89b5f43ec9c7c1/home_assistant_frontend-20260930.5.tar.gz", hash = "sha256:e336712f66687f5b3e0643fdd31bdf4b946b47f08f7f94d9f9e599a40df29473", size = 109917155, upload-time = "2026-10-23T13:24:22.127Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6d/99/ae4be302b543cacc0d909c4086c33f282d7cc18e77cb2cbde31d59e1e5fe/home_assistant_frontend-20261125.3.tar.gz", hash = "sha256:d684d63a5d6d2a1b72a5c0a3e94f08b1d30f8c1bd4d19d04f023811ff2910bde", size = 118084176, upload-time = "2026-12-02T09:26:07.613Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d8/d1/e02a835dd5840c5219c4934db265e395a661a7882e0b68c96c1589d3c2d2/home_assistant_frontend-20260930.5-py3-none-any.whl", hash = "sha256:9cc03b3d2a43e93c6e57cc20b322c98cce61be7a35d7c1df1021e279d22d1f9b", size = 110686791, upload-time = "2026-10-23T13:24:17.338Z" },
+    { url = "https://files.pythonhosted.org/packages/81/17/d38b5278b34fcb1f972110e9dfbc590204b3f3f3df151aa7d1f4b49a7cf7/home_assistant_frontend-20261125.3-py3-none-any.whl", hash = "sha256:52a81f20bbcee604970b578c1cc23d6f2cbb270a45b586e4d47a3649a2b770b6", size = 118941040, upload-time = "2026-12-02T09:26:00.42Z" },
 ]
 
 [[package]]
@@ -1393,6 +1393,7 @@ wheels = [
 name = "later"
 version = "0.0.0"
 source = { virtual = "." }
+default-groups = ["lint", "test"]
 
 [package.dev-dependencies]
 lint = [
@@ -1408,7 +1409,7 @@ test = [
 [package.metadata.requires-dev]
 lint = [{ name = "ruff", specifier = "==0.17.6" }]
 test = [
-    { name = "home-assistant-frontend", specifier = "==20260930.5" },
+    { name = "home-assistant-frontend", specifier = "==20261125.3" },
     { name = "pytest-homeassistant-custom-component", specifier = "==0.13.375" },
 ]
 
