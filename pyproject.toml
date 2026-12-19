@@ -15,7 +15,7 @@ test = [
   # Needed by frontend, a dependency of later; the version that homeassistant pins.
   "home-assistant-frontend==20260930.5",
 ]
-lint = ["ruff==0.17.6"]
+lint = ["ruff==0.17.7"]
 
 [tool.uv]
 package = false
