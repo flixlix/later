@@ -15,4 +15,4 @@ entities: # optional, the only entities to choose from; the first is preselected
   - switch.heater
 ```
 
-Built with `pnpm build:integration` into `custom_components/later/www/later-card.js`.
+Built with `pnpm build:integration` into `custom_components/later/www/later-card.js`, which is not in git: the release workflow builds it.

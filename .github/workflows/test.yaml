@@ -46,11 +46,8 @@ jobs:
       - name: Build card (fails on syntax older browsers cannot parse)
         run: pnpm build:card
 
-      - name: Bundled card matches its source
-        run: |
-          pnpm build:integration
-          git diff --exit-code -- custom_components/later/www \
-            || (echo "Run pnpm build:integration and commit custom_components/later/www/later-card.js" && exit 1)
+      - name: Build later.zip, as a release does
+        run: pnpm build:zip
 
       - name: Build docs site
         run: pnpm --filter @later/web build
