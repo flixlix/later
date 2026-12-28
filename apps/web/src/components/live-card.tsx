@@ -12,7 +12,12 @@ import { cx } from "./docs";
 const byDueTime = (a: { run_at: string }, b: { run_at: string }) =>
   a.run_at.localeCompare(b.run_at);
 
-export type LiveCardConfig = { type: "custom:later-card"; title?: string; entity?: string };
+export type LiveCardConfig = {
+  type: "custom:later-card";
+  title?: string;
+  entity?: string;
+  entities?: string[];
+};
 
 // Lit and the card only run in the browser; load them after hydration.
 const loadCard = () =>
@@ -77,7 +82,7 @@ const loadCard = () =>
             {
               entity_id: "climate.office",
               service: "climate.set_temperature",
-              data: { temperature: 17 },
+              data: { hvac_mode: "heat", temperature: 17 },
             },
             150,
             now
@@ -85,6 +90,7 @@ const loadCard = () =>
           pending({ service: "script.holiday_lights", name: "Holiday lights" }, 60 * 13, now),
         ].toSorted(byDueTime)
       );
+      later.lastActive = { "climate.office": { hvac_mode: "heat", temperature: 21 } };
       const hass = fakeHass({
         websocket: later,
         states: DEMO_ENTITIES,
@@ -111,6 +117,7 @@ export function LiveCard({ config, className }: { config: LiveCardConfig; classN
   const [error, setError] = useState<string>();
   const scheme = useScheme();
   const { title, entity } = config;
+  const entities = config.entities?.join(",");
 
   useEffect(() => {
     const abort = new AbortController();
@@ -118,7 +125,9 @@ export function LiveCard({ config, className }: { config: LiveCardConfig; classN
       try {
         const create = await loadCard();
         if (!abort.signal.aborted) {
-          setMounted(create({ type: "custom:later-card", title, entity }));
+          setMounted(
+            create({ type: "custom:later-card", title, entity, entities: entities?.split(",") })
+          );
         }
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : String(cause));
@@ -126,7 +135,7 @@ export function LiveCard({ config, className }: { config: LiveCardConfig; classN
     }
     void mount();
     return () => abort.abort();
-  }, [title, entity]);
+  }, [title, entity, entities]);
 
   useEffect(() => {
     if (mounted && host.current) {

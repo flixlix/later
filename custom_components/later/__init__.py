@@ -4,6 +4,7 @@ A schedule calls one service at its due time, then deletes itself. Schedules liv
 `.storage/later.storage`; missed ones run once shortly after startup.
 """
 
+from dataclasses import dataclass
 import logging
 from pathlib import Path
 
@@ -35,6 +36,7 @@ from .const import (
     SOURCE_SERVICE,
     STARTUP_DELAY,
 )
+from .last_active import LastActiveClimates
 from .schedules import Schedules
 from .schema import ADD_SCHEMA
 from .store import ScheduleStore
@@ -46,7 +48,16 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 CARD_FILE = Path(__file__).parent / "www" / "later-card.js"
 
-type LaterConfigEntry = ConfigEntry[Schedules]
+
+@dataclass
+class LaterData:
+    """What a loaded Later entry runs."""
+
+    schedules: Schedules
+    last_active: LastActiveClimates
+
+
+type LaterConfigEntry = ConfigEntry[LaterData]
 
 ID_SCHEMA = vol.Schema({vol.Required(ATTR_ID): cv.string})
 
@@ -64,7 +75,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: LaterConfigEntry) -> boo
     store = ScheduleStore(hass)
     await store.async_load()
     schedules = Schedules(hass, store)
-    entry.runtime_data = schedules
+    last_active = LastActiveClimates(hass)
+    await last_active.async_load()
+    entry.runtime_data = LaterData(schedules, last_active)
+    entry.async_on_unload(last_active.async_start())
 
     @callback
     def _after_start(_hass: HomeAssistant) -> None:
@@ -90,7 +104,7 @@ def _schedules(hass: HomeAssistant) -> Schedules:
             translation_domain=DOMAIN,
             translation_key="not_loaded",
         )
-    return entries[0].runtime_data
+    return entries[0].runtime_data.schedules
 
 
 def _register_services(hass: HomeAssistant) -> None:

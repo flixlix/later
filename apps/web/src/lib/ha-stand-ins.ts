@@ -1,7 +1,6 @@
 import {
   mdiBlindsHorizontal,
   mdiCircleOutline,
-  mdiClose,
   mdiCoffeeMaker,
   mdiFan,
   mdiLightbulb,
@@ -12,102 +11,12 @@ import {
   mdiToggleSwitchOutline,
 } from "@mdi/js";
 import { type HomeAssistant } from "custom-card-helpers";
-import { css, html, LitElement, nothing, type PropertyValues } from "lit";
-import { property, query } from "lit/decorators.js";
+import { css, html, LitElement, type PropertyValues } from "lit";
+import { property } from "lit/decorators.js";
 
 // The parts of Home Assistant's frontend the card borrows and the docs have to stand in for: the
-// dialog the create form opens in, the form fields, and state icons. Styled with Home Assistant's
+// form fields and state icons. Styled with Home Assistant's
 // theme variables so they look like the real thing next to the card.
-
-/** `ha-dialog`: a modal with a close button and a title; fires `closed` when dismissed. */
-class HaDialog extends LitElement {
-  @property({ type: Boolean }) open = false;
-  @property({ attribute: false }) headerTitle = "";
-  @property({ attribute: false }) heading = "";
-  @query("dialog") private _dialog?: HTMLDialogElement;
-
-  protected updated(): void {
-    if (this.open && this._dialog && !this._dialog.open) {
-      this._dialog.showModal();
-    }
-  }
-
-  private _close = () => this._dialog?.close();
-
-  private _closed = () => {
-    this.open = false;
-    this.dispatchEvent(new Event("closed"));
-  };
-
-  private _clickBackdrop = (event: MouseEvent) => {
-    if (event.target === this._dialog) {
-      this._close();
-    }
-  };
-
-  render() {
-    return html`<dialog autofocus @close=${this._closed} @click=${this._clickBackdrop}>
-      <header>
-        <button type="button" class="close" aria-label="Close" @click=${this._close}>
-          <ha-svg-icon .path=${mdiClose}></ha-svg-icon>
-        </button>
-        <h2>${this.headerTitle || this.heading}</h2>
-      </header>
-      <div class="content"><slot></slot></div>
-    </dialog>`;
-  }
-
-  static styles = css`
-    dialog {
-      box-sizing: border-box;
-      width: min(560px, calc(100vw - 32px));
-      max-height: calc(100vh - 64px);
-      padding: 0;
-      border: none;
-      border-radius: var(--ha-border-radius-3xl, 24px);
-      background: var(--card-background-color, #fff);
-      color: var(--primary-text-color);
-      font-family: var(--ha-font-family-body, Roboto, sans-serif);
-      box-shadow: 0 8px 32px rgb(0 0 0 / 0.24);
-    }
-    dialog:focus {
-      outline: none;
-    }
-    dialog::backdrop {
-      background: rgb(0 0 0 / 0.2);
-      backdrop-filter: var(--ha-dialog-scrim-backdrop-filter, brightness(68%));
-    }
-    header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 12px 16px 4px 8px;
-    }
-    h2 {
-      margin: 0;
-      font-size: var(--ha-font-size-xl, 20px);
-      font-weight: var(--ha-font-weight-normal, 400);
-    }
-    .close {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 48px;
-      height: 48px;
-      border: none;
-      border-radius: 50%;
-      background: none;
-      color: var(--primary-text-color);
-      cursor: pointer;
-    }
-    .close:hover {
-      background: var(--ha-color-fill-neutral-quiet-hover, rgb(0 0 0 / 0.06));
-    }
-    .content {
-      padding: 8px 24px 24px;
-    }
-  `;
-}
 
 type Selector = Record<string, Record<string, unknown> | undefined>;
 type SchemaItem = { name: string; selector: Selector };
@@ -115,6 +24,17 @@ type Option = { value: string; label: string };
 
 const isOption = (value: unknown): value is Option =>
   typeof value === "object" && value !== null && "value" in value && "label" in value;
+
+const offers = (selector: Record<string, unknown>, entityId: string): boolean => {
+  const { include_entities: included, filter } = selector;
+  if (Array.isArray(included)) {
+    return included.includes(entityId);
+  }
+  if (typeof filter === "object" && filter !== null && "domain" in filter) {
+    return Array.isArray(filter.domain) && filter.domain.includes(entityId.split(".")[0]);
+  }
+  return true;
+};
 
 /** The object selector's text: one `key: value` per line, as in YAML. */
 const objectText = (value: unknown) =>
@@ -153,7 +73,7 @@ const parseObject = (text: string) =>
   );
 
 /**
- * `ha-form` with the selectors the card uses: entity, text, select, object, number, date and time.
+ * `ha-form` with the selectors the card uses: entity, text, select, object, date and time.
  * Reports changes as Home Assistant does: `value-changed` with the whole data in `detail.value`.
  */
 class HaForm extends LitElement {
@@ -177,7 +97,7 @@ class HaForm extends LitElement {
     const text = typeof value === "string" || typeof value === "number" ? String(value) : "";
     const onInput = (event: Event) => this._change(name, fieldValue(event));
     if (selector.entity) {
-      return this._entityField(text, onInput);
+      return this._entityField(text, onInput, selector.entity);
     }
     if (selector.select) {
       const options = Array.isArray(selector.select.options)
@@ -196,9 +116,6 @@ class HaForm extends LitElement {
         @change=${(event: Event) => this._change(name, parseObject(fieldValue(event)))}
       ></textarea>`;
     }
-    if (selector.number) {
-      return this._numberField(name, text, selector.number);
-    }
     if (selector.date || selector.time) {
       return html`<input
         type=${selector.date ? "date" : "time"}
@@ -209,10 +126,16 @@ class HaForm extends LitElement {
     return html`<input .value=${text} @input=${onInput} />`;
   }
 
-  private _entityField(text: string, onInput: (event: Event) => void) {
-    const entities = Object.values(this.hass?.states ?? {}).toSorted((a, b) =>
-      String(a.attributes.friendly_name).localeCompare(String(b.attributes.friendly_name))
-    );
+  private _entityField(
+    text: string,
+    onInput: (event: Event) => void,
+    selector: Record<string, unknown>
+  ) {
+    const entities = Object.values(this.hass?.states ?? {})
+      .filter((entity) => offers(selector, entity.entity_id))
+      .toSorted((a, b) =>
+        String(a.attributes.friendly_name).localeCompare(String(b.attributes.friendly_name))
+      );
     return html`<select @change=${onInput}>
       <option value="" ?selected=${!text}></option>
       ${entities.map(
@@ -222,21 +145,6 @@ class HaForm extends LitElement {
           </option>`
       )}
     </select>`;
-  }
-
-  private _numberField(name: string, text: string, options: Record<string, unknown>) {
-    const bound = (key: string) => (typeof options[key] === "number" ? String(options[key]) : "");
-    const unit = options.unit_of_measurement;
-    return html`<div class="suffixed">
-      <input
-        type="number"
-        min=${bound("min")}
-        max=${bound("max")}
-        .value=${text}
-        @input=${(event: Event) => this._change(name, Number(fieldValue(event)))}
-      />
-      <span>${typeof unit === "string" ? unit : nothing}</span>
-    </div>`;
   }
 
   render() {
@@ -293,12 +201,6 @@ class HaForm extends LitElement {
     }
     select option {
       background: var(--card-background-color);
-    }
-    .suffixed {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--secondary-text-color);
     }
   `;
 }
@@ -358,7 +260,6 @@ class HaStateIcon extends LitElement {
 /** Defined before `defineHaElements`, which then keeps these and adds the rest. */
 export function defineDocsHaElements(): void {
   const elements: [string, CustomElementConstructor][] = [
-    ["ha-dialog", HaDialog],
     ["ha-form", HaForm],
     ["ha-state-icon", HaStateIcon],
   ];

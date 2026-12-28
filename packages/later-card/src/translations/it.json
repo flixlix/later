@@ -14,39 +14,54 @@
     "load_failed": "Later non è riuscito a caricare le programmazioni: {error}",
     "not_installed": "L'integrazione Later non è installata. Questa scheda funziona solo con essa. In HACS, apri Integrazioni, aggiungi Later, riavvia Home Assistant, poi aggiungi Later in Impostazioni → Dispositivi e servizi.",
     "open_in_hacs": "Apri Later in HACS",
-    "not_set_up": "L'integrazione Later è installata ma non configurata. Aggiungila in Impostazioni → Dispositivi e servizi → Aggiungi integrazione → Later."
+    "not_set_up": "L'integrazione Later è installata ma non configurata. Aggiungila in Impostazioni → Dispositivi e servizi → Aggiungi integrazione → Later.",
+    "undo": "Annulla",
+    "close": "Chiudi"
   },
   "form": {
     "entity": "Entità",
     "action": "Azione",
-    "service": "Servizio",
     "other_service": "Altro servizio",
     "data": "Dati del servizio",
     "when": "Quando",
     "in": "Tra {duration}",
-    "custom": "Personalizzato",
-    "date_time": "Data e ora",
-    "minutes": "Minuti",
     "date": "Data",
     "time": "Ora",
     "name": "Nome (opzionale)",
-    "runs": "Viene eseguito {when}, {relative}",
     "passed": "Quell'orario è già passato",
     "save": "Salva",
     "schedule": "Programma",
-    "cancel": "Annulla"
+    "more_options": "Altre opzioni",
+    "hour": "Ora",
+    "minute": "Minuto",
+    "lower_temperature": "Abbassa la temperatura",
+    "raise_temperature": "Alza la temperatura",
+    "same_as_last": "come l'ultima volta",
+    "target": "obiettivo"
   },
   "action": {
     "turn_on": "Accendi",
     "turn_off": "Spegni",
-    "toggle": "Commuta"
+    "toggle": "Commuta",
+    "on": "Accendi",
+    "off": "Spegni",
+    "open": "Apri",
+    "close": "Chiudi",
+    "run": "Esegui",
+    "to": "{action} a {temperature}"
+  },
+  "mode": {
+    "heat": "Caldo",
+    "cool": "Freddo",
+    "heat_cool": "Caldo/freddo",
+    "auto": "Automatico",
+    "dry": "Deumidifica",
+    "fan_only": "Ventola"
   },
   "error": {
     "pick_action": "Scegli un'azione",
     "pick_entity": "Scegli un'entità",
     "pick_service": "Scegli un servizio",
-    "pick_when": "Scegli quando",
-    "whole_minutes": "I minuti devono essere un numero intero maggiore di 0",
     "pick_date_time": "Scegli una data e un'ora",
     "in_the_past": "Scegli un orario nel futuro"
   },
@@ -55,6 +70,7 @@
   },
   "editor": {
     "title": "Titolo",
+    "entities": "Entità tra cui scegliere (tutte se vuoto)",
     "entity": "Entità predefinita (preselezionata durante la programmazione)"
   }
 }

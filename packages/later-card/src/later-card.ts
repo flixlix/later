@@ -8,16 +8,19 @@ import {
   type LovelaceCardEditor,
 } from "custom-card-helpers";
 import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from "lit";
-import { property, state } from "lit/decorators.js";
+import { property, query, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
 import { assert, StructError } from "superstruct";
 import { version } from "../package.json";
+import { actionSummary } from "./actions";
 import { LaterCreateForm } from "./create-form";
 import { type Localize, localizer } from "./localize";
-import { actionSummary } from "./request";
 import { type Clock, clockLabel, msToNextMinute, relativeLabel } from "./time";
+import { LaterTimeFields } from "./time-fields";
+import { LaterTimeWheel } from "./time-wheel";
 import {
   type AddRequest,
+  type LastActive,
   type LaterCardConfig,
   laterCardConfigStruct,
   type Schedule,
@@ -40,6 +43,11 @@ registerCustomCard({
 });
 
 defineElement("later-create-form", LaterCreateForm);
+defineElement("later-time-fields", LaterTimeFields);
+defineElement("later-time-wheel", LaterTimeWheel);
+
+const PHONE = window.matchMedia("(max-width: 600px), (max-height: 500px)");
+const UNDO_MS = 8000;
 
 const INSTALL_URL =
   "https://my.home-assistant.io/redirect/hacs_repository/?owner=flixlix&repository=later&category=integration";
@@ -63,13 +71,17 @@ export class LaterCard extends LitElement implements LovelaceCard {
   @state() private _config?: LaterCardConfig;
   /** Undefined until the subscription delivers the first list. */
   @state() private _schedules?: Schedule[];
+  @state() private _lastActive: Record<string, LastActive> = {};
   @state() private _error?: WebsocketError;
+  @state() private _phone = PHONE.matches;
   /** Whether the dialog with the create form is open. */
   @state() private _creating = false;
   /** The schedule the dialog edits; undefined while creating one. */
   @state() private _editing?: Schedule;
   @state() private _now = new Date();
 
+  @query("dialog") private _dialog?: HTMLDialogElement;
+  private _pressedBackdrop = false;
   private _unsubscribe?: Promise<() => Promise<void>>;
   private _tick?: ReturnType<typeof setTimeout>;
 
@@ -102,6 +114,7 @@ export class LaterCard extends LitElement implements LovelaceCard {
   public connectedCallback(): void {
     super.connectedCallback();
     void loadHaForm();
+    PHONE.addListener(this._screenChanged);
     this._tickEachMinute();
     if (this.hass) {
       this._subscribe();
@@ -111,6 +124,7 @@ export class LaterCard extends LitElement implements LovelaceCard {
   public disconnectedCallback(): void {
     super.disconnectedCallback();
     clearTimeout(this._tick);
+    PHONE.removeListener(this._screenChanged);
     this._unsubscribe
       ?.then((unsubscribe) => unsubscribe())
       .catch((error: unknown) => {
@@ -124,7 +138,14 @@ export class LaterCard extends LitElement implements LovelaceCard {
     if (changed.has("hass") && this.hass && !this._unsubscribe && this.isConnected) {
       this._subscribe();
     }
+    if (this._dialog && !this._dialog.open) {
+      this._dialog.showModal();
+    }
   }
+
+  private _screenChanged = (): void => {
+    this._phone = PHONE.matches;
+  };
 
   /** Labels change by the minute: wake once at each minute boundary, not on an interval. */
   private _tickEachMinute(): void {
@@ -139,6 +160,9 @@ export class LaterCard extends LitElement implements LovelaceCard {
     this._unsubscribe = subscribeSchedules(this.hass, (event) => {
       this._now = new Date();
       this._schedules = event.schedules;
+      if ("last_active" in event) {
+        this._lastActive = event.last_active;
+      }
     }).catch((error: unknown) => {
       this._error = websocketError(error);
       return () => Promise.resolve();
@@ -152,22 +176,7 @@ export class LaterCard extends LitElement implements LovelaceCard {
   protected render(): TemplateResult {
     const t = this._localize;
     return html`<ha-card>
-      <div class="header">
-        <h1>${this._config?.title ?? t("card.title")}</h1>
-        ${
-          this._schedules && !this._error
-            ? html`<button
-                class="icon"
-                type="button"
-                aria-label=${t("card.schedule_action")}
-                title=${t("card.schedule_action")}
-                @click=${() => this._openForm()}
-              >
-                <ha-svg-icon .path=${mdiPlus}></ha-svg-icon>
-              </button>`
-            : nothing
-        }
-      </div>
+      <h1>${this._config?.title ?? t("card.title")}</h1>
       <div class="content">${this._renderContent()}</div>
     </ha-card>`;
   }
@@ -180,7 +189,11 @@ export class LaterCard extends LitElement implements LovelaceCard {
       return html`<p class="muted">${this._localize("card.loading")}</p>`;
     }
     return html`${this._creating ? this._renderDialog() : nothing}
-    ${this._schedules.length ? this._renderList(this._schedules) : this._renderEmpty()}`;
+      ${this._schedules.length ? this._renderList(this._schedules) : this._renderEmpty()}
+      <ha-button class="schedule" size="l" @click=${() => this._openForm()}>
+        <ha-svg-icon slot="start" .path=${mdiPlus}></ha-svg-icon>
+        ${this._localize("card.schedule_action")}
+      </ha-button>`;
   }
 
   private _renderError(error: WebsocketError) {
@@ -203,31 +216,55 @@ export class LaterCard extends LitElement implements LovelaceCard {
 
   private _renderDialog() {
     const title = this._localize(this._editing ? "card.edit_schedule" : "card.schedule_action");
-    // `headerTitle` for Home Assistant's current dialog, `heading` for the one before it.
-    return html`<ha-dialog
-      open
-      .headerTitle=${title}
-      .heading=${title}
-      @closed=${this._dialogClosed}
+    return html`<dialog
+      class=${this._phone ? "sheet" : "centred"}
+      aria-label=${title}
+      @pointerdown=${(event: Event) => {
+        this._pressedBackdrop = event.target === event.currentTarget;
+      }}
+      @click=${(event: Event) => {
+        if (this._pressedBackdrop && event.target === event.currentTarget) {
+          this._closeForm();
+        }
+      }}
+      @close=${this._closeForm}
     >
-      <later-create-form
-        .hass=${this.hass}
-        .entity=${this._config?.entity}
-        .schedule=${this._editing}
-        .clock=${clockOf(this.hass)}
-        .submit=${this._submit}
-        @closed=${this._closeForm}
-      ></later-create-form>
-    </ha-dialog>`;
+      <div class="body">
+        ${
+          this._phone
+            ? nothing
+            : html`<div class="dialog-header">
+                <button
+                  class="icon"
+                  type="button"
+                  aria-label=${this._localize("card.close")}
+                  @click=${this._closeForm}
+                >
+                  <ha-svg-icon .path=${mdiClose}></ha-svg-icon>
+                </button>
+                <h2>${title}</h2>
+              </div>`
+        }
+        <later-create-form
+          .hass=${this.hass}
+          .entity=${this._config?.entity ?? this._config?.entities?.[0]}
+          .entities=${this._config?.entities}
+          .schedule=${this._editing}
+          .pending=${this._schedules ?? []}
+          .lastActive=${this._lastActive}
+          .clock=${clockOf(this.hass)}
+          .touch=${this._phone}
+          .submit=${this._submit}
+          @closed=${this._formClosed}
+        ></later-create-form>
+      </div>
+    </dialog>`;
   }
 
   private _renderEmpty() {
     return html`<div class="empty">
       <ha-svg-icon .path=${mdiTimerOutline}></ha-svg-icon>
       <p>${this._localize("card.nothing_scheduled")}</p>
-      <ha-button appearance="filled" @click=${() => this._openForm()}>
-        ${this._localize("card.schedule_action")}
-      </ha-button>
     </div>`;
   }
 
@@ -246,10 +283,9 @@ export class LaterCard extends LitElement implements LovelaceCard {
     const t = this._localize;
     const runAt = new Date(schedule.run_at);
     const stateObj = schedule.entity_id ? this.hass.states[schedule.entity_id] : undefined;
-    const friendlyName = stateObj?.attributes.friendly_name;
-    const target =
-      typeof friendlyName === "string" ? friendlyName : (schedule.entity_id ?? undefined);
-    const summary = [actionSummary(schedule.service, t), target].filter(Boolean).join(" · ");
+    const summary = [actionSummary(schedule, t, clock.language), this._targetOf(schedule)]
+      .filter(Boolean)
+      .join(" · ");
     return html`<li class="row" data-id=${schedule.id}>
       ${
         stateObj
@@ -286,19 +322,27 @@ export class LaterCard extends LitElement implements LovelaceCard {
     </li>`;
   }
 
+  private _targetOf(schedule: Schedule): string | undefined {
+    const entityId = schedule.entity_id ?? undefined;
+    const name: unknown = entityId && this.hass.states[entityId]?.attributes.friendly_name;
+    return typeof name === "string" ? name : entityId;
+  }
+
   private _openForm = (schedule?: Schedule): void => {
     this._editing = schedule;
     this._creating = true;
   };
 
-  /** Escape, the scrim or the close button; ignores `closed` from menus inside the form. */
-  private _dialogClosed = (event: Event): void => {
+  private _formClosed = (event: Event): void => {
     if (event.target === event.currentTarget) {
       this._closeForm();
     }
   };
 
   private _closeForm = (): void => {
+    if (this._dialog?.open) {
+      this._dialog.close();
+    }
     this._creating = false;
     this._editing = undefined;
   };
@@ -306,9 +350,11 @@ export class LaterCard extends LitElement implements LovelaceCard {
   private _submit = async (request: AddRequest): Promise<void> => {
     const editing = this._editing;
     try {
-      await (editing
-        ? updateSchedule(this.hass, editing.id, request)
-        : addSchedule(this.hass, request));
+      if (editing) {
+        await updateSchedule(this.hass, editing.id, request);
+      } else {
+        this._offerUndo(await addSchedule(this.hass, request));
+      }
     } catch (error) {
       const fallback = editing
         ? this._localize("card.could_not_save", { name: editing.name })
@@ -316,6 +362,22 @@ export class LaterCard extends LitElement implements LovelaceCard {
       throw new Error(websocketError(error).message || fallback, { cause: error });
     }
   };
+
+  private _offerUndo(schedule: Schedule): void {
+    const t = this._localize;
+    const clock = clockOf(this.hass);
+    const what = [this._targetOf(schedule), actionSummary(schedule, t, clock.language)]
+      .filter(Boolean)
+      .join(": ");
+    const detail = {
+      message: `${what} · ${clockLabel(new Date(schedule.run_at), new Date(), clock)}`,
+      duration: UNDO_MS,
+      action: { text: t("card.undo"), action: () => void this._cancel(schedule.id) },
+    };
+    this.dispatchEvent(
+      Object.assign(new Event("hass-notification", { bubbles: true, composed: true }), { detail })
+    );
+  }
 
   private async _cancel(scheduleId: string): Promise<void> {
     try {
@@ -330,14 +392,9 @@ export class LaterCard extends LitElement implements LovelaceCard {
     ha-card {
       overflow: hidden;
     }
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 16px 0;
-    }
     h1 {
       margin: 0;
+      padding: 12px 16px 0;
       font-size: var(--ha-card-header-font-size, var(--ha-font-size-xl, 20px));
       font-weight: var(--ha-font-weight-normal, 400);
       color: var(--ha-card-header-color, var(--primary-text-color));
@@ -426,14 +483,78 @@ export class LaterCard extends LitElement implements LovelaceCard {
     }
     .empty {
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 8px;
-      padding: 8px 0;
+      gap: 12px;
+      min-height: 48px;
       color: var(--secondary-text-color);
     }
     .empty p {
       margin: 0;
+    }
+    .schedule {
+      display: block;
+      margin-top: 8px;
+    }
+    dialog {
+      box-sizing: border-box;
+      padding: 0;
+      border: none;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      color: var(--primary-text-color);
+      background: var(--ha-dialog-surface-background, var(--card-background-color, #fff));
+    }
+    dialog:focus {
+      outline: none;
+    }
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.4);
+    }
+    .centred {
+      width: 480px;
+      max-height: calc(100vh - 48px);
+      border-radius: var(--ha-border-radius-3xl, 24px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.24);
+    }
+    .centred .body {
+      padding: 12px 24px 0;
+    }
+    .sheet {
+      top: auto;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      max-width: 480px;
+      max-height: calc(100vh - 24px);
+      max-height: calc(100dvh - 24px);
+      margin: 0 auto;
+      border-radius: 24px 24px 0 0;
+      animation: rise 220ms cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    .sheet .body {
+      padding: 16px 16px 0;
+    }
+    @keyframes rise {
+      from {
+        transform: translateY(100%);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sheet {
+        animation: none;
+      }
+    }
+    .dialog-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 12px -8px;
+    }
+    h2 {
+      margin: 0;
+      font-size: var(--ha-font-size-xl, 20px);
+      font-weight: var(--ha-font-weight-normal, 400);
     }
     .notice {
       border-left: 4px solid var(--warning-color, #ffa600);

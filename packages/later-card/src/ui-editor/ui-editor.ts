@@ -8,6 +8,7 @@ import { type LaterCardConfig } from "../types";
 
 const SCHEMA = [
   { name: "title", selector: { text: {} } },
+  { name: "entities", selector: { entity: { multiple: true } } },
   { name: "entity", selector: { entity: {} } },
 ];
 
@@ -50,6 +51,9 @@ export class LaterCardEditor extends LitElement implements LovelaceCardEditor {
     }
     if (typeof value.entity === "string" && value.entity !== "") {
       config.entity = value.entity;
+    }
+    if (Array.isArray(value.entities) && value.entities.length > 0) {
+      config.entities = value.entities.map(String);
     }
     this._config = config;
     fireEvent(this, "config-changed", { config });

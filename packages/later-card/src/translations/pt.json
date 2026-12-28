@@ -14,39 +14,54 @@
     "load_failed": "O Later não conseguiu carregar os agendamentos: {error}",
     "not_installed": "A integração Later não está instalada. Este cartão só funciona com ela. No HACS, abra Integrações, adicione o Later, reinicie o Home Assistant e depois adicione o Later em Configuração → Dispositivos & serviços.",
     "open_in_hacs": "Abrir o Later no HACS",
-    "not_set_up": "A integração Later está instalada mas não configurada. Adicione-a em Configuração → Dispositivos & serviços → Adicionar integração → Later."
+    "not_set_up": "A integração Later está instalada mas não configurada. Adicione-a em Configuração → Dispositivos & serviços → Adicionar integração → Later.",
+    "undo": "Anular",
+    "close": "Fechar"
   },
   "form": {
     "entity": "Entidade",
     "action": "Ação",
-    "service": "Serviço",
     "other_service": "Outro serviço",
     "data": "Dados do serviço",
     "when": "Quando",
     "in": "Daqui a {duration}",
-    "custom": "Personalizado",
-    "date_time": "Data e hora",
-    "minutes": "Minutos",
     "date": "Data",
     "time": "Hora",
     "name": "Nome (opcional)",
-    "runs": "Executa {when}, {relative}",
     "passed": "Essa hora já passou",
     "save": "Guardar",
     "schedule": "Agendar",
-    "cancel": "Cancelar"
+    "more_options": "Mais opções",
+    "hour": "Hora",
+    "minute": "Minuto",
+    "lower_temperature": "Baixar a temperatura",
+    "raise_temperature": "Subir a temperatura",
+    "same_as_last": "como da última vez",
+    "target": "alvo"
   },
   "action": {
     "turn_on": "Ligar",
     "turn_off": "Desligar",
-    "toggle": "Alternar"
+    "toggle": "Alternar",
+    "on": "Ligar",
+    "off": "Desligar",
+    "open": "Abrir",
+    "close": "Fechar",
+    "run": "Executar",
+    "to": "{action} a {temperature}"
+  },
+  "mode": {
+    "heat": "Aquecer",
+    "cool": "Arrefecer",
+    "heat_cool": "Aquecer/arrefecer",
+    "auto": "Automático",
+    "dry": "Desumidificar",
+    "fan_only": "Ventoinha"
   },
   "error": {
     "pick_action": "Escolha uma ação",
     "pick_entity": "Escolha uma entidade",
     "pick_service": "Escolha um serviço",
-    "pick_when": "Escolha quando",
-    "whole_minutes": "Os minutos têm de ser um número inteiro superior a 0",
     "pick_date_time": "Escolha uma data e hora",
     "in_the_past": "Escolha uma hora no futuro"
   },
@@ -55,6 +70,7 @@
   },
   "editor": {
     "title": "Título",
+    "entities": "Entidades à escolha (todas se vazio)",
     "entity": "Entidade predefinida (pré-selecionada ao agendar)"
   }
 }

@@ -3,6 +3,7 @@ import { haValueChanged } from "@later/shared/testing/ha-events";
 import { TimeZone } from "custom-card-helpers";
 import { mountCard } from "@later/shared/testing/mount-card";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
+import { page } from "vite-plus/test/browser/context";
 import { LaterCard } from "./later-card";
 import { FakeLater, schedule } from "./testing/fake-later";
 
@@ -13,8 +14,19 @@ const hassWith = (later: FakeLater) =>
     websocket: later,
     states: {
       "switch.heater": { state: "on", attributes: { friendly_name: "Heater" } },
+      "climate.office": {
+        state: "off",
+        attributes: {
+          friendly_name: "Office",
+          hvac_modes: ["off", "heat", "cool"],
+          supported_features: 1,
+          temperature: 7,
+          target_temp_step: 0.5,
+        },
+      },
     },
     services: {
+      climate: ["set_temperature", "set_hvac_mode", "turn_on", "turn_off"],
       switch: ["turn_on", "turn_off", "toggle"],
       script: ["turn_on", "bedtime"],
     },
@@ -42,9 +54,24 @@ const form = (root: ShadowRoot) => {
   return element.shadowRoot;
 };
 
-const dialogTitle = (root: ShadowRoot): unknown => {
-  const dialog = root.querySelector("ha-dialog");
-  return dialog && "headerTitle" in dialog ? dialog.headerTitle : undefined;
+const dialogTitle = (root: ShadowRoot) => root.querySelector("dialog")?.getAttribute("aria-label");
+
+const confirmText = (root: ShadowRoot) =>
+  form(root).querySelector(".confirm")?.textContent?.replace(/\s+/g, " ").trim();
+
+const typeTime = (root: ShadowRoot, digits: string) => {
+  const fields = form(root).querySelector("later-time-fields")?.shadowRoot;
+  const [hour, minute] = fields?.querySelectorAll("input") ?? [];
+  for (const [input, value] of [
+    [hour, digits.slice(0, 2)],
+    [minute, digits.slice(2)],
+  ] as const) {
+    if (!input) {
+      throw new Error("no time fields");
+    }
+    input.value = value;
+    input.dispatchEvent(new Event("input"));
+  }
 };
 
 /** What Home Assistant's `ha-form` reports when the user picks a value. */
@@ -56,7 +83,8 @@ const pick = (formRoot: ShadowRoot, field: string, value: unknown) => {
   haForm.dispatchEvent(haValueChanged({ [field]: value }));
 };
 
-beforeEach(() => {
+beforeEach(async () => {
+  await page.viewport(1000, 800);
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(NOW);
 });
@@ -140,69 +168,128 @@ describe("pending list", () => {
   });
 });
 
+const selector = (root: ShadowRoot): unknown => {
+  const picker = form(root).querySelector('ha-form[data-field="entity_id"]');
+  return picker && "schema" in picker ? picker.schema : undefined;
+};
+
+const press = (target: Element | null) => {
+  target?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, composed: true }));
+  target?.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
+};
+
+const openForm = async (later: FakeLater, config: object = {}) => {
+  const mounted = await mount(later, config);
+  click(mounted.root, ".schedule");
+  await mounted.settle();
+  return mounted;
+};
+
 describe("creating a schedule", () => {
-  test("an empty list offers to schedule something", async () => {
-    const { root, settle } = await mount(new FakeLater());
-
-    expect(root.querySelector(".empty")?.textContent).toContain("Nothing scheduled");
-    click(root, ".empty ha-button");
-    await settle();
-
-    expect(root.querySelector("later-create-form")).not.toBeNull();
-  });
-
-  test("entity, turn off, in 30 minutes: sends the shortcut and closes the form", async () => {
+  test("heating on tomorrow at 5: only the time to pick, the rest is as it last ran", async () => {
     const later = new FakeLater();
-    const { root, settle } = await mount(later);
-    click(root, ".empty ha-button");
-    await settle();
+    later.lastActive = { "climate.office": { hvac_mode: "heat", temperature: 21.5 } };
+    const { root, settle } = await openForm(later, { entities: ["climate.office"] });
 
-    pick(form(root), "entity_id", "switch.heater");
+    typeTime(root, "0500");
     await settle();
-    click(form(root), '[data-chip="in-30"]');
-    await settle();
+    expect(form(root).querySelector(".temperature")?.textContent).toContain("same as last time");
+    expect(confirmText(root)).toBe("Heat to 21.5° · tomorrow 05:00");
     click(form(root), ".confirm");
     await settle();
 
     expect(later.sent("later/add")).toEqual([
-      { type: "later/add", entity_id: "switch.heater", action: "turn_off", in: 30 },
+      {
+        type: "later/add",
+        entity_id: "climate.office",
+        service: "climate.set_temperature",
+        data: { hvac_mode: "heat", temperature: 21.5 },
+        at: "2026-11-22 05:00",
+      },
     ]);
-    expect(root.querySelector("later-create-form")).toBeNull();
+    expect(root.querySelector("dialog")).toBeNull();
     expect(rows(root)).toHaveLength(1);
   });
 
-  test("opens in a dialog, not inside the card", async () => {
-    const { root, settle } = await mount(new FakeLater());
+  test("another mode and a warmer target", async () => {
+    const later = new FakeLater();
+    later.lastActive = { "climate.office": { hvac_mode: "heat", temperature: 21 } };
+    const { root, settle } = await openForm(later, { entity: "climate.office" });
 
-    click(root, ".empty ha-button");
+    click(form(root), '[data-choice="cool"]');
+    await settle();
+    click(form(root), 'button[aria-label="Raise temperature"]');
+    await settle();
+    expect(confirmText(root)).toBe("Cool to 21.5° · 20:00");
+    expect(form(root).querySelector(".temperature")?.textContent).not.toContain("last time");
+    click(form(root), '[data-choice="off"]');
     await settle();
 
-    expect(root.querySelector("ha-dialog later-create-form")).not.toBeNull();
-    expect(dialogTitle(root)).toBe("Schedule an action");
+    expect(form(root).querySelector(".temperature")).toBeNull();
+    expect(confirmText(root)).toBe("Turn off · 20:00");
   });
 
-  test("any day: picks a date and time, and says when that is", async () => {
+  test("picks up a last mode that arrives after the card loaded", async () => {
     const later = new FakeLater();
-    const { root, settle } = await mount(later, { entity: "switch.heater" });
-    click(root, ".empty ha-button");
+    const { root, settle } = await mount(later, { entity: "climate.office" });
+    later.emit({
+      type: "last_active",
+      schedules: [],
+      last_active: { "climate.office": { hvac_mode: "cool", temperature: 24 } },
+    });
+    click(root, ".schedule");
     await settle();
 
-    click(form(root), '[data-chip="toggle"]');
-    click(form(root), '[data-chip="at"]');
+    expect(confirmText(root)).toBe("Cool to 24° · 20:00");
+  });
+
+  test("nothing is preselected without entities in the config", async () => {
+    const later = new FakeLater();
+    const { root, settle } = await openForm(later);
+    expect(form(root).querySelector("[data-choice]")).toBeNull();
+    click(form(root), ".confirm");
     await settle();
-    expect(form(root).querySelector(".hint")?.textContent).toBe("Runs today 20:00, in 1 hr");
-    pick(form(root), "date", "2026-11-22");
-    pick(form(root), "time", "07:30:00");
+    expect(form(root).querySelector(".error")?.textContent).toBe("Pick an entity");
+    expect(later.sent("later/add")).toEqual([]);
+
+    pick(form(root), "entity_id", "switch.heater");
     await settle();
-    expect(form(root).querySelector(".hint")?.textContent).toBe(
-      "Runs tomorrow 07:30, in 12 hr 30 min"
-    );
-    pick(form(root), "date", "2026-11-24");
+
+    expect(confirmText(root)).toBe("Turn off · 20:00");
+  });
+
+  test("the picker offers the configured entities, or every one it has an action for", async () => {
+    const configured = await openForm(new FakeLater(), {
+      entities: ["switch.heater", "climate.office"],
+    });
+    expect(selector(configured.root)).toEqual([
+      {
+        name: "entity_id",
+        selector: { entity: { include_entities: ["switch.heater", "climate.office"] } },
+      },
+    ]);
+
+    const open = await openForm(new FakeLater());
+    expect(selector(open.root)).toEqual([
+      {
+        name: "entity_id",
+        selector: { entity: { filter: { domain: ["climate", "switch", "script"] } } },
+      },
+    ]);
+  });
+
+  test("a day and a name, and says how long until then", async () => {
+    const later = new FakeLater();
+    const { root, settle } = await openForm(later, { entity: "switch.heater" });
+
+    click(form(root), '[data-chip="2026-11-24"]');
+    typeTime(root, "0730");
+    click(form(root), ".more");
     await settle();
-    expect(form(root).querySelector(".hint")?.textContent).toBe(
-      "Runs Tue, Nov 24 07:30, in 3 days"
-    );
+    expect(form(root).querySelector(".until")?.textContent).toBe("in 3 days");
     pick(form(root), "name", "Morning");
+    pick(form(root), "date", "2026-12-24");
+    await settle();
     click(form(root), ".confirm");
     await settle();
 
@@ -210,45 +297,53 @@ describe("creating a schedule", () => {
       {
         type: "later/add",
         entity_id: "switch.heater",
-        action: "toggle",
-        at: "2026-11-24 07:30",
+        service: "switch.turn_off",
+        data: {},
+        at: "2026-12-24 07:30",
         name: "Morning",
       },
     ]);
   });
 
-  test("a time already past today is refused", async () => {
-    const later = new FakeLater();
-    const { root, settle } = await mount(later, { entity: "switch.heater" });
-    click(root, ".empty ha-button");
+  test("in 15 minutes sets the time", async () => {
+    const { root, settle } = await openForm(new FakeLater(), { entity: "switch.heater" });
+
+    click(form(root), ".more");
+    await settle();
+    click(form(root), '[data-chip="in-15"]');
     await settle();
 
-    click(form(root), '[data-chip="at"]');
+    expect(confirmText(root)).toBe("Turn off · 19:15");
+  });
+
+  test("a time already past on the picked day cannot be scheduled", async () => {
+    const later = new FakeLater();
+    const { root, settle } = await openForm(later, { entity: "switch.heater" });
+
+    click(form(root), '[data-chip="2026-11-21"]');
+    typeTime(root, "1830");
     await settle();
-    pick(form(root), "time", "18:30:00");
-    await settle();
-    expect(form(root).querySelector(".hint")?.textContent).toBe("That time has passed");
-    click(form(root), ".confirm");
+    expect(confirmText(root)).toBe("That time has passed");
+    form(root)
+      .querySelector("later-time-fields")
+      ?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
     await settle();
 
     expect(form(root).querySelector(".error")?.textContent).toBe("Pick a time in the future");
     expect(later.sent("later/add")).toEqual([]);
   });
 
-  test("any service with data, and custom minutes", async () => {
+  test("any service with data", async () => {
     const later = new FakeLater();
-    const { root, settle } = await mount(later);
-    click(root, ".empty ha-button");
-    await settle();
+    const { root, settle } = await openForm(later);
 
-    click(form(root), '[data-chip="service"]');
+    click(form(root), ".more");
     await settle();
     pick(form(root), "service", "script.turn_on");
+    await settle();
     pick(form(root), "data", { entity_id: "script.bedtime" });
-    click(form(root), '[data-chip="in-custom"]');
     await settle();
-    pick(form(root), "minutes", 90);
-    await settle();
+    expect(confirmText(root)).toBe("Run · 20:00");
     click(form(root), ".confirm");
     await settle();
 
@@ -257,41 +352,109 @@ describe("creating a schedule", () => {
         type: "later/add",
         service: "script.turn_on",
         data: { entity_id: "script.bedtime" },
-        in: 90,
+        at: "2026-11-21 20:00",
       },
     ]);
   });
 
-  test("says what is missing and sends nothing", async () => {
+  test("offers to undo in Home Assistant's toast", async () => {
     const later = new FakeLater();
-    const { root, settle } = await mount(later, { entity: "switch.heater" });
-    click(root, ".empty ha-button");
-    await settle();
+    const { card, root, settle } = await openForm(later, { entity: "switch.heater" });
+    const toasts: { message: string; action: { text: string; action: () => void } }[] = [];
+    card.addEventListener("hass-notification", (event) => {
+      toasts.push((event as CustomEvent<(typeof toasts)[number]>).detail);
+    });
 
     click(form(root), ".confirm");
     await settle();
+    expect(toasts[0]?.message).toContain("Heater: Turn off");
+    expect(toasts[0]?.action.text).toBe("Undo");
+    toasts[0]?.action.action();
+    await settle();
 
-    expect(form(root).querySelector(".error")?.textContent).toBe("Pick when");
-    expect(later.sent("later/add")).toEqual([]);
+    expect(later.sent("later/cancel")).toHaveLength(1);
+    expect(rows(root)).toEqual([]);
   });
 
   test("shows the integration's error and keeps the form open", async () => {
     const later = new FakeLater();
-    later.addError = { code: "invalid_format", message: "send either `at` or `in`" };
-    const { root, settle } = await mount(later, { entity: "switch.heater" });
-    click(root, ".empty ha-button");
-    await settle();
+    later.addError = { code: "invalid_format", message: "`at` must be a time" };
+    const { root, settle } = await openForm(later, { entity: "switch.heater" });
 
-    click(form(root), '[data-chip="in-15"]');
     click(form(root), ".confirm");
     await settle();
 
-    expect(form(root).querySelector(".error")?.textContent).toBe("send either `at` or `in`");
+    expect(form(root).querySelector(".error")?.textContent).toBe("`at` must be a time");
+  });
+});
+
+describe("the form's shape", () => {
+  test("a dialog with a title on a wide screen, in one column", async () => {
+    const { root } = await openForm(new FakeLater(), { entity: "switch.heater" });
+
+    expect(root.querySelector("dialog h2")?.textContent).toBe("Schedule an action");
+    const sections = [...form(root).querySelectorAll(".form > *")].map((section) =>
+      section.getBoundingClientRect()
+    );
+    sections.slice(1).forEach((section, index) => {
+      expect(section.top).toBeGreaterThanOrEqual(sections[index]?.bottom ?? 0);
+    });
+  });
+
+  test("a sheet at the bottom with wheels on a phone", async () => {
+    await page.viewport(390, 664);
+    const later = new FakeLater();
+    const { root, settle } = await openForm(later, { entity: "switch.heater" });
+    expect(root.querySelector("dialog")?.getBoundingClientRect().bottom).toBe(664);
+    expect(root.querySelector("dialog h2")).toBeNull();
+
+    const [hour, minute] = form(root).querySelectorAll("later-time-wheel");
+    hour?.dispatchEvent(new CustomEvent("picked", { detail: 5 }));
+    await settle();
+    minute?.dispatchEvent(new CustomEvent("picked", { detail: 25 }));
+    await settle();
+
+    expect(confirmText(root)).toBe("Turn off · tomorrow 05:25");
+  });
+
+  test("a wheel reports the value it is scrolled to", async () => {
+    await page.viewport(390, 664);
+    const { root, settle } = await openForm(new FakeLater(), { entity: "switch.heater" });
+    const wheel = form(root)
+      .querySelector("later-time-wheel")
+      ?.shadowRoot?.querySelector<HTMLElement>(".wheel");
+    if (!wheel) {
+      throw new Error("no wheel");
+    }
+
+    wheel.scrollTop += 2 * 44;
+    await vi.waitFor(async () => {
+      await settle();
+      expect(confirmText(root)).toBe("Turn off · 22:00");
+    });
+  });
+
+  test("closes on Escape and on the backdrop, not on a click inside", async () => {
+    const { root, settle } = await openForm(new FakeLater(), { entity: "switch.heater" });
+    press(form(root).querySelector(".label"));
+    await settle();
+    expect(root.querySelector("dialog")).not.toBeNull();
+    press(root.querySelector("dialog"));
+    await settle();
+    expect(root.querySelector("dialog")).toBeNull();
+
+    click(root, ".schedule");
+    await settle();
+    root.querySelector("dialog")?.close();
+    await vi.waitFor(async () => {
+      await settle();
+      expect(root.querySelector("dialog")).toBeNull();
+    });
   });
 });
 
 describe("editing a schedule", () => {
-  test("opens the dialog filled in, and saves the change under the same id", async () => {
+  test("opens filled in, and saves the change under the same id", async () => {
     const heater = schedule({ name: "Heater off", minutes: 25, now: NOW });
     const later = new FakeLater([heater]);
     const { root, settle } = await mount(later);
@@ -299,14 +462,14 @@ describe("editing a schedule", () => {
     click(root, `.row[data-id="${heater.id}"] button[title="Edit"]`);
     await settle();
     expect(dialogTitle(root)).toBe("Edit schedule");
-    expect(form(root).querySelector('[data-chip="turn_off"]')?.getAttribute("aria-pressed")).toBe(
+    expect(form(root).querySelector('[data-choice="off"]')?.getAttribute("aria-pressed")).toBe(
       "true"
     );
-    expect(form(root).querySelector(".hint")?.textContent).toBe("Runs today 19:25, in 25 min");
-    expect(form(root).querySelector(".confirm")?.textContent?.trim()).toBe("Save");
+    expect(form(root).querySelector(".until")?.textContent).toBe("in 25 min");
+    expect(confirmText(root)).toBe("Save · 19:25");
 
-    click(form(root), '[data-chip="turn_on"]');
-    pick(form(root), "date", "2026-11-22");
+    click(form(root), '[data-choice="on"]');
+    click(form(root), '[data-chip="2026-11-22"]');
     await settle();
     click(form(root), ".confirm");
     await settle();
@@ -317,12 +480,24 @@ describe("editing a schedule", () => {
         type: "later/update",
         schedule_id: heater.id,
         entity_id: "switch.heater",
-        action: "turn_on",
+        service: "switch.turn_on",
+        data: {},
         at: "2026-11-22 19:25",
       },
     ]);
     expect(later.sent("later/add")).toEqual([]);
-    expect(root.querySelector("ha-dialog")).toBeNull();
+    expect(root.querySelector("dialog")).toBeNull();
+  });
+
+  test("a service the form has no button for opens with its options shown", async () => {
+    const toggle = schedule({ service: "switch.toggle", now: NOW });
+    const { root, settle } = await mount(new FakeLater([toggle]));
+
+    click(root, 'button[title="Edit"]');
+    await settle();
+
+    expect(form(root).querySelector('ha-form[data-field="service"]')).not.toBeNull();
+    expect(form(root).querySelector('[data-choice][aria-pressed="true"]')).toBeNull();
   });
 });
 
@@ -346,21 +521,17 @@ describe("in the user's language", () => {
     const { root, settle } = await mountCard(LaterCard, { type: "custom:later-card" }, hass);
 
     expect(rows(root)[0]).toBe("Heizung aus Ausschalten · Heater 19:25 in 25 Min.");
-    click(root, 'button[title="Aktion planen"]');
+    click(root, ".schedule");
     await settle();
-    pick(form(root), "entity_id", "switch.heater");
-    await settle();
-    expect(form(root).querySelector('[data-chip="turn_on"]')?.textContent?.trim()).toBe(
-      "Einschalten"
-    );
-    expect(
-      form(root).querySelector<HTMLElement & { label: string }>('[data-chip="in-60"]')?.label
-    ).toBe("In 1 Std.");
+    expect(dialogTitle(root)).toBe("Aktion planen");
     click(form(root), ".confirm");
     await settle();
+    expect(form(root).querySelector(".error")?.textContent).toBe("Wähle eine Entität");
+    pick(form(root), "entity_id", "switch.heater");
+    await settle();
 
-    expect(form(root).querySelector(".error")?.textContent).toBe("Wähle einen Zeitpunkt");
-    expect(dialogTitle(root)).toBe("Aktion planen");
+    expect(form(root).querySelector('[data-choice="on"]')?.textContent?.trim()).toBe("Ein");
+    expect(confirmText(root)).toBe("Einschalten · 20:00");
   });
 });
 

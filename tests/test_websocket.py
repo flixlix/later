@@ -185,7 +185,11 @@ async def test_subscribe_pushes_every_change(
     client = await hass_ws_client(hass)
     await client.send_json_auto_id({"type": "later/subscribe"})
     assert (await client.receive_json())["success"]
-    assert (await client.receive_json())["event"] == {"type": "list", "schedules": []}
+    assert (await client.receive_json())["event"] == {
+        "type": "list",
+        "schedules": [],
+        "last_active": {},
+    }
 
     await hass.services.async_call(
         "later",

@@ -14,39 +14,54 @@
     "load_failed": "Later n'a pas pu charger ses planifications : {error}",
     "not_installed": "L'intégration Later n'est pas installée. Cette carte ne fonctionne qu'avec elle. Dans HACS, ouvrez Intégrations, ajoutez Later, redémarrez Home Assistant, puis ajoutez Later dans Paramètres → Appareils et services.",
     "open_in_hacs": "Ouvrir Later dans HACS",
-    "not_set_up": "L'intégration Later est installée mais pas configurée. Ajoutez-la dans Paramètres → Appareils et services → Ajouter une intégration → Later."
+    "not_set_up": "L'intégration Later est installée mais pas configurée. Ajoutez-la dans Paramètres → Appareils et services → Ajouter une intégration → Later.",
+    "undo": "Annuler",
+    "close": "Fermer"
   },
   "form": {
     "entity": "Entité",
     "action": "Action",
-    "service": "Service",
     "other_service": "Autre service",
     "data": "Données du service",
     "when": "Quand",
     "in": "Dans {duration}",
-    "custom": "Personnalisé",
-    "date_time": "Date et heure",
-    "minutes": "Minutes",
     "date": "Date",
     "time": "Heure",
     "name": "Nom (optionnel)",
-    "runs": "S'exécute {when}, {relative}",
     "passed": "Cette heure est passée",
     "save": "Enregistrer",
     "schedule": "Planifier",
-    "cancel": "Annuler"
+    "more_options": "Plus d'options",
+    "hour": "Heure",
+    "minute": "Minute",
+    "lower_temperature": "Baisser la température",
+    "raise_temperature": "Augmenter la température",
+    "same_as_last": "comme la dernière fois",
+    "target": "cible"
   },
   "action": {
     "turn_on": "Allumer",
     "turn_off": "Éteindre",
-    "toggle": "Basculer"
+    "toggle": "Basculer",
+    "on": "Allumer",
+    "off": "Éteindre",
+    "open": "Ouvrir",
+    "close": "Fermer",
+    "run": "Exécuter",
+    "to": "{action} à {temperature}"
+  },
+  "mode": {
+    "heat": "Chauffage",
+    "cool": "Climatisation",
+    "heat_cool": "Chaud/froid",
+    "auto": "Automatique",
+    "dry": "Déshumidification",
+    "fan_only": "Ventilation"
   },
   "error": {
     "pick_action": "Choisissez une action",
     "pick_entity": "Choisissez une entité",
     "pick_service": "Choisissez un service",
-    "pick_when": "Choisissez quand",
-    "whole_minutes": "Les minutes doivent être un nombre entier supérieur à 0",
     "pick_date_time": "Choisissez une date et une heure",
     "in_the_past": "Choisissez une heure dans le futur"
   },
@@ -55,6 +70,7 @@
   },
   "editor": {
     "title": "Titre",
+    "entities": "Entités proposées (toutes si vide)",
     "entity": "Entité par défaut (présélectionnée lors de la planification)"
   }
 }

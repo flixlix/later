@@ -1,6 +1,7 @@
 {
   "domain": "later",
   "name": "Later",
+  "after_dependencies": ["climate"],
   "codeowners": ["@flixlix"],
   "config_flow": true,
   "dependencies": ["frontend", "http", "websocket_api"],

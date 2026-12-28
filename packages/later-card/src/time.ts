@@ -50,7 +50,7 @@ export const dayKey = (moment: Date, timeZone: string): string =>
     day: "2-digit",
   }).format(moment);
 
-const usesHour12 = (clock: Clock): boolean =>
+export const usesHour12 = (clock: Clock): boolean =>
   clock.hour12 ??
   new Intl.DateTimeFormat(clock.language, { hour: "numeric" }).resolvedOptions().hour12 === true;
 
@@ -141,6 +141,34 @@ export function clockTime(moment: Date, timeZone: string): string {
   const minutes = Math.floor(wallClockAsUtc(moment, timeZone) / MINUTE) % (24 * 60);
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 }
+
+export function addDays(day: string, count: number): string {
+  const moment = new Date(`${day}T00:00:00Z`);
+  moment.setUTCDate(moment.getUTCDate() + count);
+  return moment.toISOString().slice(0, 10);
+}
+
+export function dayLabel(day: string, today: string, language: string): string {
+  if (day === today || day === addDays(today, 1)) {
+    const word = dayWord(day === today ? 0 : 1, language);
+    return word.charAt(0).toLocaleUpperCase(language) + word.slice(1);
+  }
+  return new Intl.DateTimeFormat(language, {
+    timeZone: "UTC",
+    weekday: "short",
+    day: "numeric",
+    ...(day > addDays(today, 6) ? { month: "short" } : {}),
+  }).format(new Date(`${day}T00:00:00Z`));
+}
+
+export const hourLabel = (hour: number, clock: Clock): string =>
+  usesHour12(clock)
+    ? new Intl.DateTimeFormat(clock.language, {
+        timeZone: "UTC",
+        hour: "numeric",
+        hour12: true,
+      }).format(new Date(Date.UTC(2026, 0, 1, hour)))
+    : String(hour).padStart(2, "0");
 
 /** Whether a due time picked to the minute is already past; the current minute is not. */
 export const hasPassed = (moment: Date, now: Date): boolean =>

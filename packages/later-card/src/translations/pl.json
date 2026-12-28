@@ -14,39 +14,54 @@
     "load_failed": "Later nie mógł wczytać harmonogramów: {error}",
     "not_installed": "Integracja Later nie jest zainstalowana. Ta karta działa tylko z nią. W HACS otwórz Integracje, dodaj Later, uruchom ponownie Home Assistant, a następnie dodaj Later w Ustawienia → Urządzenia oraz usługi.",
     "open_in_hacs": "Otwórz Later w HACS",
-    "not_set_up": "Integracja Later jest zainstalowana, ale nie skonfigurowana. Dodaj ją w Ustawienia → Urządzenia oraz usługi → Dodaj integrację → Later."
+    "not_set_up": "Integracja Later jest zainstalowana, ale nie skonfigurowana. Dodaj ją w Ustawienia → Urządzenia oraz usługi → Dodaj integrację → Later.",
+    "undo": "Cofnij",
+    "close": "Zamknij"
   },
   "form": {
     "entity": "Encja",
     "action": "Akcja",
-    "service": "Usługa",
     "other_service": "Inna usługa",
     "data": "Dane usługi",
     "when": "Kiedy",
     "in": "Za {duration}",
-    "custom": "Niestandardowy",
-    "date_time": "Data i czas",
-    "minutes": "Minuty",
     "date": "Data",
     "time": "Czas",
     "name": "Nazwa (opcjonalnie)",
-    "runs": "Uruchomi się {when}, {relative}",
     "passed": "Ten czas już minął",
     "save": "Zapisz",
     "schedule": "Zaplanuj",
-    "cancel": "Anuluj"
+    "more_options": "Więcej opcji",
+    "hour": "Godzina",
+    "minute": "Minuta",
+    "lower_temperature": "Obniż temperaturę",
+    "raise_temperature": "Podnieś temperaturę",
+    "same_as_last": "jak ostatnio",
+    "target": "temperatura docelowa"
   },
   "action": {
     "turn_on": "Włącz",
     "turn_off": "Wyłącz",
-    "toggle": "Przełącz"
+    "toggle": "Przełącz",
+    "on": "Włącz",
+    "off": "Wyłącz",
+    "open": "Otwórz",
+    "close": "Zamknij",
+    "run": "Uruchom",
+    "to": "{action} do {temperature}"
+  },
+  "mode": {
+    "heat": "Grzanie",
+    "cool": "Chłodzenie",
+    "heat_cool": "Grzanie/chłodzenie",
+    "auto": "Automatyczny",
+    "dry": "Osuszanie",
+    "fan_only": "Wentylator"
   },
   "error": {
     "pick_action": "Wybierz akcję",
     "pick_entity": "Wybierz encję",
     "pick_service": "Wybierz usługę",
-    "pick_when": "Wybierz kiedy",
-    "whole_minutes": "Liczba minut musi być liczbą całkowitą większą od 0",
     "pick_date_time": "Wybierz datę i czas",
     "in_the_past": "Wybierz czas w przyszłości"
   },
@@ -55,6 +70,7 @@
   },
   "editor": {
     "title": "Tytuł",
+    "entities": "Encje do wyboru (puste: wszystkie)",
     "entity": "Domyślna encja (wstępnie wybrana przy planowaniu)"
   }
 }

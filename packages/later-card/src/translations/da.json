@@ -14,39 +14,54 @@
     "load_failed": "Later kunne ikke indlæse sine planer: {error}",
     "not_installed": "Later-integrationen er ikke installeret. Dette kort virker kun med den. Åbn Integrationer i HACS, tilføj Later, genstart Home Assistant, og tilføj derefter Later under Indstillinger → Enheder & tjenester.",
     "open_in_hacs": "Åbn Later i HACS",
-    "not_set_up": "Later-integrationen er installeret, men ikke sat op. Tilføj den under Indstillinger → Enheder & tjenester → Tilføj integration → Later."
+    "not_set_up": "Later-integrationen er installeret, men ikke sat op. Tilføj den under Indstillinger → Enheder & tjenester → Tilføj integration → Later.",
+    "undo": "Fortryd",
+    "close": "Luk"
   },
   "form": {
     "entity": "Entitet",
     "action": "Handling",
-    "service": "Tjeneste",
     "other_service": "Anden tjeneste",
     "data": "Tjenestedata",
     "when": "Hvornår",
     "in": "Om {duration}",
-    "custom": "Brugerdefineret",
-    "date_time": "Dato & tid",
-    "minutes": "Minutter",
     "date": "Dato",
     "time": "Tid",
     "name": "Navn (valgfrit)",
-    "runs": "Kører {when}, {relative}",
     "passed": "Det tidspunkt er passeret",
     "save": "Gem",
     "schedule": "Planlæg",
-    "cancel": "Annullér"
+    "more_options": "Flere muligheder",
+    "hour": "Time",
+    "minute": "Minut",
+    "lower_temperature": "Sænk temperaturen",
+    "raise_temperature": "Hæv temperaturen",
+    "same_as_last": "som sidste gang",
+    "target": "måltemperatur"
   },
   "action": {
     "turn_on": "Tænd",
     "turn_off": "Sluk",
-    "toggle": "Omskift"
+    "toggle": "Omskift",
+    "on": "Til",
+    "off": "Fra",
+    "open": "Åbn",
+    "close": "Luk",
+    "run": "Kør",
+    "to": "{action} til {temperature}"
+  },
+  "mode": {
+    "heat": "Varme",
+    "cool": "Køling",
+    "heat_cool": "Varme/køling",
+    "auto": "Auto",
+    "dry": "Affugtning",
+    "fan_only": "Ventilator"
   },
   "error": {
     "pick_action": "Vælg en handling",
     "pick_entity": "Vælg en entitet",
     "pick_service": "Vælg en tjeneste",
-    "pick_when": "Vælg hvornår",
-    "whole_minutes": "Minutter skal være et helt tal over 0",
     "pick_date_time": "Vælg en dato og et tidspunkt",
     "in_the_past": "Vælg et tidspunkt i fremtiden"
   },
@@ -55,6 +70,7 @@
   },
   "editor": {
     "title": "Titel",
+    "entities": "Entiteter at vælge imellem (alle, hvis tom)",
     "entity": "Standardentitet (forvalgt ved planlægning)"
   }
 }

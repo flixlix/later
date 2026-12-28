@@ -24,6 +24,15 @@ test("writes the title and default entity the form reports", async () => {
   ).toEqual([{ type: "custom:later-card", title: "Heating", entity: "switch.heater" }]);
 });
 
+test("writes the entities to choose from, and drops an empty list", async () => {
+  const type = "custom:later-card";
+
+  expect(await edit({ type, entities: ["climate.office", "switch.heater"] })).toEqual([
+    { type, entities: ["climate.office", "switch.heater"] },
+  ]);
+  expect(await edit({ type, entities: [] })).toEqual([{ type }]);
+});
+
 test("drops cleared fields instead of writing empty strings", async () => {
   expect(await edit({ type: "custom:later-card", title: "", entity: "" })).toEqual([
     { type: "custom:later-card" },

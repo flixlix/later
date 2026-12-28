@@ -14,39 +14,54 @@
     "load_failed": "Later kon de planningen niet laden: {error}",
     "not_installed": "De Later-integratie is niet geïnstalleerd. Deze kaart werkt alleen daarmee. Open in HACS Integraties, voeg Later toe, herstart Home Assistant en voeg Later daarna toe onder Instellingen → Apparaten en diensten.",
     "open_in_hacs": "Open Later in HACS",
-    "not_set_up": "De Later-integratie is geïnstalleerd maar niet ingesteld. Voeg hem toe onder Instellingen → Apparaten en diensten → Voeg integratie toe → Later."
+    "not_set_up": "De Later-integratie is geïnstalleerd maar niet ingesteld. Voeg hem toe onder Instellingen → Apparaten en diensten → Voeg integratie toe → Later.",
+    "undo": "Ongedaan maken",
+    "close": "Sluiten"
   },
   "form": {
     "entity": "Entiteit",
     "action": "Actie",
-    "service": "Dienst",
     "other_service": "Andere dienst",
     "data": "Dienstgegevens",
     "when": "Wanneer",
     "in": "Over {duration}",
-    "custom": "Aangepast",
-    "date_time": "Datum en tijd",
-    "minutes": "Minuten",
     "date": "Datum",
     "time": "Tijd",
     "name": "Naam (optioneel)",
-    "runs": "Wordt uitgevoerd {when}, {relative}",
     "passed": "Dat tijdstip is voorbij",
     "save": "Bewaar",
     "schedule": "Plan",
-    "cancel": "Annuleer"
+    "more_options": "Meer opties",
+    "hour": "Uur",
+    "minute": "Minuut",
+    "lower_temperature": "Temperatuur verlagen",
+    "raise_temperature": "Temperatuur verhogen",
+    "same_as_last": "zoals de vorige keer",
+    "target": "doel"
   },
   "action": {
     "turn_on": "Zet aan",
     "turn_off": "Zet uit",
-    "toggle": "Schakelen"
+    "toggle": "Schakelen",
+    "on": "Aan",
+    "off": "Uit",
+    "open": "Openen",
+    "close": "Sluiten",
+    "run": "Uitvoeren",
+    "to": "{action} tot {temperature}"
+  },
+  "mode": {
+    "heat": "Verwarmen",
+    "cool": "Koelen",
+    "heat_cool": "Verwarmen/koelen",
+    "auto": "Automatisch",
+    "dry": "Drogen",
+    "fan_only": "Ventilator"
   },
   "error": {
     "pick_action": "Kies een actie",
     "pick_entity": "Kies een entiteit",
     "pick_service": "Kies een dienst",
-    "pick_when": "Kies wanneer",
-    "whole_minutes": "Minuten moeten een geheel getal groter dan 0 zijn",
     "pick_date_time": "Kies een datum en tijd",
     "in_the_past": "Kies een tijdstip in de toekomst"
   },
@@ -55,6 +70,7 @@
   },
   "editor": {
     "title": "Titel",
+    "entities": "Entiteiten om uit te kiezen (leeg: alle)",
     "entity": "Standaardentiteit (vooraf geselecteerd bij het plannen)"
   }
 }

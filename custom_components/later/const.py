@@ -8,6 +8,9 @@ DOMAIN: Final = "later"
 STORAGE_KEY: Final = "later.storage"
 STORAGE_VERSION: Final = 1
 
+LAST_ACTIVE_STORAGE_KEY: Final = "later.last_active"
+LAST_ACTIVE_SAVE_DELAY: Final = 30
+
 # Entities need a moment after Home Assistant has started before schedules act on them.
 STARTUP_DELAY: Final = timedelta(seconds=10)
 # A timer that fires more than this long after the due time is logged as late;

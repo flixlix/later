@@ -75,9 +75,13 @@ class HaStateIcon extends LitElement {
 class HaButton extends LitElement {
   @property({ reflect: true }) appearance: "accent" | "filled" | "plain" = "accent";
   @property({ type: Boolean }) loading = false;
+  @property({ type: Boolean }) disabled = false;
+  @property({ reflect: true }) size: "s" | "m" | "l" = "m";
 
   render() {
-    return html`<button type="button" ?disabled=${this.loading}><slot></slot></button>`;
+    return html`<button type="button" ?disabled=${this.loading || this.disabled}>
+      <slot name="start"></slot><slot></slot>
+    </button>`;
   }
 
   static styles = css`
@@ -85,6 +89,11 @@ class HaButton extends LitElement {
       display: inline-flex;
     }
     button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      width: 100%;
       font: inherit;
       font-size: var(--ha-font-size-m, 14px);
       font-weight: var(--ha-font-weight-medium, 500);
@@ -106,6 +115,10 @@ class HaButton extends LitElement {
     button:focus-visible {
       outline: 2px solid var(--ha-color-focus, var(--primary-color));
       outline-offset: 2px;
+    }
+    :host([size="l"]) button {
+      height: 48px;
+      font-size: var(--ha-font-size-l, 16px);
     }
     button:disabled {
       cursor: progress;
@@ -155,6 +168,7 @@ class HaFilterChip extends LitElement {
       font-size: var(--ha-font-size-m, 14px);
       font-weight: var(--ha-font-weight-medium, 500);
       height: 32px;
+      white-space: nowrap;
       padding: 0 16px;
       border: 1px solid var(--outline-color, #ccc);
       border-radius: 8px;
@@ -167,7 +181,7 @@ class HaFilterChip extends LitElement {
     }
     :host([selected]) button {
       border-color: transparent;
-      background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.15);
+      background: var(--md-filter-chip-selected-container-color, rgba(33, 33, 33, 0.15));
     }
   `;
 }
