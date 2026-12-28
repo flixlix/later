@@ -1,11 +1,11 @@
 import { mdiClose } from "@mdi/js";
 import { type HomeAssistant } from "custom-card-helpers";
-import { css, type CSSResultGroup, html, LitElement, nothing, type TemplateResult } from "lit";
+import { css, type CSSResultGroup, html, LitElement, nothing } from "lit";
 import { property, state } from "lit/decorators.js";
 import { clockLabel, relativeLabel } from "../src/time";
-import { type AddRequest, type Schedule } from "../src/types";
+import { type Schedule } from "../src/types";
 import { localizer } from "../src/localize";
-import { addSchedule, cancelSchedule, subscribeSchedules, updateSchedule } from "../src/websocket";
+import { addSchedule, cancelSchedule, subscribeSchedules } from "../src/websocket";
 import { CLOCK, nameOf, type Plan, requestOf, scheduleSummary } from "./devices";
 
 export const dueLabel = (moment: Date): string => clockLabel(moment, new Date(), CLOCK);
@@ -36,16 +36,12 @@ export abstract class PrototypeCard extends LitElement {
   }
 
   protected add(plan: Plan): void {
-    this._run(this._save((request) => addSchedule(this.hass, request), plan));
+    this._run(this._save(plan));
   }
 
-  protected change(schedule: Schedule, plan: Plan): void {
-    this._run(this._save((request) => updateSchedule(this.hass, schedule.id, request), plan));
-  }
-
-  private async _save(send: (request: AddRequest) => Promise<Schedule>, plan: Plan) {
+  private async _save(plan: Plan) {
     this.failure = undefined;
-    this.added = await send(requestOf(plan));
+    this.added = await addSchedule(this.hass, requestOf(plan));
     clearTimeout(this._toastTimer);
     this._toastTimer = setTimeout(() => {
       this.added = undefined;
@@ -57,7 +53,7 @@ export abstract class PrototypeCard extends LitElement {
     this.added = undefined;
   }
 
-  protected renderToast(extra: TemplateResult | typeof nothing = nothing) {
+  protected renderToast() {
     if (this.failure) {
       return html`<div class="toast" role="alert">${this.failure}</div>`;
     }
@@ -74,7 +70,6 @@ export abstract class PrototypeCard extends LitElement {
         >
         <button class="undo" @click=${() => this._cancel(added)}>Undo</button>
       </div>
-      ${extra}
     </div>`;
   }
 
@@ -233,6 +228,7 @@ export abstract class PrototypeCard extends LitElement {
       left: 12px;
       right: 12px;
       bottom: 12px;
+      max-width: 420px;
       padding: 12px 16px;
       border-radius: 16px;
       background: #323232;

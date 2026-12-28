@@ -5,10 +5,11 @@ import { LaterCard } from "../src/later-card";
 import { DemoLater } from "./demo-later";
 import { DEVICES, SERVICES, TIME_ZONE } from "./devices";
 import { PrototypeBar } from "./prototype-bar";
-import { GridCard } from "./variant-b-grid";
-import { SentenceCard } from "./variant-c-sentence";
-import { SheetCard } from "./variant-a-sheet";
+import { ConfigPanel } from "./config-panel";
+import { EntityPickerStandIn } from "./ha-entity-picker";
+import { SheetCard } from "./sheet-card";
 
+customElements.define("ha-entity-picker", EntityPickerStandIn);
 defineDocsHaElements();
 defineHaElements();
 
@@ -18,10 +19,31 @@ const todaysCard = () => {
   return card;
 };
 
+let entities = [
+  "climate.heating",
+  "climate.office_ac",
+  "switch.water_heater",
+  "light.desk_lamp",
+  "cover.garage_door",
+];
+
+const wide = matchMedia("(min-width: 871px)");
+let layout: "phone" | "desktop" = wide.matches ? "desktop" : "phone";
+
+const configOf = () => ({
+  type: "custom:later-card",
+  ...(entities.length ? { entities } : {}),
+});
+
+const sheetCard = () => {
+  const card = new SheetCard();
+  card.setConfig(configOf());
+  card.shownAs = layout;
+  return card;
+};
+
 const VARIANTS = [
-  { key: "a", name: "A · Sheet", create: () => new SheetCard() },
-  { key: "b", name: "B · Hour grid", create: () => new GridCard() },
-  { key: "c", name: "C · Sentence", create: () => new SentenceCard() },
+  { key: "a", name: "A · Sheet", create: sheetCard },
   { key: "now", name: "Today's card", create: todaysCard },
 ];
 
@@ -56,7 +78,17 @@ const show = () => {
     services: SERVICES,
     timeZone: TIME_ZONE,
   });
-  dashboard.replaceChildren(card);
+  const panel = new ConfigPanel();
+  panel.entities = entities;
+  panel.addEventListener("entities-changed", () => {
+    entities = panel.entities;
+    if (card instanceof SheetCard) {
+      card.setConfig(configOf());
+    }
+  });
+  dashboard.replaceChildren(card, ...(card instanceof SheetCard ? [panel] : []));
+  document.body.dataset.layout = layout;
+  bar.layout = layout;
   bar.name = variant.name;
   bar.reset();
 };
@@ -67,6 +99,14 @@ const step = (by: number) => {
 };
 
 bar.step = step;
+bar.switchLayout = () => {
+  layout = layout === "phone" ? "desktop" : "phone";
+  show();
+};
+wide.addEventListener("change", () => {
+  layout = wide.matches ? "desktop" : "phone";
+  show();
+});
 bar.watch(stage);
 window.addEventListener("hashchange", show);
 window.addEventListener("keydown", (event) => {

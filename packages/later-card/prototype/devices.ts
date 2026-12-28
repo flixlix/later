@@ -40,13 +40,22 @@ export const DEVICES: Record<string, StateFixture> = {
   "switch.water_heater": { state: "on", attributes: { friendly_name: "Water heater" } },
   "light.desk_lamp": { state: "on", attributes: { friendly_name: "Desk lamp" } },
   "cover.garage_door": { state: "closed", attributes: { friendly_name: "Garage door" } },
+  "light.bedroom": { state: "off", attributes: { friendly_name: "Bedroom" } },
+  "light.living_room": { state: "on", attributes: { friendly_name: "Living room" } },
+  "switch.coffee_machine": { state: "off", attributes: { friendly_name: "Coffee machine" } },
+  "fan.bathroom": { state: "off", attributes: { friendly_name: "Bathroom fan" } },
 };
+
+export const DOMAINS = ["climate", "cover", "fan", "input_boolean", "light", "switch"];
+
+export const home: { states: Record<string, StateFixture> } = { states: DEVICES };
 
 export const SERVICES: Record<string, string[]> = {
   climate: ["turn_on", "turn_off", "toggle", "set_temperature", "set_hvac_mode"],
   switch: ["turn_on", "turn_off", "toggle"],
   light: ["turn_on", "turn_off", "toggle"],
   cover: ["open_cover", "close_cover", "toggle"],
+  fan: ["turn_on", "turn_off", "toggle"],
 };
 
 export const LAST_ACTIVE: Record<string, { mode: string; temperature: number }> = {
@@ -74,14 +83,17 @@ const MODES: Record<string, Choice> = {
   fan_only: choice("fan_only", "Fan", mdiFan),
 };
 
-const attribute = (entity: string, key: string): unknown => DEVICES[entity]?.attributes?.[key];
+const attribute = (entity: string, key: string): unknown => home.states[entity]?.attributes?.[key];
 
 export const numberOf = (entity: string, key: string, fallback: number): number => {
   const value = attribute(entity, key);
   return typeof value === "number" ? value : fallback;
 };
 
-export const nameOf = (entity: string): string => String(attribute(entity, "friendly_name"));
+export const nameOf = (entity: string): string => {
+  const name = attribute(entity, "friendly_name");
+  return typeof name === "string" ? name : entity;
+};
 
 export const domainOf = (entity: string): string => entity.split(".")[0] ?? "";
 
@@ -118,7 +130,7 @@ const stateAfter = (schedule: Schedule): string => {
 
 export function suggestedChoice(entity: string, schedules: Schedule[]): Choice {
   const last = schedules.findLast((schedule) => schedule.entity_id === entity);
-  const state = last ? stateAfter(last) : (DEVICES[entity]?.state ?? "off");
+  const state = last ? stateAfter(last) : (home.states[entity]?.state ?? "off");
   const choices = choicesFor(entity);
   const rest = new Set(["off", "closed"]);
   const wanted = rest.has(state)

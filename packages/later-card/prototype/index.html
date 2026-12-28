@@ -5,7 +5,7 @@
     <title>Later quick scheduling prototype</title>
     <meta
       name="claude:search"
-      content="Clickable phone prototype of the Later card for Home Assistant. Compare the current scheduling dialog with three faster ones: a bottom sheet with a time wheel, an hour grid, and a typed sentence. A bar at the bottom switches variants and measures touches and seconds."
+      content="Clickable prototype of the Later card for Home Assistant, on phone and desktop. A bottom sheet or dialog with an entity picker, mode, temperature and time schedules a one-off action. The card config next to it chooses which entities the picker lists. A bar at the bottom compares it with the current card and measures seconds and taps."
     />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
@@ -18,8 +18,6 @@
       }
       #app {
         height: 100dvh;
-        max-width: 430px;
-        margin: 0 auto;
         display: flex;
         flex-direction: column;
       }
@@ -28,6 +26,8 @@
         min-height: 0;
         position: relative;
         overflow: hidden;
+        width: 100%;
+        margin: 0 auto;
         transform: translateZ(0);
       }
       #dashboard {
@@ -35,6 +35,20 @@
         overflow-y: auto;
         box-sizing: border-box;
         padding: 12px;
+        display: grid;
+        gap: 12px;
+        align-content: start;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      [data-layout="phone"] #stage {
+        max-width: 430px;
+      }
+      [data-layout="desktop"] #dashboard {
+        padding: 24px;
+        grid-template-columns: repeat(2, minmax(0, 440px));
+        gap: 24px;
+        align-items: start;
+        justify-content: center;
       }
     </style>
   </head>

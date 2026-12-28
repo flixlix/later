@@ -5,6 +5,8 @@ import { customElement, property, state } from "lit/decorators.js";
 export class PrototypeBar extends LitElement {
   @property() name = "";
   @property({ attribute: false }) step: (by: number) => void = () => undefined;
+  @property() layout = "phone";
+  @property({ attribute: false }) switchLayout: () => void = () => undefined;
   @state() private _touches = 0;
   @state() private _keys = 0;
   @state() private _result?: string;
@@ -24,24 +26,19 @@ export class PrototypeBar extends LitElement {
       this._start();
       this._touches += 1;
     });
-    stage.addEventListener("input", () => {
+    stage.addEventListener("keydown", () => {
       this._keys += 1;
     });
     window.addEventListener("later-sent", (event) => {
       this._payload = "detail" in event ? event.detail : undefined;
-      if (this._startedAt === undefined || this._isUpdate()) {
-        this._startedAt = undefined;
+      if (this._startedAt === undefined) {
         return;
       }
       const seconds = ((performance.now() - this._startedAt) / 1000).toFixed(1);
-      const typed = this._keys ? `, ${this._keys} edits` : "";
-      this._result = `${seconds} s · ${this._touches} touches${typed}`;
+      const typed = this._keys ? `, ${this._keys} keys` : "";
+      this._result = `${seconds} s · ${this._touches} taps${typed}`;
       this._startedAt = undefined;
     });
-  }
-
-  private _isUpdate(): boolean {
-    return JSON.stringify(this._payload).includes("later/update");
   }
 
   private _start() {
@@ -67,6 +64,9 @@ export class PrototypeBar extends LitElement {
           <b>${this.name}</b>
           <span role="status">${this._result ?? "Try: heating on, tomorrow 05:00"}</span>
         </div>
+        <button class="layout" @click=${() => this.switchLayout()}>
+          ${this.layout === "phone" ? "Show desktop" : "Show phone"}
+        </button>
         <button aria-label="Next variant" @click=${() => this.step(1)}>→</button>
       </nav>`;
   }
@@ -105,6 +105,17 @@ export class PrototypeBar extends LitElement {
       font-size: 20px;
       cursor: pointer;
       touch-action: manipulation;
+    }
+    .layout {
+      width: auto;
+      padding: 0 16px;
+      margin-right: 8px;
+      font-size: 14px;
+    }
+    @media (max-width: 640px) {
+      .layout {
+        display: none;
+      }
     }
     details {
       padding: 6px 12px 0;
