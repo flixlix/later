@@ -27,6 +27,7 @@
     "in": "In {duration}",
     "date": "Date",
     "time": "Time",
+    "repeat": "Repeat",
     "name": "Name (optional)",
     "passed": "That time has passed",
     "save": "Save",
@@ -49,6 +50,11 @@
     "close": "Close",
     "run": "Run",
     "to": "{action} to {temperature}"
+  },
+  "repeat": {
+    "once": "Once",
+    "daily": "Every day",
+    "weekly": "Every week"
   },
   "mode": {
     "heat": "Heat",

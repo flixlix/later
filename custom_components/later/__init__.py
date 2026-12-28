@@ -1,6 +1,6 @@
-"""Later: one-off scheduled actions for Home Assistant.
+"""Later: scheduled actions for Home Assistant.
 
-A schedule calls one service at its due time, then deletes itself. Schedules live in
+A schedule calls one service at its due time, then deletes itself unless it repeats. Schedules live in
 `.storage/later.storage`; missed ones run once shortly after startup.
 """
 

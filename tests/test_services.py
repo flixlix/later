@@ -51,6 +51,7 @@ async def test_in_minutes_is_stored_as_a_due_time(
         "service": "switch.turn_off",
         "data": {},
         "entity_id": "switch.heater",
+        "repeat": None,
         "source": "service",
     }
     assert len(schedule["id"]) == 8
@@ -112,6 +113,7 @@ async def test_name_uses_the_friendly_name(
         ({"service": "switch.turn_off", "in": 0}, "above 0"),
         ({"service": "switch.turn_off", "at": "tonight"}, "at"),
         ({"service": "not a service", "in": 5}, "service"),
+        ({"service": "switch.turn_off", "in": 5, "repeat": "hourly"}, "repeat"),
     ],
 )
 async def test_invalid_payloads_are_rejected(

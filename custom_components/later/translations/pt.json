@@ -28,6 +28,12 @@
         "turn_off": "Desligar",
         "toggle": "Alternar"
       }
+    },
+    "repeat": {
+      "options": {
+        "daily": "Todos os dias",
+        "weekly": "Todas as semanas"
+      }
     }
   },
   "services": {
@@ -59,6 +65,10 @@
           "name": "Daqui a",
           "description": "Minutos a partir de agora."
         },
+        "repeat": {
+          "name": "Repetir",
+          "description": "Volta a executar à mesma hora todos os dias ou todas as semanas. Sem isto, o agendamento é eliminado depois de executado."
+        },
         "name": {
           "name": "Nome",
           "description": "Mostrado no cartão e na Atividade. Se omitido, é gerado a partir da entidade, da ação e da hora."
@@ -77,7 +87,7 @@
     },
     "run_now": {
       "name": "Executar agora",
-      "description": "Executa agora um agendamento pendente e depois elimina-o.",
+      "description": "Executa agora um agendamento pendente e depois elimina-o. Um agendamento que se repete mantém a próxima hora.",
       "fields": {
         "id": {
           "name": "ID",

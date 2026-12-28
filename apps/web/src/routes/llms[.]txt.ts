@@ -8,7 +8,7 @@ const optionLine = (option: Option) =>
 /** What an assistant needs to write a Later card or service call: the pages and every option. */
 const llms = () => `# Later
 
-> A Home Assistant integration and dashboard card for one-off scheduled actions: run an action once, at a clock time or in a number of minutes, then the schedule deletes itself. No repeats, no entity per schedule.
+> A Home Assistant integration and dashboard card for scheduled actions: run an action at a clock time or in a number of minutes, then the schedule deletes itself, or repeats every day or every week. No entity per schedule.
 
 Use only the options and fields listed here. Replace entity IDs with the user's own.
 
@@ -24,13 +24,13 @@ ${CARD_OPTIONS.map(optionLine).join("\n")}
 
 ${ADD_FIELDS.map(optionLine).join("\n")}
 
-Returns the schedule: \`id\`, \`name\`, \`run_at\` (UTC), \`created_at\`, \`service\`, \`data\`, \`entity_id\`, \`source\`.
+Returns the schedule: \`id\`, \`name\`, \`run_at\` (UTC), \`created_at\`, \`service\`, \`data\`, \`entity_id\`, \`repeat\`, \`source\`.
 
 ## later.cancel and later.run_now fields
 
 ${ID_FIELD.map(optionLine).join("\n")}
 
-\`later.cancel\` deletes a pending schedule without running it; \`later.run_now\` runs it now, then deletes it.
+\`later.cancel\` deletes a pending schedule without running it; \`later.run_now\` runs it now, then deletes it; a repeating schedule keeps its next due time.
 `;
 
 export const Route = createFileRoute("/llms.txt")({

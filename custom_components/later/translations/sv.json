@@ -28,6 +28,12 @@
         "turn_off": "Stäng av",
         "toggle": "Växla"
       }
+    },
+    "repeat": {
+      "options": {
+        "daily": "Varje dag",
+        "weekly": "Varje vecka"
+      }
     }
   },
   "services": {
@@ -59,6 +65,10 @@
           "name": "Om",
           "description": "Minuter från nu."
         },
+        "repeat": {
+          "name": "Upprepa",
+          "description": "Körs igen vid samma tid varje dag eller varje vecka. Utan detta tas schemat bort när det har körts."
+        },
         "name": {
           "name": "Namn",
           "description": "Visas i kortet och under Aktivitet. Härleds från entitet, åtgärd och tid om det utelämnas."
@@ -77,7 +87,7 @@
     },
     "run_now": {
       "name": "Kör nu",
-      "description": "Kör ett väntande schema nu och tar sedan bort det.",
+      "description": "Kör ett väntande schema nu och tar sedan bort det. Ett schema som upprepas behåller sin nästa tid.",
       "fields": {
         "id": {
           "name": "ID",

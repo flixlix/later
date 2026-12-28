@@ -33,6 +33,14 @@ add:
           max: 10080
           unit_of_measurement: min
           mode: box
+    repeat:
+      example: daily
+      selector:
+        select:
+          options:
+            - daily
+            - weekly
+          translation_key: repeat
     name:
       example: Heater off
       selector:

@@ -10,7 +10,11 @@ export const laterCardConfigStruct = object({
 
 export type LaterCardConfig = Infer<typeof laterCardConfigStruct>;
 
-/** One pending one-off action. Mirrors `Schedule` in custom_components/later/store.py. */
+export const REPEATS = ["daily", "weekly"] as const;
+
+export type Repeat = (typeof REPEATS)[number];
+
+/** One pending action. Mirrors `Schedule` in custom_components/later/store.py. */
 export type Schedule = {
   id: string;
   name: string;
@@ -21,6 +25,7 @@ export type Schedule = {
   service: string;
   data: Record<string, unknown>;
   entity_id: string | null;
+  repeat: Repeat | null;
   source: "card" | "service";
 };
 
@@ -51,5 +56,6 @@ export type AddRequest = {
   service: string;
   data: Record<string, unknown>;
   at: string;
+  repeat?: Repeat;
   name?: string;
 };

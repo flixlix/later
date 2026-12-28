@@ -28,6 +28,12 @@
         "turn_off": "Wyłącz",
         "toggle": "Przełącz"
       }
+    },
+    "repeat": {
+      "options": {
+        "daily": "Codziennie",
+        "weekly": "Co tydzień"
+      }
     }
   },
   "services": {
@@ -59,6 +65,10 @@
           "name": "Za",
           "description": "Minuty od teraz."
         },
+        "repeat": {
+          "name": "Powtarzanie",
+          "description": "Uruchamia się ponownie o tej samej porze codziennie lub co tydzień. Bez tego harmonogram jest usuwany po wykonaniu."
+        },
         "name": {
           "name": "Nazwa",
           "description": "Wyświetlana na karcie i w dzienniku. Jeśli pominięta, tworzona z encji, akcji i czasu."
@@ -77,7 +87,7 @@
     },
     "run_now": {
       "name": "Uruchom teraz",
-      "description": "Uruchamia teraz oczekujący harmonogram, a następnie go usuwa.",
+      "description": "Uruchamia teraz oczekujący harmonogram, a następnie go usuwa. Powtarzany harmonogram zachowuje następny termin.",
       "fields": {
         "id": {
           "name": "ID",

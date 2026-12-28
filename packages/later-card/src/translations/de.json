@@ -27,6 +27,7 @@
     "in": "In {duration}",
     "date": "Datum",
     "time": "Uhrzeit",
+    "repeat": "Wiederholen",
     "name": "Name (optional)",
     "passed": "Diese Uhrzeit ist bereits vorbei",
     "save": "Speichern",
@@ -49,6 +50,11 @@
     "close": "Schließen",
     "run": "Ausführen",
     "to": "{action} auf {temperature}"
+  },
+  "repeat": {
+    "once": "Einmalig",
+    "daily": "Jeden Tag",
+    "weekly": "Jede Woche"
   },
   "mode": {
     "heat": "Heizen",

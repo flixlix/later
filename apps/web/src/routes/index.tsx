@@ -21,6 +21,7 @@ export const Route = createFileRoute("/")({ head: () => pageHead(page), componen
 
 const HIGHLIGHTS = [
   "On or off, a climate mode and temperature, or any service with its data",
+  "Runs once by default, or repeats every day or every week",
   "Quick on a phone: spin the time, tap the day, done",
   "Survives restarts; missed schedules run once, late, after startup",
   "Click a schedule to edit it, ✕ to cancel it",
@@ -34,7 +35,7 @@ const FAQ = [
   {
     question: "How is this different from an automation?",
     answer:
-      "An automation repeats: it waits for its trigger forever. A schedule runs once and is gone. You don't write YAML, give it a trigger or remember to delete it afterwards.",
+      "An automation waits for its trigger forever. A schedule has one due time and is gone after it ran, unless you let it repeat. You don't write YAML, give it a trigger or remember to delete it afterwards.",
   },
   {
     question: "Why not a timer helper?",
@@ -49,7 +50,7 @@ const FAQ = [
   {
     question: "Does it repeat?",
     answer:
-      "No. Later has no repeat and no pause by design; that is what automations and the schedule helper are for.",
+      "Only if you ask it to: under More options, pick every day or every week. By default a schedule is deleted after it ran.",
   },
 ];
 
@@ -64,7 +65,8 @@ function Home() {
             </h1>
             <p className="text-foreground/75 mt-4 max-w-[52ch] text-[17px] leading-relaxed text-pretty">
               “Turn off the heater at 20:00”, “turn this off in 30 minutes”. Later runs a Home
-              Assistant action once, at a time or in a few minutes, then deletes the schedule.
+              Assistant action once, at a time or in a few minutes, then deletes the schedule,
+              unless you let it repeat.
             </p>
           </header>
           <div className="flex flex-wrap gap-2">
@@ -145,6 +147,10 @@ data:
               schedule, so a restart does not move it.
             </li>
             <li>
+              <strong>Repeating schedules</strong> run at the same clock time every day or every
+              week, also when the clocks change.
+            </li>
+            <li>
               <strong>Restarts</strong>: pending schedules are stored and run at their original
               time.
             </li>
@@ -154,8 +160,8 @@ data:
             </li>
             <li>
               <strong>Failures</strong> (missing entity or service, an error from the service) are
-              logged with the schedule id, target and service. The schedule is deleted anyway and
-              not retried.
+              logged with the schedule id, target and service. The run is not retried: the schedule
+              is deleted, or waits for its next due time if it repeats.
             </li>
           </ul>
         </Prose>

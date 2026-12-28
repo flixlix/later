@@ -58,6 +58,7 @@ export type ScheduleFields = {
   entity_id: string | null;
   data: Record<string, unknown>;
   run_at: string;
+  repeat: "daily" | "weekly" | null;
 };
 
 /** A rejected request, with the message Home Assistant's websocket sends. */
@@ -147,6 +148,14 @@ function entityOf(request: Record<string, unknown>): string | null {
   return entity;
 }
 
+function repeatOf(request: Record<string, unknown>): "daily" | "weekly" | null {
+  const { repeat } = request;
+  if (repeat === undefined || repeat === "daily" || repeat === "weekly") {
+    return repeat ?? null;
+  }
+  throw new InvalidRequest("value must be one of ['daily', 'weekly']");
+}
+
 function verbOf(service: string, data: Record<string, unknown>): string {
   const mode = data.hvac_mode;
   if (typeof mode !== "string" || !service.startsWith("climate.")) {
@@ -165,7 +174,7 @@ export function defaultName({
   service,
   data,
   run_at: runAt,
-}: Omit<ScheduleFields, "name">): string {
+}: Omit<ScheduleFields, "name" | "repeat">): string {
   const target =
     (entity ? DEMO_ENTITIES[entity]?.attributes.friendly_name : undefined) ?? entity ?? service;
   return `${target}: ${verbOf(service, data)} at ${clock(new Date(runAt))}`;
@@ -184,6 +193,7 @@ export function scheduleFields(
   const entity = entityOf(request);
   const service = serviceOf(request, entity);
   const runAt = dueTime(request, now);
+  const repeat = repeatOf(request);
   const trimmed = typeof request.name === "string" ? request.name.trim().slice(0, 255) : "";
   const picked = trimmed === "" ? undefined : trimmed;
   const kept = old && old.name !== defaultName(old) ? old.name : undefined;
@@ -192,6 +202,7 @@ export function scheduleFields(
     entity_id: entity,
     data: isRecord(request.data) ? request.data : {},
     run_at: runAt.toISOString(),
+    repeat,
   };
   return { name: picked ?? kept ?? defaultName(fields), ...fields };
 }

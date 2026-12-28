@@ -27,6 +27,7 @@
     "in": "Tra {duration}",
     "date": "Data",
     "time": "Ora",
+    "repeat": "Ripeti",
     "name": "Nome (opzionale)",
     "passed": "Quell'orario è già passato",
     "save": "Salva",
@@ -49,6 +50,11 @@
     "close": "Chiudi",
     "run": "Esegui",
     "to": "{action} a {temperature}"
+  },
+  "repeat": {
+    "once": "Una volta",
+    "daily": "Ogni giorno",
+    "weekly": "Ogni settimana"
   },
   "mode": {
     "heat": "Caldo",

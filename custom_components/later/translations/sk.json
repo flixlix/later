@@ -28,6 +28,12 @@
         "turn_off": "Vypnúť",
         "toggle": "Prepnúť"
       }
+    },
+    "repeat": {
+      "options": {
+        "daily": "Každý deň",
+        "weekly": "Každý týždeň"
+      }
     }
   },
   "services": {
@@ -59,6 +65,10 @@
           "name": "Za",
           "description": "Počet minút od teraz."
         },
+        "repeat": {
+          "name": "Opakovanie",
+          "description": "Spustí sa znova v rovnakom čase každý deň alebo každý týždeň. Bez toho sa plán po spustení odstráni."
+        },
         "name": {
           "name": "Názov",
           "description": "Zobrazuje sa na karte a v Aktivite. Ak sa vynechá, odvodí sa z entity, akcie a času."
@@ -77,7 +87,7 @@
     },
     "run_now": {
       "name": "Spustiť teraz",
-      "description": "Spustí čakajúci plán teraz a potom ho odstráni.",
+      "description": "Spustí čakajúci plán teraz a potom ho odstráni. Opakovaný plán si ponechá svoj ďalší termín.",
       "fields": {
         "id": {
           "name": "ID",

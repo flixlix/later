@@ -55,7 +55,7 @@ export const usesHour12 = (clock: Clock): boolean =>
   new Intl.DateTimeFormat(clock.language, { hour: "numeric" }).resolvedOptions().hour12 === true;
 
 /** `20:00` on a 24-hour clock, `8:00 PM` on a 12-hour one. */
-const timeOfDay = (moment: Date, clock: Clock): string => {
+export const timeOfDay = (moment: Date, clock: Clock): string => {
   const hour12 = usesHour12(clock);
   return new Intl.DateTimeFormat(clock.language, {
     timeZone: clock.timeZone,
@@ -64,6 +64,14 @@ const timeOfDay = (moment: Date, clock: Clock): string => {
     hour12,
   }).format(moment);
 };
+
+const dateLabel = (moment: Date, { timeZone, language }: Clock): string =>
+  new Intl.DateTimeFormat(language, {
+    timeZone,
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  }).format(moment);
 
 /** `20:00` today, `tomorrow 07:00`, otherwise `Wed, 24 Dec 07:00`. */
 export function clockLabel(runAt: Date, now: Date, clock: Clock): string {
@@ -74,13 +82,16 @@ export function clockLabel(runAt: Date, now: Date, clock: Clock): string {
   if (day === dayKey(new Date(now.getTime() + 24 * 60 * MINUTE), clock.timeZone)) {
     return `${dayWord(1, clock.language)} ${timeOfDay(runAt, clock)}`;
   }
-  const date = new Intl.DateTimeFormat(clock.language, {
-    timeZone: clock.timeZone,
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-  }).format(runAt);
-  return `${date} ${timeOfDay(runAt, clock)}`;
+  return `${dateLabel(runAt, clock)} ${timeOfDay(runAt, clock)}`;
+}
+
+export function dueDayLabel(runAt: Date, now: Date, clock: Clock, localize: Localize): string {
+  const today = dayKey(now, clock.timeZone);
+  const day = dayKey(runAt, clock.timeZone);
+  if (day <= today) {
+    return relativeLabel(runAt, now, clock.language, localize);
+  }
+  return day === addDays(today, 1) ? dayLabel(day, today, clock.language) : dateLabel(runAt, clock);
 }
 
 /** Minutes since midnight of `HH:MM[:SS]`, or undefined for anything else. */

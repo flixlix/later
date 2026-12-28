@@ -58,9 +58,10 @@ entities:
           <Prose>
             <ul>
               <li>
-                Pending schedules are listed soonest first, with the due time (“20:00”, “tomorrow
-                07:00”), how long until then, the target and the action. Times are in the Home
-                Assistant time zone, on your 12- or 24-hour setting.
+                Pending schedules are listed soonest first, with the target, the action, the due
+                time and the day, or how long until then if that is today. Once one repeats, they
+                are grouped by what happens after a run: once, every day, every week. Times are in
+                the Home Assistant time zone, on your 12- or 24-hour setting.
               </li>
               <li>
                 <strong>Schedule an action</strong> opens the form: a sheet on a phone, a dialog
@@ -74,8 +75,8 @@ entities:
                 it last ran with.
               </li>
               <li>
-                <strong>More options</strong> has in 15, 30 or 60 minutes, any date, a name, and any
-                other service with data.
+                <strong>More options</strong> has in 15, 30 or 60 minutes, any date, repeating every
+                day or every week, a name, and any other service with data.
               </li>
               <li>
                 <strong>Click a schedule</strong> to edit it in the same form. A schedule with the
@@ -139,8 +140,8 @@ response_variable: schedule
           level={3}
           description={
             <>
-              Runs a pending schedule now, then deletes it. Takes the same <code>id</code> as{" "}
-              <code>later.cancel</code>.
+              Runs a pending schedule now, then deletes it; a repeating schedule keeps its next due
+              time. Takes the same <code>id</code> as <code>later.cancel</code>.
             </>
           }
         >
@@ -168,6 +169,7 @@ created_at: "2026-11-21T18:12:04+00:00"  # UTC
 service: switch.turn_off
 data: {}
 entity_id: switch.heater # or null
+repeat: null             # daily, weekly, or null: deleted after it ran
 source: service          # or card
 `}
         />

@@ -9,13 +9,14 @@ const NOW = new Date("2026-11-21T18:00:00Z");
 
 const pending = () =>
   new FakeLater([
-    schedule({ name: "Heater off", minutes: 25, now: NOW }),
+    schedule({ name: "Heater: turn off at 19:25", minutes: 25, now: NOW }),
     schedule({
-      name: "Office: heat to 21° at 21:00",
+      name: "Office: heat to 21° at 20:00",
       service: "climate.set_temperature",
       data: { hvac_mode: "heat", temperature: 21 },
       entity_id: "climate.office",
-      minutes: 120,
+      repeat: "daily",
+      minutes: 60 * 25,
       now: NOW,
     }),
     schedule({
@@ -25,6 +26,7 @@ const pending = () =>
       minutes: 60 * 13,
       now: NOW,
     }),
+    schedule({ name: "Bins out", repeat: "weekly", minutes: 60 * 24 * 3, now: NOW }),
   ]);
 
 const hassWith = (later: FakeLater) =>

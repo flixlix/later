@@ -27,6 +27,7 @@
     "in": "O {duration}",
     "date": "Dátum",
     "time": "Čas",
+    "repeat": "Opakovanie",
     "name": "Názov (voliteľné)",
     "passed": "Tento čas už uplynul",
     "save": "Uložiť",
@@ -49,6 +50,11 @@
     "close": "Zavrieť",
     "run": "Spustiť",
     "to": "{action} na {temperature}"
+  },
+  "repeat": {
+    "once": "Raz",
+    "daily": "Každý deň",
+    "weekly": "Každý týždeň"
   },
   "mode": {
     "heat": "Kúrenie",

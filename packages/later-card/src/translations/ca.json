@@ -27,6 +27,7 @@
     "in": "D'aquí a {duration}",
     "date": "Data",
     "time": "Hora",
+    "repeat": "Repetició",
     "name": "Nom (opcional)",
     "passed": "Aquesta hora ja ha passat",
     "save": "Desa",
@@ -49,6 +50,11 @@
     "close": "Tanca",
     "run": "Executa",
     "to": "{action} a {temperature}"
+  },
+  "repeat": {
+    "once": "Una vegada",
+    "daily": "Cada dia",
+    "weekly": "Cada setmana"
   },
   "mode": {
     "heat": "Escalfa",

@@ -28,6 +28,12 @@
         "turn_off": "Éteindre",
         "toggle": "Basculer"
       }
+    },
+    "repeat": {
+      "options": {
+        "daily": "Chaque jour",
+        "weekly": "Chaque semaine"
+      }
     }
   },
   "services": {
@@ -59,6 +65,10 @@
           "name": "Dans",
           "description": "Minutes à partir de maintenant."
         },
+        "repeat": {
+          "name": "Répéter",
+          "description": "S'exécute à nouveau à la même heure chaque jour ou chaque semaine. Sans cela, la planification est supprimée après son exécution."
+        },
         "name": {
           "name": "Nom",
           "description": "Affiché dans la carte et le journal. Déduit de l'entité, de l'action et de l'heure s'il est omis."
@@ -77,7 +87,7 @@
     },
     "run_now": {
       "name": "Exécuter maintenant",
-      "description": "Exécute maintenant une planification en attente, puis la supprime.",
+      "description": "Exécute maintenant une planification en attente, puis la supprime. Une planification répétée conserve sa prochaine échéance.",
       "fields": {
         "id": {
           "name": "ID",

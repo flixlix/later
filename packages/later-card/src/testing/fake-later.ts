@@ -18,6 +18,7 @@ export const schedule = (
     service: "switch.turn_off",
     data: {},
     entity_id: "switch.heater",
+    repeat: null,
     source: "card",
     ...fields,
   };

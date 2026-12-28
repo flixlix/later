@@ -32,7 +32,7 @@ import {
   usesHour12,
 } from "./time";
 import { type LaterTimeFields } from "./time-fields";
-import { type AddRequest, type LastActive, type Schedule } from "./types";
+import { type AddRequest, type LastActive, REPEATS, type Schedule } from "./types";
 
 type FormValue = Record<string, unknown>;
 
@@ -122,7 +122,7 @@ export class LaterCreateForm extends LitElement {
       const { timeZone } = this.clock;
       const choices = this._choices(this.schedule.entity_id ?? undefined);
       this._draft = draftOf(this.schedule, choices, timeZone);
-      this._more = this._draft.service !== undefined;
+      this._more = this._draft.service !== undefined || this._draft.repeat !== undefined;
       this._showMinuteOf(this._draft.time);
     } else {
       this._draft = { time: nextFullHour(new Date(), this.clock.timeZone).time };
@@ -341,6 +341,7 @@ export class LaterCreateForm extends LitElement {
         { date: draftDay(this._draft, new Date(), timeZone) },
         (v) => this._update({ date: stringField(v, "date") })
       )}
+      ${this._renderRepeat()}
       ${this._field("name", { text: {} }, { name: this._draft.name ?? "" }, (v) =>
         this._update({ name: stringField(v, "name") })
       )}
@@ -357,6 +358,21 @@ export class LaterCreateForm extends LitElement {
               this._update({ data: isRecord(v.data) ? v.data : {} });
             })
       }`;
+  }
+
+  private _renderRepeat() {
+    const t = this._localize;
+    return html`<div class="section">
+      <span class="label">${t("form.repeat")}</span>
+      <ha-chip-set role="group" aria-label=${t("form.repeat")}>
+        ${[undefined, ...REPEATS].map((repeat) => {
+          const key = repeat ?? "once";
+          return this._chip(key, t(`repeat.${key}`), this._draft.repeat === repeat, () =>
+            this._update({ repeat })
+          );
+        })}
+      </ha-chip-set>
+    </div>`;
   }
 
   private _renderConfirm() {
