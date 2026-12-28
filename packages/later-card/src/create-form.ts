@@ -506,7 +506,8 @@ export class LaterCreateForm extends LitElement {
     }
     .choices [aria-pressed="true"] {
       background: var(--primary-color);
-      color: var(--text-primary-color, #fff);
+      color: var(--ha-color-on-primary-loud, #fff);
+      --icon-primary-color: currentcolor;
     }
     .temperature {
       display: flex;

@@ -401,6 +401,19 @@ describe("the form's shape", () => {
     });
   });
 
+  test("the picked action is as white as Home Assistant's buttons in a theme with dark text", async () => {
+    const { root } = await openForm(new FakeLater(), { entity: "climate.office" });
+    const formElement = root.querySelector<HTMLElement>("later-create-form");
+    formElement?.style.setProperty("--text-primary-color", "#212121");
+    formElement?.style.setProperty("--icon-primary-color", "#212121");
+    formElement?.style.setProperty("--ha-color-on-primary-loud", "#ffffff");
+    const picked = form(root).querySelector('.choices [aria-pressed="true"]');
+    const icon = picked?.querySelector("ha-svg-icon")?.shadowRoot?.querySelector("svg");
+
+    expect(picked && getComputedStyle(picked).color).toBe("rgb(255, 255, 255)");
+    expect(icon && getComputedStyle(icon).fill).toBe("rgb(255, 255, 255)");
+  });
+
   test("a sheet at the bottom with wheels on a phone", async () => {
     await page.viewport(390, 664);
     const later = new FakeLater();
