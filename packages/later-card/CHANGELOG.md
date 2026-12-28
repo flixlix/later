@@ -1,5 +1,11 @@
 # later-card
 
+## 0.1.2
+
+### Patch Changes
+
+- **Maintenance:** Each release comes with `later.zip`, which HACS installs and which you can unpack for a manual install. ([#28](https://github.com/flixlix/later/pull/28))
+
 ## 0.1.1
 
 ### Patch Changes
