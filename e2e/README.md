@@ -57,4 +57,5 @@ pnpm e2e
 ```
 
 The tests run one at a time against the instance from `pnpm hass:up`, and fail on any console
-error.
+error. They run without Home Assistant's service worker, which reloads the page a few seconds after
+the first visit of a new browser profile.

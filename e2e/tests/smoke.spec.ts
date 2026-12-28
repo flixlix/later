@@ -82,12 +82,19 @@ test("picks an entity in Home Assistant's picker inside the dialog", async ({ pa
     .first()
     .click();
 
-  await card.getByRole("button", { name: "Clear", exact: true }).click();
-  await card.getByRole("button", { name: /select an entity/i }).click();
+  const picker = card.locator("ha-entity-picker");
+  const field = picker.locator("ha-picker-field");
+  await expect(field).toContainText("Heater");
+  await field.locator(".clear").click();
+  await expect(field).toContainText("Select an entity");
+  await field.click();
   await page.getByPlaceholder("Search").fill("Desk lamp");
-  await page.getByRole("option", { name: /^Desk lamp Light/ }).click();
+  await picker
+    .locator("ha-combo-box-item")
+    .filter({ hasText: /^\s*Desk lamp\s+Light/ })
+    .click();
 
-  await expect(card.getByRole("button", { name: /Entity Desk lamp/ })).toBeVisible();
+  await expect(field).toContainText("Desk lamp");
   await card.locator('[data-chip="turn_on"]').click();
   await card.locator('[data-chip="in-15"]').click();
   await card.getByRole("button", { name: "Schedule", exact: true }).click();
