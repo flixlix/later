@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from freezegun.api import FrozenDateTimeFactory
-from homeassistant.core import HomeAssistant
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.util import dt as dt_util
 import pytest
 from pytest_homeassistant_custom_component.common import (
@@ -35,14 +35,13 @@ async def test_mode_is_set_before_the_temperature(
     order: list[str] = []
     set_mode = async_mock_service(hass, "climate", "set_hvac_mode")
     set_temperature = async_mock_service(hass, "climate", "set_temperature")
-    hass.bus.async_listen(
-        "call_service",
-        lambda event: (
+
+    @callback
+    def record(event: Event) -> None:
+        if event.data["domain"] == "climate":
             order.append(event.data["service"])
-            if event.data["domain"] == "climate"
-            else None
-        ),
-    )
+
+    hass.bus.async_listen("call_service", record)
     await add(
         hass,
         entity_id="climate.heating",

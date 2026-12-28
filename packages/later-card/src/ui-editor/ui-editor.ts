@@ -1,7 +1,8 @@
 import { loadHaForm } from "@later/shared/ui-editor/load-ha-form";
+import { defineElement } from "@later/shared/utils/define-element";
 import { fireEvent, type HomeAssistant, type LovelaceCardEditor } from "custom-card-helpers";
 import { LitElement, html, nothing } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 import { localizer } from "../localize";
 import { type LaterCardConfig } from "../types";
 
@@ -11,7 +12,6 @@ const SCHEMA = [
   { name: "entity", selector: { entity: {} } },
 ];
 
-@customElement("later-card-editor")
 export class LaterCardEditor extends LitElement implements LovelaceCardEditor {
   @property({ attribute: false }) public hass!: HomeAssistant;
   @state() private _config?: LaterCardConfig;
@@ -59,3 +59,5 @@ export class LaterCardEditor extends LitElement implements LovelaceCardEditor {
     fireEvent(this, "config-changed", { config });
   };
 }
+
+defineElement("later-card-editor", LaterCardEditor);

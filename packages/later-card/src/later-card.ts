@@ -1,4 +1,5 @@
 import { loadHaForm } from "@later/shared/ui-editor/load-ha-form";
+import { defineElement } from "@later/shared/utils/define-element";
 import { registerCustomCard } from "@later/shared/utils/register-custom-card";
 import { mdiClose, mdiPlus, mdiTimerSandComplete, mdiTimerOutline } from "@mdi/js";
 import {
@@ -7,7 +8,7 @@ import {
   type LovelaceCardEditor,
 } from "custom-card-helpers";
 import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from "lit";
-import { customElement, property, query, state } from "lit/decorators.js";
+import { property, query, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
 import { assert, StructError } from "superstruct";
 import { version } from "../package.json";
@@ -41,16 +42,9 @@ registerCustomCard({
   version,
 });
 
-const FORM_ELEMENTS: [tag: string, element: CustomElementConstructor][] = [
-  ["later-create-form", LaterCreateForm],
-  ["later-time-fields", LaterTimeFields],
-  ["later-time-wheel", LaterTimeWheel],
-];
-for (const [tag, element] of FORM_ELEMENTS) {
-  if (!customElements.get(tag)) {
-    customElements.define(tag, element);
-  }
-}
+defineElement("later-create-form", LaterCreateForm);
+defineElement("later-time-fields", LaterTimeFields);
+defineElement("later-time-wheel", LaterTimeWheel);
 
 const PHONE = window.matchMedia("(max-width: 600px), (max-height: 500px)");
 const UNDO_MS = 8000;
@@ -72,7 +66,6 @@ export function clockOf(hass: HomeAssistant): Clock {
   };
 }
 
-@customElement("later-card")
 export class LaterCard extends LitElement implements LovelaceCard {
   @property({ attribute: false }) public hass!: HomeAssistant;
   @state() private _config?: LaterCardConfig;
@@ -575,6 +568,8 @@ export class LaterCard extends LitElement implements LovelaceCard {
     }
   `;
 }
+
+defineElement("later-card", LaterCard);
 
 declare global {
   interface HTMLElementTagNameMap {
