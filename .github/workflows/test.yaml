@@ -17,7 +17,7 @@ jobs:
     # Chromium and its system libraries come with the image, so no apt download from Ubuntu mirrors.
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v1.64.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --ipc=host
     steps:
       - name: Checkout
@@ -60,7 +60,7 @@ jobs:
     # Keep both jobs' image tags in step with the `playwright` version in pnpm-workspace.yaml.
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v1.64.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --ipc=host
     steps:
       - name: Checkout
