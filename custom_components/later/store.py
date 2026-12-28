@@ -5,11 +5,11 @@ from typing import Any, Literal, TypedDict
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
-from .const import STORAGE_KEY, STORAGE_VERSION
+from .const import ATTR_REPEAT, STORAGE_KEY, STORAGE_MINOR_VERSION, STORAGE_VERSION
 
 
 class Schedule(TypedDict):
-    """One pending one-off action. Mirrored by `Schedule` in packages/later-card."""
+    """One pending action. Mirrored by `Schedule` in packages/later-card."""
 
     id: str
     name: str
@@ -19,6 +19,7 @@ class Schedule(TypedDict):
     service: str
     data: dict[str, Any]
     entity_id: str | None
+    repeat: Literal["daily", "weekly"] | None
     source: Literal["card", "service"]
 
 
@@ -37,7 +38,14 @@ class LaterStorage(Store[StoredSchedules]):
         old_minor_version: int,
         old_data: dict[str, Any],
     ) -> StoredSchedules:
-        """Upgrade an older file. Version 1 is the first; later versions add steps."""
+        """Upgrade an older file: schedules did not repeat before 1.2."""
+        if old_major_version == 1:
+            return {
+                "schedules": [
+                    {ATTR_REPEAT: None, **schedule}
+                    for schedule in old_data["schedules"]
+                ]
+            }
         raise NotImplementedError(
             f"Cannot read {STORAGE_KEY} version {old_major_version}.{old_minor_version}"
         )
@@ -48,7 +56,12 @@ class ScheduleStore:
 
     def __init__(self, hass: HomeAssistant) -> None:
         """Bind to the storage file."""
-        self._store = LaterStorage(hass, STORAGE_VERSION, STORAGE_KEY)
+        self._store = LaterStorage(
+            hass,
+            STORAGE_VERSION,
+            STORAGE_KEY,
+            minor_version=STORAGE_MINOR_VERSION,
+        )
         self._schedules: dict[str, Schedule] = {}
 
     async def async_load(self) -> None:

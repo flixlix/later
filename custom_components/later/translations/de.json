@@ -28,6 +28,12 @@
         "turn_off": "Ausschalten",
         "toggle": "Umschalten"
       }
+    },
+    "repeat": {
+      "options": {
+        "daily": "Jeden Tag",
+        "weekly": "Jede Woche"
+      }
     }
   },
   "services": {
@@ -59,6 +65,10 @@
           "name": "In",
           "description": "Minuten ab jetzt."
         },
+        "repeat": {
+          "name": "Wiederholen",
+          "description": "Läuft jeden Tag oder jede Woche zur selben Uhrzeit erneut. Ohne diese Angabe wird der Zeitplan nach der Ausführung gelöscht."
+        },
         "name": {
           "name": "Name",
           "description": "Wird in der Karte und in der Aktivität angezeigt. Wird aus Entität, Aktion und Uhrzeit abgeleitet, wenn leer gelassen."
@@ -77,7 +87,7 @@
     },
     "run_now": {
       "name": "Jetzt ausführen",
-      "description": "Führt einen ausstehenden Zeitplan jetzt aus und löscht ihn dann.",
+      "description": "Führt einen ausstehenden Zeitplan jetzt aus und löscht ihn dann. Ein wiederholter Zeitplan behält seinen nächsten Termin.",
       "fields": {
         "id": {
           "name": "ID",

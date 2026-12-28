@@ -28,6 +28,12 @@
         "turn_off": "Vypnout",
         "toggle": "Přepnout"
       }
+    },
+    "repeat": {
+      "options": {
+        "daily": "Každý den",
+        "weekly": "Každý týden"
+      }
     }
   },
   "services": {
@@ -59,6 +65,10 @@
           "name": "Za",
           "description": "Minuty od teď."
         },
+        "repeat": {
+          "name": "Opakování",
+          "description": "Spustí se znovu ve stejný čas každý den nebo každý týden. Bez toho se plán po spuštění smaže."
+        },
         "name": {
           "name": "Název",
           "description": "Zobrazuje se v kartě a v aktivitě. Pokud není zadán, odvodí se z entity, akce a času."
@@ -77,7 +87,7 @@
     },
     "run_now": {
       "name": "Spustit nyní",
-      "description": "Spustí čekající plán nyní a poté jej smaže.",
+      "description": "Spustí čekající plán nyní a poté jej smaže. Opakovaný plán si ponechá svůj další termín.",
       "fields": {
         "id": {
           "name": "ID",

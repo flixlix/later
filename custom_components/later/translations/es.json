@@ -28,6 +28,12 @@
         "turn_off": "Apagar",
         "toggle": "Alternar"
       }
+    },
+    "repeat": {
+      "options": {
+        "daily": "Cada día",
+        "weekly": "Cada semana"
+      }
     }
   },
   "services": {
@@ -59,6 +65,10 @@
           "name": "En",
           "description": "Minutos a partir de ahora."
         },
+        "repeat": {
+          "name": "Repetir",
+          "description": "Se ejecuta de nuevo a la misma hora cada día o cada semana. Sin esto, la programación se elimina después de ejecutarse."
+        },
         "name": {
           "name": "Nombre",
           "description": "Se muestra en la tarjeta y en la actividad. Si se omite, se deriva de la entidad, la acción y la hora."
@@ -77,7 +87,7 @@
     },
     "run_now": {
       "name": "Ejecutar ahora",
-      "description": "Ejecuta ahora una programación pendiente y luego la elimina.",
+      "description": "Ejecuta ahora una programación pendiente y luego la elimina. Una programación que se repite conserva su próxima hora.",
       "fields": {
         "id": {
           "name": "ID",

@@ -7,6 +7,7 @@ DOMAIN: Final = "later"
 
 STORAGE_KEY: Final = "later.storage"
 STORAGE_VERSION: Final = 1
+STORAGE_MINOR_VERSION: Final = 2
 
 LAST_ACTIVE_STORAGE_KEY: Final = "later.last_active"
 LAST_ACTIVE_SAVE_DELAY: Final = 30
@@ -40,8 +41,11 @@ ATTR_ACTION: Final = "action"
 ATTR_DATA: Final = "data"
 ATTR_AT: Final = "at"
 ATTR_IN: Final = "in"
+ATTR_REPEAT: Final = "repeat"
 
 SHORTCUTS: Final = ("turn_on", "turn_off", "toggle")
+
+REPEAT_DAYS: Final = {"daily": 1, "weekly": 7}
 
 SOURCE_CARD: Final = "card"
 SOURCE_SERVICE: Final = "service"

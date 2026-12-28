@@ -28,6 +28,12 @@
         "turn_off": "Sluk",
         "toggle": "Omskift"
       }
+    },
+    "repeat": {
+      "options": {
+        "daily": "Hver dag",
+        "weekly": "Hver uge"
+      }
     }
   },
   "services": {
@@ -59,6 +65,10 @@
           "name": "Om",
           "description": "Minutter fra nu."
         },
+        "repeat": {
+          "name": "Gentag",
+          "description": "Kører igen på samme tidspunkt hver dag eller hver uge. Uden dette slettes planen, når den har kørt."
+        },
         "name": {
           "name": "Navn",
           "description": "Vises i kortet og i aktivitet. Udledes af entitet, handling og tidspunkt, hvis det udelades."
@@ -77,7 +87,7 @@
     },
     "run_now": {
       "name": "Kør nu",
-      "description": "Kører en ventende plan nu og sletter den derefter.",
+      "description": "Kører en ventende plan nu og sletter den derefter. En plan, der gentages, beholder sit næste tidspunkt.",
       "fields": {
         "id": {
           "name": "ID",

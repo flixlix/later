@@ -28,6 +28,12 @@
         "turn_off": "Spegni",
         "toggle": "Commuta"
       }
+    },
+    "repeat": {
+      "options": {
+        "daily": "Ogni giorno",
+        "weekly": "Ogni settimana"
+      }
     }
   },
   "services": {
@@ -59,6 +65,10 @@
           "name": "Tra",
           "description": "Minuti da adesso."
         },
+        "repeat": {
+          "name": "Ripeti",
+          "description": "Si ripete alla stessa ora ogni giorno o ogni settimana. Senza, la programmazione viene eliminata dopo l'esecuzione."
+        },
         "name": {
           "name": "Nome",
           "description": "Mostrato nella scheda e nel registro. Ricavato da entità, azione e orario se omesso."
@@ -77,7 +87,7 @@
     },
     "run_now": {
       "name": "Esegui ora",
-      "description": "Esegue ora una programmazione in attesa, poi la elimina.",
+      "description": "Esegue ora una programmazione in attesa, poi la elimina. Una programmazione che si ripete mantiene la prossima scadenza.",
       "fields": {
         "id": {
           "name": "ID",

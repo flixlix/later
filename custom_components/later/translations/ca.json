@@ -28,6 +28,12 @@
         "turn_off": "Desactiva",
         "toggle": "Commuta"
       }
+    },
+    "repeat": {
+      "options": {
+        "daily": "Cada dia",
+        "weekly": "Cada setmana"
+      }
     }
   },
   "services": {
@@ -59,6 +65,10 @@
           "name": "D'aquí a",
           "description": "Minuts a partir d'ara."
         },
+        "repeat": {
+          "name": "Repetició",
+          "description": "Torna a executar-se a la mateixa hora cada dia o cada setmana. Sense això, la programació s'elimina després d'executar-se."
+        },
         "name": {
           "name": "Nom",
           "description": "Es mostra a la targeta i a l'activitat. Si s'omet, es deriva de l'entitat, l'acció i l'hora."
@@ -77,7 +87,7 @@
     },
     "run_now": {
       "name": "Executa ara",
-      "description": "Executa ara una programació pendent i després l'elimina.",
+      "description": "Executa ara una programació pendent i després l'elimina. Una programació que es repeteix conserva la propera hora.",
       "fields": {
         "id": {
           "name": "ID",

@@ -27,6 +27,7 @@
     "in": "Daqui a {duration}",
     "date": "Data",
     "time": "Hora",
+    "repeat": "Repetir",
     "name": "Nome (opcional)",
     "passed": "Essa hora já passou",
     "save": "Guardar",
@@ -49,6 +50,11 @@
     "close": "Fechar",
     "run": "Executar",
     "to": "{action} a {temperature}"
+  },
+  "repeat": {
+    "once": "Uma vez",
+    "daily": "Todos os dias",
+    "weekly": "Todas as semanas"
   },
   "mode": {
     "heat": "Aquecer",

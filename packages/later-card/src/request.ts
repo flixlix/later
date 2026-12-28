@@ -1,6 +1,6 @@
 import { type Choice, choiceOf } from "./actions";
 import { addDays, clockTime, dayKey, hasPassed, zonedMoment } from "./time";
-import { type AddRequest, type Schedule } from "./types";
+import { type AddRequest, type Repeat, type Schedule } from "./types";
 
 /** What the create form holds. */
 export type Draft = {
@@ -11,6 +11,7 @@ export type Draft = {
   data?: Record<string, unknown>;
   date?: string;
   time: string;
+  repeat?: Repeat;
   name?: string;
 };
 
@@ -61,11 +62,12 @@ export function addRequest(draft: Draft, now: Date, timeZone: string): AddReques
     ...(draft.entity ? { entity_id: draft.entity } : {}),
     ...action,
     at: `${draftDay(draft, now, timeZone)} ${draft.time}`,
+    ...(draft.repeat ? { repeat: draft.repeat } : {}),
     ...(name ? { name } : {}),
   };
 }
 
-/** The draft that edits `schedule`: its target, action, due date and time, and name. */
+/** The draft that edits `schedule`: its target, action, due date and time, repeat and name. */
 export function draftOf(schedule: Schedule, choices: Choice[], timeZone: string): Draft {
   const runAt = new Date(schedule.run_at);
   return {
@@ -73,6 +75,7 @@ export function draftOf(schedule: Schedule, choices: Choice[], timeZone: string)
     ...(choiceOf(schedule, choices) ?? { service: schedule.service, data: schedule.data }),
     date: dayKey(runAt, timeZone),
     time: clockTime(runAt, timeZone),
+    repeat: schedule.repeat ?? undefined,
     name: schedule.name,
   };
 }

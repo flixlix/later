@@ -27,9 +27,9 @@ export const PAGE = {
   overview: {
     path: "/",
     label: "Overview",
-    title: "Later: one-off scheduled actions for Home Assistant",
+    title: "Later: scheduled actions for Home Assistant",
     description:
-      "Run a Home Assistant action once, at a time or in a few minutes. The schedule deletes itself after it runs.",
+      "Run a Home Assistant action once, at a time or in a few minutes. The schedule deletes itself after it runs, unless you let it repeat.",
     headings: [
       { id: "try-it", label: "Try it" },
       { id: "how-it-behaves", label: "How it behaves" },
@@ -148,6 +148,12 @@ export const ADD_FIELDS: Option[] = [
     name: "in",
     type: "number",
     description: "Minutes from now, a whole number above 0. Either this or `at`.",
+  },
+  {
+    name: "repeat",
+    type: "string",
+    description:
+      "`daily` or `weekly`: run again at the same clock time every day or every week. Without it the schedule is deleted after it ran.",
   },
   {
     name: "name",

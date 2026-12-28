@@ -29,12 +29,14 @@ from .const import (
     ATTR_ENTITY_ID,
     ATTR_IN,
     ATTR_NAME,
+    ATTR_REPEAT,
     ATTR_SERVICE,
     DOMAIN,
     EVENT_RAN,
     LATE_AFTER,
+    REPEAT_DAYS,
 )
-from .schema import due_time
+from .schema import due_time, next_due_time
 from .store import Schedule, ScheduleStore
 
 _LOGGER = logging.getLogger(__name__)
@@ -124,7 +126,7 @@ class Schedules:
         return schedule
 
     async def async_update(self, schedule_id: str, request: dict[str, Any]) -> Schedule:
-        """Replace a pending schedule's action, due time and name; it keeps its id.
+        """Replace a pending schedule's action, due time, repeat and name; it keeps its id.
 
         Without a name in `request`, a schedule that had the default name gets the default
         name of its new action and due time; a name someone picked stays.
@@ -181,6 +183,7 @@ class Schedules:
             "service": service,
             "data": dict(request[ATTR_DATA]),
             "entity_id": entity_id,
+            "repeat": request.get(ATTR_REPEAT),
             "source": source,
         }
 
@@ -194,7 +197,7 @@ class Schedules:
         return schedule
 
     async def async_run_now(self, schedule_id: str) -> None:
-        """Run a pending schedule now, then delete it."""
+        """Run a pending schedule now; delete it unless it repeats."""
         if self._store.get(schedule_id) is None:
             raise _not_found(schedule_id)
         await self._async_run(schedule_id)
@@ -241,15 +244,19 @@ class Schedules:
             cancel()
 
     async def _async_run(self, schedule_id: str, *, missed: bool = False) -> None:
-        """Delete the schedule, then call its action once.
+        """Delete the schedule, or move it to its next due time, then call its action once.
 
-        Deleting first means an action that restarts Home Assistant cannot run again.
+        Doing that first means an action that restarts Home Assistant cannot run again.
         `missed`: due while Home Assistant was down, so late however little.
         """
         self._disarm(schedule_id)
-        schedule = await self._store.async_delete(schedule_id)
+        schedule = self._store.get(schedule_id)
         if schedule is None:
             return
+        if schedule["repeat"] is None:
+            await self._store.async_delete(schedule_id)
+        else:
+            await self._async_repeat(schedule, REPEAT_DAYS[schedule["repeat"]])
         due = dt_util.parse_datetime(schedule["run_at"], raise_on_error=True)
         ran_at = dt_util.utcnow()
         late = missed or ran_at - due > LATE_AFTER
@@ -281,6 +288,19 @@ class Schedules:
         else:
             self._notify("late_ran" if late else "ran", schedule)
 
+    async def _async_repeat(self, schedule: Schedule, every_days: int) -> None:
+        """Move a schedule to its next due time."""
+        run_at = next_due_time(
+            dt_util.parse_datetime(schedule["run_at"], raise_on_error=True),
+            every_days=every_days,
+            now=dt_util.utcnow(),
+            time_zone=dt_util.get_default_time_zone(),
+        )
+        upcoming: Schedule = {**schedule, "run_at": _iso(run_at)}
+        if self._started:
+            self._arm(upcoming)
+        await self._store.async_put(upcoming)
+
     async def _async_call(self, schedule: Schedule) -> str | None:
         """Call the action; the error message if it failed. Never retried."""
         domain, service = schedule["service"].split(".", 1)
@@ -300,7 +320,7 @@ class Schedules:
             await self._hass.services.async_call(
                 domain, service, data, blocking=True, context=context
             )
-        except Exception as err:  # The schedule is gone either way; log what failed.
+        except Exception as err:  # Not retried; log what failed.
             _LOGGER.exception(
                 "Schedule %s (%s) failed: %s on %s",
                 schedule["id"],

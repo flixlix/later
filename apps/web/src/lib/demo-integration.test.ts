@@ -13,6 +13,7 @@ test("a shortcut becomes the entity's domain service, named as the integration n
     entity_id: "switch.heater",
     data: {},
     run_at: new Date(2026, 10, 21, 20, 0).toISOString(),
+    repeat: null,
   });
 });
 
@@ -42,6 +43,10 @@ test.each([
   [{ service: "light.turn_on" }, "must contain at least one of at, in."],
   [{ service: "light.turn_on", at: "20:00", in: 5 }, "send either `at` or `in`, not both"],
   [{ service: "turn_on", in: 5 }, "Service turn_on does not match format <domain>.<name>"],
+  [
+    { service: "light.turn_on", in: 5, repeat: "hourly" },
+    "value must be one of ['daily', 'weekly']",
+  ],
   [{ service: "light.turn_on", in: 0 }, "`in` is a number of minutes above 0"],
 ])("rejects %j as the integration does", (request, message) => {
   expect(() => scheduleFields(request, NOW)).toThrow(new InvalidRequest(message));

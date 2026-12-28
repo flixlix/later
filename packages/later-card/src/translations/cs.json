@@ -27,6 +27,7 @@
     "in": "Za {duration}",
     "date": "Datum",
     "time": "Čas",
+    "repeat": "Opakování",
     "name": "Název (volitelné)",
     "passed": "Tento čas již uplynul",
     "save": "Uložit",
@@ -49,6 +50,11 @@
     "close": "Zavřít",
     "run": "Spustit",
     "to": "{action} na {temperature}"
+  },
+  "repeat": {
+    "once": "Jednou",
+    "daily": "Každý den",
+    "weekly": "Každý týden"
   },
   "mode": {
     "heat": "Topení",

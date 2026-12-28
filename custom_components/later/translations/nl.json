@@ -28,6 +28,12 @@
         "turn_off": "Zet uit",
         "toggle": "Schakelen"
       }
+    },
+    "repeat": {
+      "options": {
+        "daily": "Elke dag",
+        "weekly": "Elke week"
+      }
     }
   },
   "services": {
@@ -59,6 +65,10 @@
           "name": "Over",
           "description": "Minuten vanaf nu."
         },
+        "repeat": {
+          "name": "Herhalen",
+          "description": "Wordt elke dag of elke week op hetzelfde tijdstip opnieuw uitgevoerd. Zonder dit wordt de planning na uitvoering verwijderd."
+        },
         "name": {
           "name": "Naam",
           "description": "Getoond in de kaart en het logboek. Afgeleid van de entiteit, actie en tijd als dit leeg blijft."
@@ -77,7 +87,7 @@
     },
     "run_now": {
       "name": "Nu uitvoeren",
-      "description": "Voert een openstaande planning nu uit en verwijdert deze daarna.",
+      "description": "Voert een openstaande planning nu uit en verwijdert deze daarna. Een herhalende planning behoudt het volgende tijdstip.",
       "fields": {
         "id": {
           "name": "ID",

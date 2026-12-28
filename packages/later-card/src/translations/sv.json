@@ -27,6 +27,7 @@
     "in": "Om {duration}",
     "date": "Datum",
     "time": "Tid",
+    "repeat": "Upprepa",
     "name": "Namn (valfritt)",
     "passed": "Den tiden har redan passerat",
     "save": "Spara",
@@ -49,6 +50,11 @@
     "close": "Stäng",
     "run": "Kör",
     "to": "{action} till {temperature}"
+  },
+  "repeat": {
+    "once": "En gång",
+    "daily": "Varje dag",
+    "weekly": "Varje vecka"
   },
   "mode": {
     "heat": "Värme",

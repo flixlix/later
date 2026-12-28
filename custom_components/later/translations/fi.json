@@ -28,6 +28,12 @@
         "turn_off": "Sammuta",
         "toggle": "Vaihda"
       }
+    },
+    "repeat": {
+      "options": {
+        "daily": "Joka päivä",
+        "weekly": "Joka viikko"
+      }
     }
   },
   "services": {
@@ -59,6 +65,10 @@
           "name": "Kuluttua",
           "description": "Minuutteja tästä hetkestä."
         },
+        "repeat": {
+          "name": "Toisto",
+          "description": "Suoritetaan uudelleen samaan aikaan joka päivä tai joka viikko. Ilman tätä ajastus poistetaan suorituksen jälkeen."
+        },
         "name": {
           "name": "Nimi",
           "description": "Näytetään kortissa ja aktiviteetissa. Muodostetaan entiteetistä, toiminnosta ja ajasta, jos jätetään tyhjäksi."
@@ -77,7 +87,7 @@
     },
     "run_now": {
       "name": "Suorita nyt",
-      "description": "Suorittaa odottavan ajastuksen nyt ja poistaa sen sitten.",
+      "description": "Suorittaa odottavan ajastuksen nyt ja poistaa sen sitten. Toistuva ajastus säilyttää seuraavan ajankohtansa.",
       "fields": {
         "id": {
           "name": "ID",

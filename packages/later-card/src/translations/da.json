@@ -27,6 +27,7 @@
     "in": "Om {duration}",
     "date": "Dato",
     "time": "Tid",
+    "repeat": "Gentag",
     "name": "Navn (valgfrit)",
     "passed": "Det tidspunkt er passeret",
     "save": "Gem",
@@ -49,6 +50,11 @@
     "close": "Luk",
     "run": "Kør",
     "to": "{action} til {temperature}"
+  },
+  "repeat": {
+    "once": "Én gang",
+    "daily": "Hver dag",
+    "weekly": "Hver uge"
   },
   "mode": {
     "heat": "Varme",

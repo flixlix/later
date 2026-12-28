@@ -15,7 +15,8 @@ import { version } from "../package.json";
 import { actionSummary } from "./actions";
 import { LaterCreateForm } from "./create-form";
 import { type Localize, localizer } from "./localize";
-import { type Clock, clockLabel, msToNextMinute, relativeLabel } from "./time";
+import { type Clock, clockLabel, dueDayLabel, msToNextMinute, timeOfDay } from "./time";
+import { scheduleText } from "./schedule-text";
 import { LaterTimeFields } from "./time-fields";
 import { LaterTimeWheel } from "./time-wheel";
 import {
@@ -23,6 +24,7 @@ import {
   type LastActive,
   type LaterCardConfig,
   laterCardConfigStruct,
+  REPEATS,
   type Schedule,
 } from "./types";
 import { LaterCardEditor } from "./ui-editor/ui-editor";
@@ -38,7 +40,7 @@ import {
 registerCustomCard({
   type: "later-card",
   name: "Later",
-  description: "Run a Home Assistant action once, at a time or in a few minutes.",
+  description: "Run a Home Assistant action at a time or in a few minutes, once or repeatedly.",
   version,
 });
 
@@ -270,22 +272,30 @@ export class LaterCard extends LitElement implements LovelaceCard {
 
   private _renderList(schedules: Schedule[]) {
     const clock = clockOf(this.hass);
-    return html`<ul class="list">
-      ${repeat(
-        schedules,
-        (schedule) => schedule.id,
-        (schedule) => this._renderRow(schedule, clock)
-      )}
-    </ul>`;
+    const repeats = schedules.some((schedule) => schedule.repeat);
+    return [null, ...REPEATS].map((after) => {
+      const group = schedules.filter((schedule) => (schedule.repeat ?? null) === after);
+      if (group.length === 0) {
+        return nothing;
+      }
+      const key = after ?? "once";
+      const heading = this._localize(`repeat.${key}`);
+      return html`${repeats ? html`<h2 class="group">${heading}</h2>` : nothing}
+        <ul class="list" data-group=${key} aria-label=${repeats ? heading : nothing}>
+          ${repeat(
+            group,
+            (schedule) => schedule.id,
+            (schedule) => this._renderRow(schedule, clock)
+          )}
+        </ul>`;
+    });
   }
 
   private _renderRow(schedule: Schedule, clock: Clock) {
     const t = this._localize;
     const runAt = new Date(schedule.run_at);
     const stateObj = schedule.entity_id ? this.hass.states[schedule.entity_id] : undefined;
-    const summary = [actionSummary(schedule, t, clock.language), this._targetOf(schedule)]
-      .filter(Boolean)
-      .join(" · ");
+    const { title, detail } = scheduleText(schedule, this._targetOf(schedule), clock, t);
     return html`<li class="row" data-id=${schedule.id}>
       ${
         stateObj
@@ -300,14 +310,12 @@ export class LaterCard extends LitElement implements LovelaceCard {
         @click=${() => this._openForm(schedule)}
       >
         <span class="text">
-          <span class="name">${schedule.name}</span>
-          <span class="secondary">${summary}</span>
+          <span class="name">${title}</span>
+          ${detail ? html`<span class="secondary">${detail}</span>` : nothing}
         </span>
         <span class="due">
-          <span class="clock">${clockLabel(runAt, this._now, clock)}</span>
-          <span class="secondary relative"
-            >${relativeLabel(runAt, this._now, clock.language, t)}</span
-          >
+          <span class="clock">${timeOfDay(runAt, clock)}</span>
+          <span class="secondary">${dueDayLabel(runAt, this._now, clock, t)}</span>
         </span>
       </button>
       <button
@@ -406,6 +414,22 @@ export class LaterCard extends LitElement implements LovelaceCard {
     button {
       font: inherit;
       cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:focus-visible {
+      outline: 2px solid var(--primary-color);
+      outline-offset: -2px;
+    }
+    .open,
+    .icon {
+      transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .open:active {
+      transform: scale(0.98);
+    }
+    .icon:active {
+      transform: scale(0.94);
     }
     .icon {
       display: inline-flex;
@@ -420,8 +444,10 @@ export class LaterCard extends LitElement implements LovelaceCard {
       padding: 0;
       flex: none;
     }
-    .icon:hover {
-      background: var(--secondary-background-color, rgba(0, 0, 0, 0.06));
+    @media (hover: hover) {
+      .icon:hover {
+        background: var(--secondary-background-color, rgba(0, 0, 0, 0.06));
+      }
     }
     .muted,
     .secondary {
@@ -432,11 +458,24 @@ export class LaterCard extends LitElement implements LovelaceCard {
       margin: 0;
       padding: 0;
     }
+    .group {
+      margin: 16px 0 4px;
+      font-size: var(--ha-font-size-s, 12px);
+      font-weight: var(--ha-font-weight-medium, 500);
+      line-height: 16px;
+      color: var(--secondary-text-color);
+    }
+    .group:first-of-type {
+      margin-top: 0;
+    }
     .row {
       display: flex;
       align-items: center;
       gap: 12px;
-      min-height: 48px;
+      min-height: 56px;
+    }
+    .row > .icon {
+      margin-right: -8px;
     }
     .row + .row {
       border-top: 1px solid var(--divider-color, #e0e0e0);
@@ -455,7 +494,8 @@ export class LaterCard extends LitElement implements LovelaceCard {
       border: none;
       background: none;
       color: inherit;
-      padding: 4px 0;
+      padding: 8px 0;
+      border-radius: 8px;
       text-align: left;
     }
     .text,
@@ -471,6 +511,7 @@ export class LaterCard extends LitElement implements LovelaceCard {
       align-items: flex-end;
       text-align: right;
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
     .name,
     .secondary {
@@ -544,6 +585,10 @@ export class LaterCard extends LitElement implements LovelaceCard {
       .sheet {
         animation: none;
       }
+      .open:active,
+      .icon:active {
+        transform: none;
+      }
     }
     .dialog-header {
       display: flex;
@@ -551,7 +596,7 @@ export class LaterCard extends LitElement implements LovelaceCard {
       gap: 8px;
       margin: 0 0 12px -8px;
     }
-    h2 {
+    .dialog-header h2 {
       margin: 0;
       font-size: var(--ha-font-size-xl, 20px);
       font-weight: var(--ha-font-weight-normal, 400);
