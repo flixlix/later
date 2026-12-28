@@ -3,10 +3,10 @@ import { haValueChanged } from "@later/shared/testing/ha-events";
 import { expect, test } from "vite-plus/test";
 import { LaterCardEditor } from "./ui-editor";
 
-const edit = async (value: Record<string, unknown>) => {
+const edit = async (value: Record<string, unknown>, options: object = {}) => {
   const editor = new LaterCardEditor();
   editor.hass = {} as HomeAssistant;
-  editor.setConfig({ type: "custom:later-card", title: "Old" });
+  editor.setConfig({ type: "custom:later-card", title: "Old", ...options });
   document.body.append(editor);
   await editor.updateComplete;
   const changes: unknown[] = [];
@@ -36,5 +36,16 @@ test("writes the entities to choose from, and drops an empty list", async () => 
 test("drops cleared fields instead of writing empty strings", async () => {
   expect(await edit({ type: "custom:later-card", title: "", entity: "" })).toEqual([
     { type: "custom:later-card" },
+  ]);
+});
+
+test("keeps what the Visibility and Layout tabs set", async () => {
+  const options = {
+    grid_options: { columns: 6, rows: 4 },
+    visibility: [{ condition: "state", entity: "switch.heater", state: "on" }],
+  };
+
+  expect(await edit({ type: "custom:later-card", title: "Heating" }, options)).toEqual([
+    { type: "custom:later-card", title: "Heating", ...options },
   ]);
 });

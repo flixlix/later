@@ -46,7 +46,7 @@ entities: # optional, the only entities to choose from; the first is preselected
 | `entities` |         | The only entities the form offers. The first one is preselected. Without it you can pick any entity Later has an action for. |
 | `entity`   |         | Entity preselected in the form, instead of the first of `entities`.                                                          |
 
-All of them can be set in the UI editor.
+All of them can be set in the UI editor. The options Home Assistant has for every card, such as `visibility` and `grid_options` from the editor's Visibility and Layout tabs, work too.
 
 The card lists pending schedules, soonest first: target and action (and the name, if you picked one), due time (`20:00`), and the day (`Tomorrow`) or, today, how long until then (`in 25 min`). Once one of them repeats, they are grouped by what happens after a run: **Once**, **Every day**, **Every week**. Times are in the Home Assistant time zone, on your 12- or 24-hour setting. ✕ cancels a schedule without running it.
 

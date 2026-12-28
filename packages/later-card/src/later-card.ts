@@ -398,7 +398,9 @@ export class LaterCard extends LitElement implements LovelaceCard {
 
   static styles = css`
     ha-card {
-      overflow: hidden;
+      height: 100%;
+      box-sizing: border-box;
+      overflow: hidden auto;
     }
     h1 {
       margin: 0;

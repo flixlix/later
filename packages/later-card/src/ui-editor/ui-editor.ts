@@ -45,7 +45,10 @@ export class LaterCardEditor extends LitElement implements LovelaceCardEditor {
 
   private _valueChanged = (event: CustomEvent<{ value: Record<string, unknown> }>): void => {
     const value = event.detail.value;
-    const config: LaterCardConfig = { type: this._config?.type ?? "custom:later-card" };
+    const config: LaterCardConfig = { type: "custom:later-card", ...this._config };
+    delete config.title;
+    delete config.entity;
+    delete config.entities;
     if (typeof value.title === "string" && value.title !== "") {
       config.title = value.title;
     }
