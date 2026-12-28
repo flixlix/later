@@ -1,4 +1,4 @@
-import { getInfo } from "@changesets/get-github-info";
+import { getCommitInfo } from "@changesets/get-github-info";
 import { categoryOfType, parseSummary } from "./categories.js";
 
 /**
@@ -28,9 +28,9 @@ async function getReleaseLine(changeset, _type, options) {
   let pull;
   let author;
   if (changeset.commit) {
-    const info = await getInfo({ repo: options.repo, commit: changeset.commit });
-    pull = info.links.pull ?? undefined;
-    author = info.user ? { login: info.user, link: info.links.user } : undefined;
+    const info = await getCommitInfo({ repo: options.repo, commit: changeset.commit });
+    pull = info?.pull?.markdownLink;
+    author = info?.author && { login: info.author.login, link: info.author.markdownLink };
   }
   return formatReleaseLine({
     summary: changeset.summary,
