@@ -90,6 +90,6 @@ and commit the result. The pre-commit hook and CI rebuild it and fail if the com
 
 ## Releasing
 
-Add a changeset to every user-facing PR (`pnpm changeset`, select `later-card`). On main, the Release workflow opens a "Version packages" PR; merging it bumps `later-card` and `manifest.json` to the same version, rebuilds the card, tags `v<version>` and publishes the GitHub release HACS installs.
+Add a changeset to every user-facing PR (`pnpm changeset`, select `later-card`). On main, the Release workflow opens a "Version packages" PR; merging it bumps `later-card` and `manifest.json` to the same version, rebuilds the card, tags `v<version>` and publishes the GitHub release. Its `later.zip` holds the content of `custom_components/later`; HACS installs that file, and GitHub counts its downloads.
 
 Follow [`CODING_STANDARDS.md`](CODING_STANDARDS.md) and write PR bodies as in [`docs/pull-requests.md`](docs/pull-requests.md).
