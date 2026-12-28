@@ -113,6 +113,10 @@ export class LaterCard extends LitElement implements LovelaceCard {
     return 2 + (this._schedules?.length ?? 0);
   }
 
+  public getGridOptions() {
+    return { columns: 12, rows: "auto", min_rows: 3 };
+  }
+
   public connectedCallback(): void {
     super.connectedCallback();
     void loadHaForm();
@@ -273,7 +277,7 @@ export class LaterCard extends LitElement implements LovelaceCard {
   private _renderList(schedules: Schedule[]) {
     const clock = clockOf(this.hass);
     const repeats = schedules.some((schedule) => schedule.repeat);
-    return [null, ...REPEATS].map((after) => {
+    const groups = [null, ...REPEATS].map((after) => {
       const group = schedules.filter((schedule) => (schedule.repeat ?? null) === after);
       if (group.length === 0) {
         return nothing;
@@ -289,6 +293,7 @@ export class LaterCard extends LitElement implements LovelaceCard {
           )}
         </ul>`;
     });
+    return html`<div class="schedules">${groups}</div>`;
   }
 
   private _renderRow(schedule: Schedule, clock: Clock) {
@@ -398,6 +403,8 @@ export class LaterCard extends LitElement implements LovelaceCard {
 
   static styles = css`
     ha-card {
+      display: flex;
+      flex-direction: column;
       height: 100%;
       box-sizing: border-box;
       overflow: hidden auto;
@@ -411,7 +418,16 @@ export class LaterCard extends LitElement implements LovelaceCard {
       line-height: 40px;
     }
     .content {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
       padding: 8px 16px 16px;
+    }
+    .schedules {
+      min-height: 48px;
+      margin-right: -16px;
+      padding-right: 16px;
+      overflow: hidden auto;
     }
     button {
       font: inherit;
@@ -536,6 +552,7 @@ export class LaterCard extends LitElement implements LovelaceCard {
     }
     .schedule {
       display: block;
+      flex: none;
       margin-top: 8px;
     }
     dialog {

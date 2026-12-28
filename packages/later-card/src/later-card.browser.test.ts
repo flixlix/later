@@ -697,18 +697,23 @@ test("rejects a misspelled option", () => {
   );
 });
 
-test("stays within a fixed number of rows and scrolls the rest", async () => {
+test("at its minimum number of rows, scrolls the schedules and keeps the button in view", async () => {
   const schedules = Array.from({ length: 8 }, (_, index) => schedule({ id: `schedule-${index}` }));
+  const rowsHeight = new LaterCard().getGridOptions().min_rows * 64 - 8;
   const { card, root } = await mount(new FakeLater(schedules));
   const cell = document.createElement("div");
-  cell.style.height = "248px";
+  cell.style.height = `${rowsHeight}px`;
   card.parentElement?.append(cell);
   cell.append(card);
 
-  const haCard = root.querySelector("ha-card");
+  const list = root.querySelector(".schedules");
+  const button = root.querySelector(".schedule");
+  const bottom = cell.getBoundingClientRect().bottom;
 
-  expect(haCard?.getBoundingClientRect().height).toBe(248);
-  expect(haCard?.scrollHeight).toBeGreaterThan(248);
+  expect(root.querySelector("ha-card")?.getBoundingClientRect().bottom).toBe(bottom);
+  expect(list?.scrollHeight).toBeGreaterThan(list?.clientHeight ?? 0);
+  expect(button?.getBoundingClientRect().bottom).toBeLessThan(bottom);
+  expect(button?.getBoundingClientRect().height).toBeGreaterThan(0);
 });
 
 test("lists itself in the card picker", () => {
