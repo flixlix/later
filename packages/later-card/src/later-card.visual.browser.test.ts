@@ -11,8 +11,9 @@ const pending = () =>
   new FakeLater([
     schedule({ name: "Heater off", minutes: 25, now: NOW }),
     schedule({
-      name: "Office: set temperature",
+      name: "Office: heat to 21° at 21:00",
       service: "climate.set_temperature",
+      data: { hvac_mode: "heat", temperature: 21 },
       entity_id: "climate.office",
       minutes: 120,
       now: NOW,
@@ -31,12 +32,21 @@ const hassWith = (later: FakeLater) =>
     websocket: later,
     states: {
       "switch.heater": { state: "on", attributes: { friendly_name: "Heater" } },
-      "climate.office": { state: "heat", attributes: { friendly_name: "Office" } },
+      "climate.office": {
+        state: "off",
+        attributes: {
+          friendly_name: "Office",
+          hvac_modes: ["off", "heat"],
+          supported_features: 1,
+          temperature: 21,
+        },
+      },
     },
-    services: { switch: ["turn_on", "turn_off", "toggle"] },
+    services: { climate: ["set_temperature"], switch: ["turn_on", "turn_off", "toggle"] },
   });
 
-beforeEach(() => {
+beforeEach(async () => {
+  await page.viewport(1000, 800);
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(NOW);
 });
@@ -68,20 +78,24 @@ test("empty", async () => {
   await expect.element(page.elementLocator(card)).toMatchScreenshot("empty");
 });
 
-test("create form with a clock time", async () => {
-  const { card, root, settle } = await mountCard(
+test.each([
+  ["create-form", 1000, 800, "climate.office"],
+  ["create-form-switch", 1000, 800, "switch.heater"],
+  ["create-form-phone", 390, 664, "climate.office"],
+])("%s", async (name, width, height, entity) => {
+  await page.viewport(width, height);
+  const { root, settle } = await mountCard(
     LaterCard,
-    { type: "custom:later-card", entity: "switch.heater" },
+    { type: "custom:later-card", entity },
     hassWith(new FakeLater())
   );
-  root.querySelector<HTMLElement>(".empty ha-button")?.click();
+  root.querySelector<HTMLElement>(".schedule")?.click();
   await settle();
-  root
-    .querySelector("later-create-form")
-    ?.shadowRoot?.querySelector<HTMLElement>('[data-chip="at"]')
-    ?.click();
-  await settle();
-  await expect.element(page.elementLocator(card)).toMatchScreenshot("create-form");
+  const dialog = root.querySelector("dialog");
+  if (!dialog) {
+    throw new Error("the create form is not open");
+  }
+  await expect.element(page.elementLocator(dialog)).toMatchScreenshot(name);
 });
 
 test("integration missing", async () => {

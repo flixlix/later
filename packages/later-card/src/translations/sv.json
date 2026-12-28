@@ -14,39 +14,54 @@
     "load_failed": "Later kunde inte läsa in sina scheman: {error}",
     "not_installed": "Integrationen Later är inte installerad. Det här kortet fungerar bara med den. Öppna Integrationer i HACS, lägg till Later, starta om Home Assistant och lägg sedan till Later under Inställningar → Enheter och tjänster.",
     "open_in_hacs": "Öppna Later i HACS",
-    "not_set_up": "Integrationen Later är installerad men inte konfigurerad. Lägg till den under Inställningar → Enheter och tjänster → Lägg till integration → Later."
+    "not_set_up": "Integrationen Later är installerad men inte konfigurerad. Lägg till den under Inställningar → Enheter och tjänster → Lägg till integration → Later.",
+    "undo": "Ångra",
+    "close": "Stäng"
   },
   "form": {
     "entity": "Entitet",
     "action": "Åtgärd",
-    "service": "Tjänst",
     "other_service": "Annan tjänst",
     "data": "Tjänstdata",
     "when": "När",
     "in": "Om {duration}",
-    "custom": "Anpassad",
-    "date_time": "Datum och tid",
-    "minutes": "Minuter",
     "date": "Datum",
     "time": "Tid",
     "name": "Namn (valfritt)",
-    "runs": "Körs {when}, {relative}",
     "passed": "Den tiden har redan passerat",
     "save": "Spara",
     "schedule": "Schemalägg",
-    "cancel": "Avbryt"
+    "more_options": "Fler alternativ",
+    "hour": "Timme",
+    "minute": "Minut",
+    "lower_temperature": "Sänk temperaturen",
+    "raise_temperature": "Höj temperaturen",
+    "same_as_last": "som förra gången",
+    "target": "mål"
   },
   "action": {
     "turn_on": "Slå på",
     "turn_off": "Stäng av",
-    "toggle": "Växla"
+    "toggle": "Växla",
+    "on": "På",
+    "off": "Av",
+    "open": "Öppna",
+    "close": "Stäng",
+    "run": "Kör",
+    "to": "{action} till {temperature}"
+  },
+  "mode": {
+    "heat": "Värme",
+    "cool": "Kyla",
+    "heat_cool": "Värme/kyla",
+    "auto": "Auto",
+    "dry": "Avfuktning",
+    "fan_only": "Fläkt"
   },
   "error": {
     "pick_action": "Välj en åtgärd",
     "pick_entity": "Välj en entitet",
     "pick_service": "Välj en tjänst",
-    "pick_when": "Välj när",
-    "whole_minutes": "Minuter måste vara ett heltal större än 0",
     "pick_date_time": "Välj datum och tid",
     "in_the_past": "Välj en tid i framtiden"
   },
@@ -55,6 +70,7 @@
   },
   "editor": {
     "title": "Rubrik",
+    "entities": "Entiteter att välja bland (alla om tomt)",
     "entity": "Standardentitet (förvald vid schemaläggning)"
   }
 }

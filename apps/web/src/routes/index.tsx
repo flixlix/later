@@ -20,8 +20,8 @@ const page = PAGE.overview;
 export const Route = createFileRoute("/")({ head: () => pageHead(page), component: Home });
 
 const HIGHLIGHTS = [
-  "Turn on, turn off or toggle, or call any service with its data",
-  "In 15, 30 or 60 minutes, any number of minutes, or any date and time",
+  "On or off, a climate mode and temperature, or any service with its data",
+  "Quick on a phone: spin the time, tap the day, done",
   "Survives restarts; missed schedules run once, late, after startup",
   "Click a schedule to edit it, ✕ to cancel it",
   "later.add, later.cancel and later.run_now for automations",

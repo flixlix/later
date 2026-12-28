@@ -39,9 +39,10 @@ test("schedule from the card, then cancel it", async ({ page }) => {
     .getByRole("button", { name: /schedule an action/i })
     .first()
     .click();
-  await card.locator('[data-chip="turn_off"]').click();
+  await card.locator('[data-choice="off"]').click();
+  await card.getByRole("button", { name: "More options" }).click();
   await card.locator('[data-chip="in-15"]').click();
-  await card.getByRole("button", { name: "Schedule", exact: true }).click();
+  await card.getByRole("button", { name: /^Turn off · / }).click();
 
   const row = pendingRows(page).filter({ hasText: "Heater: turn off at" });
   await expect(row).toHaveCount(1);
@@ -61,15 +62,20 @@ test("picks an entity in Home Assistant's picker inside the dialog", async ({ pa
     .first()
     .click();
 
-  await card.getByRole("button", { name: "Clear", exact: true }).click();
-  await card.getByRole("button", { name: /select an entity/i }).click();
+  const picker = card.locator('ha-form[data-field="entity_id"] ha-picker-field');
+  await picker.click();
   await page.getByPlaceholder("Search").fill("Desk lamp");
-  await page.getByRole("option", { name: /^Desk lamp Light/ }).click();
+  await card
+    .locator("ha-combo-box-item")
+    .filter({ hasText: "Desk lamp" })
+    .filter({ hasText: "Light" })
+    .click();
 
-  await expect(card.getByRole("button", { name: /Entity Desk lamp/ })).toBeVisible();
-  await card.locator('[data-chip="turn_on"]').click();
+  await expect(picker).toContainText("Desk lamp");
+  await card.locator('[data-choice="on"]').click();
+  await card.getByRole("button", { name: "More options" }).click();
   await card.locator('[data-chip="in-15"]').click();
-  await card.getByRole("button", { name: "Schedule", exact: true }).click();
+  await card.getByRole("button", { name: /^Turn on · / }).click();
 
   const row = pendingRows(page).filter({ hasText: "Turn on · Desk lamp" });
   await expect(row).toHaveCount(1);

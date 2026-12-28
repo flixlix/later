@@ -3,6 +3,7 @@
   "name": "Later",
   "codeowners": ["@flixlix"],
   "config_flow": true,
+  "after_dependencies": ["climate"],
   "dependencies": ["frontend", "http", "websocket_api"],
   "documentation": "https://github.com/flixlix/later",
   "integration_type": "service",

@@ -15,7 +15,11 @@ export const Route = createFileRoute("/examples")({
 
 const yamlOf = (config: LiveCardConfig) =>
   Object.entries(config)
-    .map(([key, value]) => `${key}: ${value}`)
+    .map(([key, value]) =>
+      Array.isArray(value)
+        ? [`${key}:`, ...value.map((item) => `  - ${item}`)].join("\n")
+        : `${key}: ${value}`
+    )
     .join("\n");
 
 /** An example card config next to the card it draws. */
@@ -42,8 +46,12 @@ function Examples() {
         <div className="grid gap-8 md:grid-cols-2">
           <CardExample title="Every schedule" config={{ type: "custom:later-card" }} />
           <CardExample
-            title="A card for one device"
-            config={{ type: "custom:later-card", title: "Heater", entity: "switch.heater" }}
+            title="A card for the heating"
+            config={{
+              type: "custom:later-card",
+              title: "Heating",
+              entities: ["climate.office", "switch.heater"],
+            }}
           />
         </div>
       </Section>

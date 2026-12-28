@@ -1,113 +1,78 @@
-import { type Localize } from "./localize";
-import { clockTime, dayKey, hasPassed, zonedMoment } from "./time";
-import { SHORTCUTS, type AddRequest, type Schedule, type Shortcut } from "./types";
-
-/** `date` is `2026-11-21` and `time` `HH:MM[:SS]` on the dashboard's clock. */
-export type When = { kind: "in"; minutes: number } | { kind: "at"; date: string; time: string };
+import { type Choice, choiceOf } from "./actions";
+import { addDays, clockTime, dayKey, hasPassed, zonedMoment } from "./time";
+import { type AddRequest, type Schedule } from "./types";
 
 /** What the create form holds. */
 export type Draft = {
   entity?: string;
-  action?: Shortcut | "service";
+  choice?: Choice;
+  temperature?: number;
   service?: string;
   data?: Record<string, unknown>;
-  when?: When;
+  date?: string;
+  time: string;
   name?: string;
 };
 
-/** Services of the entity's domain that the shortcut chips stand for. */
-export function shortcutsFor(
-  entityId: string | undefined,
-  services: Record<string, Record<string, unknown>>
-): Shortcut[] {
-  const domain = entityId?.split(".")[0];
-  const available = domain ? services[domain] : undefined;
-  return available ? SHORTCUTS.filter((shortcut) => shortcut in available) : [];
+export function draftDay(draft: Draft, now: Date, timeZone: string): string {
+  if (draft.date) {
+    return draft.date;
+  }
+  const today = dayKey(now, timeZone);
+  const moment = zonedMoment(today, draft.time, timeZone);
+  return moment && hasPassed(moment, now) ? addDays(today, 1) : today;
 }
 
-const actionPart = (draft: Draft): AddRequest | string => {
-  if (draft.action === "service") {
-    if (!draft.service?.includes(".")) {
-      return "error.pick_service";
-    }
-    return { service: draft.service, data: draft.data ?? {} };
+export const dueMoment = (draft: Draft, now: Date, timeZone: string): Date | undefined =>
+  zonedMoment(draftDay(draft, now, timeZone), draft.time, timeZone);
+
+export function draftAction(draft: Draft): Pick<Schedule, "service" | "data"> | string {
+  if (draft.service !== undefined) {
+    return draft.service.includes(".")
+      ? { service: draft.service, data: draft.data ?? {} }
+      : "error.pick_service";
   }
-  if (!draft.action) {
+  if (!draft.entity) {
+    return "error.pick_entity";
+  }
+  const { choice, temperature } = draft;
+  if (!choice) {
     return "error.pick_action";
   }
-  return draft.entity ? { action: draft.action } : "error.pick_entity";
-};
+  return choice.takesTemperature && temperature !== undefined
+    ? { service: "climate.set_temperature", data: { ...choice.data, temperature } }
+    : { service: choice.service, data: choice.data };
+}
 
-const whenPart = (when: When | undefined, now: Date, timeZone: string): AddRequest | string => {
-  if (!when) {
-    return "error.pick_when";
+export function addRequest(draft: Draft, now: Date, timeZone: string): AddRequest | string {
+  const action = draftAction(draft);
+  if (typeof action === "string") {
+    return action;
   }
-  if (when.kind === "in") {
-    return Number.isInteger(when.minutes) && when.minutes > 0
-      ? { in: when.minutes }
-      : "error.whole_minutes";
-  }
-  const moment = zonedMoment(when.date, when.time, timeZone);
+  const moment = dueMoment(draft, now, timeZone);
   if (!moment) {
     return "error.pick_date_time";
   }
   if (hasPassed(moment, now)) {
     return "error.in_the_past";
   }
-  // Without an offset: the integration reads it in Home Assistant's time zone, as the card does.
-  return { at: `${when.date} ${when.time.slice(0, 5)}` };
-};
-
-/**
- * The `later/add` (or `later/update`) payload for a draft, or the translation key of what is
- * still missing (`error.pick_when`). Dates and
- * times are in `timeZone`, Home Assistant's.
- */
-export function addRequest(draft: Draft, now: Date, timeZone: string): AddRequest | string {
-  const action = actionPart(draft);
-  if (typeof action === "string") {
-    return action;
-  }
-  const when = whenPart(draft.when, now, timeZone);
-  if (typeof when === "string") {
-    return when;
-  }
   const name = draft.name?.trim();
   return {
     ...(draft.entity ? { entity_id: draft.entity } : {}),
     ...action,
-    ...when,
+    at: `${draftDay(draft, now, timeZone)} ${draft.time}`,
     ...(name ? { name } : {}),
   };
 }
 
 /** The draft that edits `schedule`: its target, action, due date and time, and name. */
-export function draftOf(schedule: Schedule, timeZone: string): Draft {
+export function draftOf(schedule: Schedule, choices: Choice[], timeZone: string): Draft {
   const runAt = new Date(schedule.run_at);
-  const entity = schedule.entity_id ?? undefined;
-  const [domain, name] = schedule.service.split(".");
-  const shortcut = SHORTCUTS.find((candidate) => candidate === name);
-  const isShortcut =
-    shortcut !== undefined &&
-    entity?.split(".")[0] === domain &&
-    Object.keys(schedule.data).length === 0;
   return {
-    entity,
-    ...(isShortcut
-      ? { action: shortcut }
-      : { action: "service", service: schedule.service, data: schedule.data }),
-    when: { kind: "at", date: dayKey(runAt, timeZone), time: clockTime(runAt, timeZone) },
+    entity: schedule.entity_id ?? undefined,
+    ...(choiceOf(schedule, choices) ?? { service: schedule.service, data: schedule.data }),
+    date: dayKey(runAt, timeZone),
+    time: clockTime(runAt, timeZone),
     name: schedule.name,
   };
-}
-
-/** `Turn off` for a shortcut, in the user's language. */
-export const shortcutLabel = (shortcut: Shortcut, localize: Localize): string =>
-  localize(`action.${shortcut}`);
-
-/** `Turn off` for `switch.turn_off`, the service itself otherwise. */
-export function actionSummary(service: string, localize: Localize): string {
-  const name = service.split(".")[1];
-  const shortcut = SHORTCUTS.find((candidate) => candidate === name);
-  return shortcut ? shortcutLabel(shortcut, localize) : service;
 }

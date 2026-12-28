@@ -1,10 +1,11 @@
-import { type Infer, object, optional, string } from "superstruct";
+import { array, type Infer, object, optional, string } from "superstruct";
 
 export const laterCardConfigStruct = object({
   type: string(),
   title: optional(string()),
   /** Preselected in the create form. */
   entity: optional(string()),
+  entities: optional(array(string())),
 });
 
 export type LaterCardConfig = Infer<typeof laterCardConfigStruct>;
@@ -23,6 +24,8 @@ export type Schedule = {
   source: "card" | "service";
 };
 
+export type LastActive = { hvac_mode: string; temperature: number | null };
+
 export type ScheduleChangeType =
   | "created"
   | "updated"
@@ -33,19 +36,20 @@ export type ScheduleChangeType =
 
 /** What `later/subscribe` pushes: the whole list first, then one event per change. */
 export type ScheduleEvent =
-  | { type: "list"; schedules: Schedule[] }
+  | {
+      type: "list" | "last_active";
+      schedules: Schedule[];
+      last_active: Record<string, LastActive>;
+    }
   | { type: ScheduleChangeType; schedule: Schedule; schedules: Schedule[] };
 
 export const SHORTCUTS = ["turn_on", "turn_off", "toggle"] as const;
-export type Shortcut = (typeof SHORTCUTS)[number];
 
 /** The payload of `later/add` and `later/update`, as for the `later.add` service. */
 export type AddRequest = {
   entity_id?: string;
-  action?: Shortcut;
-  service?: string;
-  data?: Record<string, unknown>;
-  at?: string;
-  in?: number;
+  service: string;
+  data: Record<string, unknown>;
+  at: string;
   name?: string;
 };

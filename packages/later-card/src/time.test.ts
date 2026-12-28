@@ -1,5 +1,8 @@
 import { describe, expect, test } from "vite-plus/test";
 import {
+  addDays,
+  dayLabel,
+  hourLabel,
   clockLabel,
   clockTime,
   minutesOfDay,
@@ -105,5 +108,23 @@ describe("dates and times on Home Assistant's clock", () => {
     expect(minutesOfDay("07:30")).toBe(450);
     expect(minutesOfDay("25:00")).toBeUndefined();
     expect(minutesOfDay("noon")).toBeUndefined();
+  });
+});
+
+describe("the form's days", () => {
+  test("today and tomorrow by name, the next days by weekday, later ones with the month", () => {
+    expect(dayLabel("2026-11-21", "2026-11-21", "en-GB")).toBe("Today");
+    expect(dayLabel("2026-11-22", "2026-11-21", "de")).toBe("Morgen");
+    expect(dayLabel("2026-11-24", "2026-11-21", "en-GB")).toBe("Tue 24");
+    expect(dayLabel("2026-12-24", "2026-11-21", "en-GB")).toBe("Thu 24 Dec");
+  });
+
+  test("days follow the calendar over a month's end", () => {
+    expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+  });
+
+  test("hours read as the clock does", () => {
+    expect(hourLabel(5, { timeZone: "UTC", language: "de" })).toBe("05");
+    expect(hourLabel(17, { timeZone: "UTC", language: "en-US", hour12: true })).toBe("5 PM");
   });
 });

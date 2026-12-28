@@ -14,39 +14,54 @@
     "load_failed": "Later ei voinut ladata ajastuksiaan: {error}",
     "not_installed": "Later-integraatiota ei ole asennettu. Tämä kortti toimii vain sen kanssa. Avaa HACSissa Integraatiot, lisää Later, käynnistä Home Assistant uudelleen ja lisää sitten Later kohdassa Asetukset → Laitteet & palvelut.",
     "open_in_hacs": "Avaa Later HACSissa",
-    "not_set_up": "Later-integraatio on asennettu, mutta sitä ei ole määritetty. Lisää se kohdassa Asetukset → Laitteet & palvelut → Lisää integraatio → Later."
+    "not_set_up": "Later-integraatio on asennettu, mutta sitä ei ole määritetty. Lisää se kohdassa Asetukset → Laitteet & palvelut → Lisää integraatio → Later.",
+    "undo": "Kumoa",
+    "close": "Sulje"
   },
   "form": {
     "entity": "Entiteetti",
     "action": "Toiminto",
-    "service": "Palvelu",
     "other_service": "Muu palvelu",
     "data": "Palvelun tiedot",
     "when": "Milloin",
     "in": "{duration} päästä",
-    "custom": "Mukautettu",
-    "date_time": "Päivämäärä ja aika",
-    "minutes": "Minuutit",
     "date": "Päivämäärä",
     "time": "Aika",
     "name": "Nimi (valinnainen)",
-    "runs": "Suoritetaan {when}, {relative}",
     "passed": "Aika on jo mennyt",
     "save": "Tallenna",
     "schedule": "Ajasta",
-    "cancel": "Peruuta"
+    "more_options": "Lisää vaihtoehtoja",
+    "hour": "Tunti",
+    "minute": "Minuutti",
+    "lower_temperature": "Laske lämpötilaa",
+    "raise_temperature": "Nosta lämpötilaa",
+    "same_as_last": "sama kuin viimeksi",
+    "target": "tavoite"
   },
   "action": {
     "turn_on": "Laita päälle",
     "turn_off": "Sammuta",
-    "toggle": "Vaihda"
+    "toggle": "Vaihda",
+    "on": "Päälle",
+    "off": "Pois",
+    "open": "Avaa",
+    "close": "Sulje",
+    "run": "Suorita",
+    "to": "{action}, {temperature}"
+  },
+  "mode": {
+    "heat": "Lämmitys",
+    "cool": "Jäähdytys",
+    "heat_cool": "Lämmitys/jäähdytys",
+    "auto": "Automaattinen",
+    "dry": "Kuivaus",
+    "fan_only": "Tuuletin"
   },
   "error": {
     "pick_action": "Valitse toiminto",
     "pick_entity": "Valitse entiteetti",
     "pick_service": "Valitse palvelu",
-    "pick_when": "Valitse milloin",
-    "whole_minutes": "Minuuttien on oltava kokonaisluku, joka on suurempi kuin 0",
     "pick_date_time": "Valitse päivämäärä ja aika",
     "in_the_past": "Valitse tuleva aika"
   },
@@ -55,6 +70,7 @@
   },
   "editor": {
     "title": "Otsikko",
+    "entities": "Valittavat entiteetit (tyhjä: kaikki)",
     "entity": "Oletusentiteetti (esivalittu ajastettaessa)"
   }
 }

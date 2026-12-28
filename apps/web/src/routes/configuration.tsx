@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { DocsPage } from "../components/docs-page";
 import { CodeBlock, OptionList, PageHeader, Prose, Section } from "../components/docs";
-import { LiveCard } from "../components/live-card";
+import { LiveCard, type LiveCardConfig } from "../components/live-card";
 import { pageHead } from "../lib/head";
 import { ADD_FIELDS, CARD_OPTIONS, ID_FIELD, PAGE } from "../lib/site";
 
@@ -15,6 +15,12 @@ export const Route = createFileRoute("/configuration")({
 
 const LANGUAGES =
   "Catalan, Czech, Danish, Dutch, English, Finnish, French, German, Hindi, Italian, Polish, Portuguese (Portugal and Brazil), Russian, Slovak, Spanish, Swedish and Ukrainian";
+
+const HEATING: LiveCardConfig = {
+  type: "custom:later-card",
+  title: "Heating",
+  entities: ["climate.office", "switch.heater"],
+};
 
 function Configuration() {
   return (
@@ -39,14 +45,13 @@ function Configuration() {
               code={`
 type: custom:later-card
 title: Heating
-entity: switch.heater
+entities:
+  - climate.office
+  - switch.heater
 `}
             />
           </div>
-          <LiveCard
-            config={{ type: "custom:later-card", title: "Heating", entity: "switch.heater" }}
-            className="mx-auto"
-          />
+          <LiveCard config={HEATING} className="mx-auto" />
         </div>
 
         <Section id="using-the-card" title="Using the card" level={3}>
@@ -58,13 +63,22 @@ entity: switch.heater
                 Assistant time zone, on your 12- or 24-hour setting.
               </li>
               <li>
-                <strong>+</strong> opens a dialog: pick an entity, an action (turn on, turn off,
-                toggle or any service with data) and when (in 15, 30 or 60 minutes, another number
-                of minutes, or any date and time), optionally a name, then <strong>Schedule</strong>
-                .
+                <strong>Schedule an action</strong> opens the form: a sheet on a phone, a dialog
+                elsewhere. Pick an entity, an action (on or off, a climate entity's mode and
+                temperature, open or close, run) and a time. The button at the bottom says what will
+                happen, such as “Heat to 21° · tomorrow 05:00”.
               </li>
               <li>
-                <strong>Click a schedule</strong> to edit it in the same dialog. A schedule with the
+                The form <strong>suggests the likely action</strong>: the opposite of what the
+                entity does now. For a climate entity that is off, that is the mode and temperature
+                it last ran with.
+              </li>
+              <li>
+                <strong>More options</strong> has in 15, 30 or 60 minutes, any date, a name, and any
+                other service with data.
+              </li>
+              <li>
+                <strong>Click a schedule</strong> to edit it in the same form. A schedule with the
                 default name is renamed to match the change; a name you picked stays.
               </li>
               <li>
@@ -175,8 +189,9 @@ source: service          # or card
             The card uses <code>later/list</code>, <code>later/add</code> (the fields of{" "}
             <code>later.add</code>), <code>later/update</code> (<code>schedule_id</code> and the
             fields of <code>later.add</code>), <code>later/cancel</code> (<code>schedule_id</code>)
-            and <code>later/subscribe</code>, which sends the pending list at once and again after
-            every change, with the change type: <code>created</code>, <code>updated</code>,{" "}
+            and <code>later/subscribe</code>, which sends the pending list and the mode and
+            temperature each climate entity last ran with at once, and the list again after every
+            change, with the change type: <code>created</code>, <code>updated</code>,{" "}
             <code>cancelled</code>, <code>ran</code>, <code>late_ran</code> or <code>failed</code>.
           </p>
         </Prose>
