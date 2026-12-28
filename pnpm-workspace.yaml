@@ -38,7 +38,7 @@ catalogs:
     rollup-plugin-minify-html-literals: ^1.2.6
     superstruct: ^2.0.2
     vitest: 5.1.2
-    vite: npm:@voidzero-dev/vite-plus-core@1.5.0
+    vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
     vite-plus: 1.11.1
 overrides:
   vite@*: catalog:packages
@@ -47,6 +47,7 @@ overrides:
   # vite-plus peer variant.
   "@types/node": "catalog:"
   playwright: catalog:packages
+  home-assistant-js-websocket: catalog:packages
   "@playwright/test": 1.66.1
 peerDependencyRules:
   allowAny:
