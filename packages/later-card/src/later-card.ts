@@ -1,4 +1,5 @@
 import { loadHaForm } from "@later/shared/ui-editor/load-ha-form";
+import { defineElement } from "@later/shared/utils/define-element";
 import { registerCustomCard } from "@later/shared/utils/register-custom-card";
 import { mdiClose, mdiPlus, mdiTimerSandComplete, mdiTimerOutline } from "@mdi/js";
 import {
@@ -7,7 +8,7 @@ import {
   type LovelaceCardEditor,
 } from "custom-card-helpers";
 import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { property, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
 import { assert, StructError } from "superstruct";
 import { version } from "../package.json";
@@ -38,9 +39,7 @@ registerCustomCard({
   version,
 });
 
-if (!customElements.get("later-create-form")) {
-  customElements.define("later-create-form", LaterCreateForm);
-}
+defineElement("later-create-form", LaterCreateForm);
 
 const INSTALL_URL =
   "https://my.home-assistant.io/redirect/hacs_repository/?owner=flixlix&repository=later&category=integration";
@@ -59,7 +58,6 @@ export function clockOf(hass: HomeAssistant): Clock {
   };
 }
 
-@customElement("later-card")
 export class LaterCard extends LitElement implements LovelaceCard {
   @property({ attribute: false }) public hass!: HomeAssistant;
   @state() private _config?: LaterCardConfig;
@@ -449,6 +447,8 @@ export class LaterCard extends LitElement implements LovelaceCard {
     }
   `;
 }
+
+defineElement("later-card", LaterCard);
 
 declare global {
   interface HTMLElementTagNameMap {

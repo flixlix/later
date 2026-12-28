@@ -2,11 +2,21 @@ import { test as base, expect, type Page } from "@playwright/test";
 import { callService, getJson, type JsonObject, readToken } from "./hass.ts";
 
 type Fixtures = {
+  withoutServiceWorker: void;
   /** Console errors and uncaught exceptions of the page; checked after every test. */
   consoleErrors: string[];
 };
 
 export const test = base.extend<Fixtures>({
+  withoutServiceWorker: [
+    async ({ page }, use) => {
+      await page.addInitScript(() => {
+        Reflect.deleteProperty(Navigator.prototype, "serviceWorker");
+      });
+      await use();
+    },
+    { auto: true },
+  ],
   consoleErrors: [
     async ({ page }, use) => {
       const errors: string[] = [];

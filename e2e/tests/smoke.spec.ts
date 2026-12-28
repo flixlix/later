@@ -29,6 +29,27 @@ test("the dashboard loads the card without a resource and renders it", async ({ 
   await expect(page.locator("hui-error-card")).toHaveCount(0);
 });
 
+test("the card works when its script runs before Home Assistant's", async ({ page }) => {
+  let cardRanFirst = false;
+  await page.route(/\/frontend_(latest|es5)\/app\..*\.js$/, async (route) => {
+    await page.waitForFunction(() => customElements.get("later-card") !== undefined);
+    cardRanFirst = true;
+    await route.continue();
+  });
+
+  await openDashboard(page, LATER_DASHBOARD);
+
+  const card = page.locator("later-card");
+  await expect(card.locator("h1")).toHaveText("Later");
+  expect(cardRanFirst).toBe(true);
+  await expect(page.locator("hui-error-card")).toHaveCount(0);
+  await card
+    .getByRole("button", { name: /schedule an action/i })
+    .first()
+    .click();
+  await expect(card.getByRole("button", { name: "Schedule", exact: true })).toBeVisible();
+});
+
 test("schedule from the card, then cancel it", async ({ page }) => {
   await openDashboard(page, LATER_DASHBOARD);
   const card = page.locator("later-card");
@@ -61,12 +82,19 @@ test("picks an entity in Home Assistant's picker inside the dialog", async ({ pa
     .first()
     .click();
 
-  await card.getByRole("button", { name: "Clear", exact: true }).click();
-  await card.getByRole("button", { name: /select an entity/i }).click();
+  const picker = card.locator("ha-entity-picker");
+  const field = picker.locator("ha-picker-field");
+  await expect(field).toContainText("Heater");
+  await field.locator(".clear").click();
+  await expect(field).toContainText("Select an entity");
+  await field.click();
   await page.getByPlaceholder("Search").fill("Desk lamp");
-  await page.getByRole("option", { name: /^Desk lamp Light/ }).click();
+  await picker
+    .locator("ha-combo-box-item")
+    .filter({ hasText: /^\s*Desk lamp\s+Light/ })
+    .click();
 
-  await expect(card.getByRole("button", { name: /Entity Desk lamp/ })).toBeVisible();
+  await expect(field).toContainText("Desk lamp");
   await card.locator('[data-chip="turn_on"]').click();
   await card.locator('[data-chip="in-15"]').click();
   await card.getByRole("button", { name: "Schedule", exact: true }).click();
