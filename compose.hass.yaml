@@ -9,6 +9,6 @@ services:
     volumes:
       - ./.hass_dev:/config
       - ./custom_components/later:/config/custom_components/later
-      # The dev build of the card over the committed release build; a rebuild shows on reload.
+      # The dev build of the card, where a release has its own build; a rebuild shows on reload.
       # The folder, not the file: a rebuild replaces the file, and a file mount keeps the old one.
       - ./packages/later-card/dist:/config/custom_components/later/www:ro

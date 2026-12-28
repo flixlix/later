@@ -28,5 +28,4 @@ Closes #
 
 - [ ] Bug fix: a test that fails without the fix
 - [ ] User-facing change: changeset, README, docs site (`apps/web`), `services.yaml` for services, UI editor for card options
-- [ ] Card source changed: `pnpm build:integration` re-run and `custom_components/later/www/later-card.js` committed
 - [ ] Visual change: baselines updated only for intended changes
