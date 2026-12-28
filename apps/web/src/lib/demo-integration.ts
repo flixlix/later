@@ -2,7 +2,10 @@
 // validation as in custom_components/later/schema.py, due times and default names as in
 // schedules.py. Its Home Assistant runs in the visitor's time zone, so clock times are local.
 
-export type DemoEntity = { state: string; attributes: { friendly_name: string } };
+export type DemoEntity = {
+  state: string;
+  attributes: { friendly_name: string } & Record<string, unknown>;
+};
 
 /** The demo dashboard's entities; the docs' examples target these. */
 export const DEMO_ENTITIES: Record<string, DemoEntity> = {
@@ -13,7 +16,18 @@ export const DEMO_ENTITIES: Record<string, DemoEntity> = {
   "switch.coffee_machine": { state: "off", attributes: { friendly_name: "Coffee machine" } },
   "switch.pump": { state: "on", attributes: { friendly_name: "Pump" } },
   "fan.bedroom": { state: "on", attributes: { friendly_name: "Bedroom fan" } },
-  "climate.office": { state: "heat", attributes: { friendly_name: "Office" } },
+  "climate.office": {
+    state: "off",
+    attributes: {
+      friendly_name: "Office",
+      hvac_modes: ["off", "heat", "cool"],
+      supported_features: 1,
+      temperature: 21,
+      min_temp: 7,
+      max_temp: 30,
+      target_temp_step: 0.5,
+    },
+  },
   "cover.garage_door": { state: "closed", attributes: { friendly_name: "Garage door" } },
   "media_player.living_room_tv": { state: "on", attributes: { friendly_name: "Living room TV" } },
   "input_boolean.guest_mode": { state: "off", attributes: { friendly_name: "Guest mode" } },
@@ -133,12 +147,28 @@ function entityOf(request: Record<string, unknown>): string | null {
   return entity;
 }
 
+function verbOf(service: string, data: Record<string, unknown>): string {
+  const mode = data.hvac_mode;
+  if (typeof mode !== "string" || !service.startsWith("climate.")) {
+    return (service.split(".")[1] ?? service).replaceAll("_", " ");
+  }
+  if (mode === "off") {
+    return "turn off";
+  }
+  const verb = mode.replaceAll("_", " ");
+  return typeof data.temperature === "number" ? `${verb} to ${data.temperature}°` : verb;
+}
+
 /** `Heater: turn off at 20:00`. */
-export function defaultName(entity: string | null, service: string, runAt: Date): string {
+export function defaultName({
+  entity_id: entity,
+  service,
+  data,
+  run_at: runAt,
+}: Omit<ScheduleFields, "name">): string {
   const target =
     (entity ? DEMO_ENTITIES[entity]?.attributes.friendly_name : undefined) ?? entity ?? service;
-  const verb = (service.split(".")[1] ?? service).replaceAll("_", " ");
-  return `${target}: ${verb} at ${clock(runAt)}`;
+  return `${target}: ${verbOf(service, data)} at ${clock(new Date(runAt))}`;
 }
 
 /**
@@ -156,15 +186,12 @@ export function scheduleFields(
   const runAt = dueTime(request, now);
   const trimmed = typeof request.name === "string" ? request.name.trim().slice(0, 255) : "";
   const picked = trimmed === "" ? undefined : trimmed;
-  const kept =
-    old && old.name !== defaultName(old.entity_id, old.service, new Date(old.run_at))
-      ? old.name
-      : undefined;
-  return {
-    name: picked ?? kept ?? defaultName(entity, service, runAt),
+  const kept = old && old.name !== defaultName(old) ? old.name : undefined;
+  const fields = {
     service,
     entity_id: entity,
     data: isRecord(request.data) ? request.data : {},
     run_at: runAt.toISOString(),
   };
+  return { name: picked ?? kept ?? defaultName(fields), ...fields };
 }

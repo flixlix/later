@@ -71,11 +71,12 @@ function Installation() {
         <Prose>
           <ol>
             <li>
-              Download the latest release from <a href={`${REPO_URL}/releases`}>GitHub releases</a>.
+              Download <code>later.zip</code> from the{" "}
+              <a href={`${REPO_URL}/releases/latest`}>latest release</a>.
             </li>
             <li>
-              Copy <code>custom_components/later</code>, including <code>www/later-card.js</code>,
-              into the <code>custom_components</code> folder of your Home Assistant config.
+              Unpack it into a new folder <code>custom_components/later</code> in your Home
+              Assistant config.
             </li>
             <li>Restart Home Assistant and add the integration as above.</li>
           </ol>

@@ -1,5 +1,27 @@
 # later-card
 
+## 0.1.2
+
+### Patch Changes
+
+- **Maintenance:** Each release comes with `later.zip`, which HACS installs and which you can unpack for a manual install. ([#28](https://github.com/flixlix/later/pull/28))
+
+## 0.1.1
+
+### Patch Changes
+
+- **New:** New card option `entities` limits the entities you can choose from; the first one is preselected. ([#26](https://github.com/flixlix/later/pull/26))
+
+- **Fix:** The card no longer shows "Configuration error" when the browser runs its script before Home Assistant's own. ([#27](https://github.com/flixlix/later/pull/27))
+
+- **New:** The card's buttons and "When" chips are Home Assistant's own (`ha-button`, `ha-filter-chip`), so they look and feel like the rest of Home Assistant. ([#10](https://github.com/flixlix/later/pull/10))
+
+- **New:** Scheduling takes a few taps: pick on, off or a climate mode with its temperature, spin or type the time, tap the day, confirm. On a phone the form is a sheet at the bottom of the screen, elsewhere a dialog in one column. ([#26](https://github.com/flixlix/later/pull/26))
+
+- **New:** Later remembers the mode and temperature each climate entity last ran with and suggests them when you schedule it to switch on. ([#26](https://github.com/flixlix/later/pull/26))
+
+- **Fix:** `climate.set_temperature` with an `hvac_mode` also switches on climate devices whose integration ignores the mode: Later sets the mode first, then the temperature. ([#26](https://github.com/flixlix/later/pull/26))
+
 ## 0.1.0
 
 ### Minor Changes

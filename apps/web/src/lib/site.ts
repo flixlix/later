@@ -104,10 +104,15 @@ export const CARD_OPTIONS: Option[] = [
   { name: "type", type: "string", required: true, description: "`custom:later-card`" },
   { name: "title", type: "string", default: "Later", description: "Card title." },
   {
+    name: "entities",
+    type: "list",
+    description:
+      "The only entities the form offers; the first one is preselected. Without it you can pick any entity Later has an action for.",
+  },
+  {
     name: "entity",
     type: "string",
-    description:
-      "Entity preselected when you schedule something, e.g. `switch.heater`. You can still pick another.",
+    description: "Entity preselected in the form, instead of the first of `entities`.",
   },
 ];
 

@@ -21,8 +21,8 @@ Needs Home Assistant 2025.12 or newer. The card is part of the integration: no s
 
 ### Manual
 
-1. Download the latest [release](https://github.com/flixlix/later/releases).
-2. Copy `custom_components/later` (including `www/later-card.js`) into `<config>/custom_components/later`.
+1. Download `later.zip` from the latest [release](https://github.com/flixlix/later/releases/latest).
+2. Unpack it into `<config>/custom_components/later`, so that `manifest.json` is directly in that folder.
 3. Restart Home Assistant and add the integration as above.
 
 ### How the card gets onto your dashboards
@@ -34,20 +34,33 @@ On startup the integration serves `custom_components/later/www/later-card.js` at
 ```yaml
 type: custom:later-card
 title: Heating # optional, default "Later"
-entity: switch.heater # optional, preselected when you schedule something
+entities: # optional, the only entities to choose from; the first is preselected
+  - climate.office
+  - switch.heater
 ```
 
-| Option   | Default | Description                                                |
-| -------- | ------- | ---------------------------------------------------------- |
-| `type`   |         | `custom:later-card`                                        |
-| `title`  | `Later` | Card title.                                                |
-| `entity` |         | Entity preselected in the form. Editable in the UI editor. |
+| Option     | Default | Description                                                                                                                  |
+| ---------- | ------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `type`     |         | `custom:later-card`                                                                                                          |
+| `title`    | `Later` | Card title.                                                                                                                  |
+| `entities` |         | The only entities the form offers. The first one is preselected. Without it you can pick any entity Later has an action for. |
+| `entity`   |         | Entity preselected in the form, instead of the first of `entities`.                                                          |
+
+All of them can be set in the UI editor.
 
 The card lists pending schedules, soonest first: due time (`20:00`, `tomorrow 07:00`), how long until then (`in 25 min`), name, target and action. Times are in the Home Assistant time zone, on your 12- or 24-hour setting. ✕ cancels a schedule without running it.
 
-\+ opens a dialog: pick an entity, an action (turn on, turn off, toggle, or any service with data), when (in 15, 30 or 60 minutes, another number of minutes, or any date and time), optionally a name, then **Schedule**. An empty list shows a button for the same dialog.
+**Schedule an action** opens the form: a sheet at the bottom of the screen on a phone, a dialog elsewhere.
 
-Click a schedule to edit it in the same dialog. **Save** keeps its id; a schedule with the default name is renamed to match the change, a name you picked stays.
+1. **Entity**, in Home Assistant's own picker.
+2. **Action**: on or off, a climate entity's modes with a target temperature, open or close for a cover, run for a script or scene. The form suggests the opposite of what the entity does now, or will do after its last pending schedule. For a climate entity that is off, that is the mode and temperature it last ran with, which the integration remembers.
+3. **When**: spin the time on a phone, or type it (`0500`) and press Enter on a computer, and tap a day if it is not the next time the clock reads that.
+
+The button at the bottom says what will happen: **Heat to 21° · tomorrow 05:00**. Afterwards you can undo it for a few seconds.
+
+**More options** has in 15, 30 or 60 minutes, any date, a name, and any other service with data.
+
+Click a schedule to edit it in the same form. **Save** keeps its id; a schedule with the default name is renamed to match the change, a name you picked stays.
 
 The card speaks your Home Assistant language: Catalan, Czech, Danish, Dutch, English, Finnish, French, German, Hindi, Italian, Polish, Portuguese (Portugal and Brazil), Russian, Slovak, Spanish, Swedish and Ukrainian; anything else falls back to English. The integration's setup, services and errors are translated into the same languages. Default schedule names (`Heater: turn off at 20:00`) stay English.
 
@@ -104,11 +117,12 @@ Runs a pending schedule now, then deletes it. Field: `id`.
 - **Due times are stored in UTC.** "In 30 minutes" becomes a fixed due time when you create the schedule; a restart does not move it.
 - **After a run** the action has been called once, a `later_ran` event is fired and shown in the logbook on the target entity, and the schedule is gone. Nothing asks what to do next.
 - **The schedule is deleted before the action is called,** so it runs at most once, even if the action restarts Home Assistant.
+- **Climate mode and temperature:** for `climate.set_temperature` with an `hvac_mode`, Later calls `climate.set_hvac_mode` first and then sets the temperature, because many climate integrations ignore the mode in `set_temperature`.
 - **Failures** (missing entity or service, an error from the service) are logged with the schedule id, name, service and target. The schedule is deleted anyway and not retried: a failed one-off that stays pending forever is worse than a logged miss.
 
 ### Restarts and missed runs
 
-Schedules are stored in `.storage/later.storage` and survive restarts. 10 seconds after Home Assistant has started, so entities can come up:
+Schedules are stored in `.storage/later.storage` (and what climate entities last ran with in `.storage/later.last_active`) and survive restarts. 10 seconds after Home Assistant has started, so entities can come up:
 
 - a schedule due in the future is armed for its original due time;
 - a schedule whose due time has passed (Home Assistant was down, crashed or lost power) runs once, is logged as late (a warning in the log, `late: true` on the event, "ran … late" in the logbook), and is deleted.
@@ -132,7 +146,7 @@ source: service # or card
 
 ## Websocket API
 
-`later/list`, `later/add` (fields of `later.add`), `later/update` (`schedule_id` and the fields of `later.add`; replaces the schedule's action, due time and name), `later/cancel` (`schedule_id`) and `later/subscribe`, which sends `{type: "list", schedules}` at once and then `{type, schedule, schedules}` after every change, with `type` one of `created`, `updated`, `cancelled`, `ran`, `late_ran`, `failed`.
+`later/list`, `later/add` (fields of `later.add`), `later/update` (`schedule_id` and the fields of `later.add`; replaces the schedule's action, due time and name), `later/cancel` (`schedule_id`) and `later/subscribe`, which sends `{type: "list", schedules, last_active}` at once and then `{type, schedule, schedules}` after every change, with `type` one of `created`, `updated`, `cancelled`, `ran`, `late_ran`, `failed`. `last_active` maps each climate entity to the `hvac_mode` and `temperature` it last ran with; when that changes, `{type: "last_active", schedules, last_active}` is sent.
 
 ## Contributing
 

@@ -16,6 +16,18 @@ test("a shortcut becomes the entity's domain service, named as the integration n
   });
 });
 
+test("a climate mode is named with its temperature", () => {
+  const heat = { hvac_mode: "heat", temperature: 21.5 };
+  const request = { entity_id: "climate.office", service: "climate.set_temperature", at: "20:00" };
+
+  expect(scheduleFields({ ...request, data: heat }, NOW).name).toBe(
+    "Office: heat to 21.5° at 20:00"
+  );
+  expect(scheduleFields({ ...request, data: { hvac_mode: "off" } }, NOW).name).toBe(
+    "Office: turn off at 20:00"
+  );
+});
+
 test("a clock time that has passed means tomorrow; `in` counts from now", () => {
   const passed = scheduleFields({ entity_id: "switch.pump", action: "toggle", at: "07:30" }, NOW);
   expect(passed.run_at).toBe(new Date(2026, 10, 22, 7, 30).toISOString());

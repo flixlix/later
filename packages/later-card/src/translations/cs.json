@@ -14,39 +14,54 @@
     "load_failed": "Later nemohl načíst své plány: {error}",
     "not_installed": "Integrace Later není nainstalována. Tato karta funguje pouze s ní. V HACS otevřete Integrace, přidejte Later, restartujte Home Assistanta a poté přidejte Later v Nastavení → Zařízení a služby.",
     "open_in_hacs": "Otevřít Later v HACS",
-    "not_set_up": "Integrace Later je nainstalována, ale není nastavena. Přidejte ji v Nastavení → Zařízení a služby → Přidat integraci → Later."
+    "not_set_up": "Integrace Later je nainstalována, ale není nastavena. Přidejte ji v Nastavení → Zařízení a služby → Přidat integraci → Later.",
+    "undo": "Zpět",
+    "close": "Zavřít"
   },
   "form": {
     "entity": "Entita",
     "action": "Akce",
-    "service": "Služba",
     "other_service": "Jiná služba",
     "data": "Data služby",
     "when": "Kdy",
     "in": "Za {duration}",
-    "custom": "Vlastní",
-    "date_time": "Datum a čas",
-    "minutes": "Minuty",
     "date": "Datum",
     "time": "Čas",
     "name": "Název (volitelné)",
-    "runs": "Spustí se {when}, {relative}",
     "passed": "Tento čas již uplynul",
     "save": "Uložit",
     "schedule": "Naplánovat",
-    "cancel": "Zrušit"
+    "more_options": "Další možnosti",
+    "hour": "Hodina",
+    "minute": "Minuta",
+    "lower_temperature": "Snížit teplotu",
+    "raise_temperature": "Zvýšit teplotu",
+    "same_as_last": "jako naposledy",
+    "target": "cílová teplota"
   },
   "action": {
     "turn_on": "Zapnout",
     "turn_off": "Vypnout",
-    "toggle": "Přepnout"
+    "toggle": "Přepnout",
+    "on": "Zapnout",
+    "off": "Vypnout",
+    "open": "Otevřít",
+    "close": "Zavřít",
+    "run": "Spustit",
+    "to": "{action} na {temperature}"
+  },
+  "mode": {
+    "heat": "Topení",
+    "cool": "Chlazení",
+    "heat_cool": "Topení/chlazení",
+    "auto": "Automaticky",
+    "dry": "Vysoušení",
+    "fan_only": "Ventilátor"
   },
   "error": {
     "pick_action": "Vyberte akci",
     "pick_entity": "Vyberte entitu",
     "pick_service": "Vyberte službu",
-    "pick_when": "Vyberte kdy",
-    "whole_minutes": "Minuty musí být celé číslo větší než 0",
     "pick_date_time": "Vyberte datum a čas",
     "in_the_past": "Vyberte čas v budoucnosti"
   },
@@ -55,6 +70,7 @@
   },
   "editor": {
     "title": "Název",
+    "entities": "Entity na výběr (prázdné: všechny)",
     "entity": "Výchozí entita (předvybraná při plánování)"
   }
 }

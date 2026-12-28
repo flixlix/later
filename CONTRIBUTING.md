@@ -10,17 +10,17 @@ Later is one Home Assistant integration (`custom_components/later`, Python) and 
 
 ## Layout
 
-| Path                          | What it holds                                                                  |
-| ----------------------------- | ------------------------------------------------------------------------------ |
-| `custom_components/later`     | The integration: storage, timers, services, websocket API, config flow         |
-| `custom_components/later/www` | The release build of the card, served by the integration. Generated; see below |
-| `tests/`                      | pytest for the integration                                                     |
-| `packages/later-card`         | The card                                                                       |
-| `packages/shared`             | Card helpers: registration, console banner, `ha-form` loading, test helpers    |
-| `packages/tooling/*`          | Bundler, lint rules, Vitest configs, TypeScript config, changeset tooling      |
-| `apps/web`                    | Docs site                                                                      |
-| `e2e/`                        | Playwright tests against a real Home Assistant in Docker                       |
-| `.hass_dev/`                  | Config of that Home Assistant                                                  |
+| Path                          | What it holds                                                                          |
+| ----------------------------- | -------------------------------------------------------------------------------------- |
+| `custom_components/later`     | The integration: storage, timers, services, websocket API, config flow                 |
+| `custom_components/later/www` | The release build of the card, served by the integration. Built, not in git; see below |
+| `tests/`                      | pytest for the integration                                                             |
+| `packages/later-card`         | The card                                                                               |
+| `packages/shared`             | Card helpers: registration, console banner, `ha-form` loading, test helpers            |
+| `packages/tooling/*`          | Bundler, lint rules, Vitest configs, TypeScript config, changeset tooling              |
+| `apps/web`                    | Docs site                                                                              |
+| `e2e/`                        | Playwright tests against a real Home Assistant in Docker                               |
+| `.hass_dev/`                  | Config of that Home Assistant                                                          |
 
 ## Setup
 
@@ -80,16 +80,17 @@ The card's strings live in `packages/later-card/src/translations/<language>.json
 
 ## The bundled card
 
-Home Assistant loads the card from `custom_components/later/www/later-card.js`, which is committed so HACS installs it with the integration. When a PR changes card source, run:
+Home Assistant loads the card from `custom_components/later/www/later-card.js`. That file is not in git: the release workflow builds it from the card source and puts it into `later.zip`. So a checkout has no card until you build one:
 
 ```bash
-pnpm build:integration
+pnpm build:integration  # the release build, into custom_components/later/www
+pnpm build:zip          # later.zip as a release has it: the last commit's integration with a fresh card
 ```
 
-and commit the result. The pre-commit hook and CI rebuild it and fail if the committed file differs; the hook only runs when the commit touches the card, its shared code, the bundler or the lockfile.
+`pnpm hass:up` does not need either; it mounts the dev build.
 
 ## Releasing
 
-Add a changeset to every user-facing PR (`pnpm changeset`, select `later-card`). On main, the Release workflow opens a "Version packages" PR; merging it bumps `later-card` and `manifest.json` to the same version, rebuilds the card, tags `v<version>` and publishes the GitHub release HACS installs.
+Add a changeset to every user-facing PR (`pnpm changeset`, select `later-card`). On main, the Release workflow opens a "Version packages" PR; merging it bumps `later-card` and `manifest.json` to the same version, builds the card, tags `v<version>` and publishes the GitHub release. Its `later.zip` holds the content of `custom_components/later` and the built card; HACS installs that file, and GitHub counts its downloads.
 
 Follow [`CODING_STANDARDS.md`](CODING_STANDARDS.md) and write PR bodies as in [`docs/pull-requests.md`](docs/pull-requests.md).

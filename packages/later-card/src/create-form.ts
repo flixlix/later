@@ -1,32 +1,51 @@
+import { mdiChevronDown } from "@mdi/js";
 import { type HomeAssistant } from "custom-card-helpers";
-import { LitElement, css, html, nothing, type TemplateResult } from "lit";
-import { property, state } from "lit/decorators.js";
+import { type HassEntity } from "home-assistant-js-websocket";
+import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from "lit";
+import { property, query, state } from "lit/decorators.js";
 import { live } from "lit/directives/live.js";
-import { type Localize, localizer } from "./localize";
-import { addRequest, type Draft, draftOf, shortcutLabel, shortcutsFor, type When } from "./request";
 import {
+  actionSummary,
+  type Choice,
+  choicesFor,
+  nudgedTemperature,
+  schedulableDomains,
+  suggestedChoice,
+  suggestedTemperature,
+  temperatureLabel,
+  temperatureRange,
+} from "./actions";
+import { type Localize, localizer } from "./localize";
+import { addRequest, type Draft, draftAction, draftDay, draftOf, dueMoment } from "./request";
+import {
+  addDays,
   type Clock,
   clockLabel,
+  clockTime,
   dayKey,
-  dayWord,
+  dayLabel,
   durationLabel,
   hasPassed,
+  hourLabel,
   nextFullHour,
   relativeLabel,
-  zonedMoment,
+  usesHour12,
 } from "./time";
-import { type AddRequest, type Schedule, type Shortcut } from "./types";
+import { type LaterTimeFields } from "./time-fields";
+import { type AddRequest, type LastActive, type Schedule } from "./types";
 
 type FormValue = Record<string, unknown>;
 
 const MINUTE_CHIPS = [15, 30, 60];
+const DAYS = 7;
+const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
+const FIVE_MINUTES = Array.from({ length: 12 }, (_, index) => index * 5);
 
 /** Translation keys of the `ha-form` field labels. */
 const LABELS: Record<string, string> = {
   entity_id: "form.entity",
-  service: "form.service",
+  service: "form.other_service",
   data: "form.data",
-  minutes: "form.minutes",
   date: "form.date",
   time: "form.time",
   name: "form.name",
@@ -49,6 +68,9 @@ const stringField = (value: FormValue, key: string): string | undefined => {
   return typeof field === "string" && field !== "" ? field : undefined;
 };
 
+const timeOf = (hour: number, minute: number): string =>
+  `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+
 /**
  * `<later-create-form>`: pick an entity, an action and when, then confirm. Creates a schedule, or
  * edits `schedule` when given. Hands the payload to `submit` and shows its error, if any.
@@ -57,18 +79,34 @@ export class LaterCreateForm extends LitElement {
   @property({ attribute: false }) public hass!: HomeAssistant;
   @property({ attribute: false }) public submit!: (request: AddRequest) => Promise<void>;
   @property({ attribute: false }) public entity?: string;
+  @property({ attribute: false }) public entities?: string[];
   /** The schedule to edit; a new one without. */
   @property({ attribute: false }) public schedule?: Schedule;
+  @property({ attribute: false }) public pending: Schedule[] = [];
+  @property({ attribute: false }) public lastActive: Record<string, LastActive> = {};
   /** The dashboard's clock: dates and times are picked and shown on it. */
   @property({ attribute: false }) public clock: Clock = { timeZone: "UTC", language: "en" };
+  @property({ type: Boolean, reflect: true }) public touch = false;
 
-  @state() private _draft: Draft = {};
-  @state() private _customMinutes = false;
+  @state() private _draft: Draft = { time: "00:00" };
+  @state() private _minutes = FIVE_MINUTES;
+  @state() private _more = false;
   @state() private _error?: string;
   @state() private _busy = false;
+  @query("later-time-fields") private _timeFields?: LaterTimeFields;
 
   private get _localize(): Localize {
     return localizer(this.clock.language);
+  }
+
+  private get _stateObj(): HassEntity | undefined {
+    return this._draft.entity ? this.hass.states[this._draft.entity] : undefined;
+  }
+
+  private _choices(entity: string | undefined): Choice[] {
+    return entity
+      ? choicesFor(entity, this.hass.states[entity], this.hass.services, this.lastActive[entity])
+      : [];
   }
 
   private _computeLabel = (schema: { name: string }): string => {
@@ -76,12 +114,26 @@ export class LaterCreateForm extends LitElement {
     return key ? this._localize(key) : schema.name;
   };
 
-  public connectedCallback(): void {
-    super.connectedCallback();
-    if (this.schedule && !this._draft.when) {
-      this._draft = draftOf(this.schedule, this.clock.timeZone);
-    } else if (this.entity && !this._draft.entity) {
+  protected willUpdate(): void {
+    if (this.hasUpdated) {
+      return;
+    }
+    if (this.schedule) {
+      const { timeZone } = this.clock;
+      const choices = this._choices(this.schedule.entity_id ?? undefined);
+      this._draft = draftOf(this.schedule, choices, timeZone);
+      this._more = this._draft.service !== undefined;
+      this._showMinuteOf(this._draft.time);
+    } else {
+      this._draft = { time: nextFullHour(new Date(), this.clock.timeZone).time };
       this._setEntity(this.entity);
+    }
+  }
+
+  protected firstUpdated(changed: PropertyValues): void {
+    super.firstUpdated(changed);
+    if (this._draft.entity) {
+      void this._timeFields?.start();
     }
   }
 
@@ -89,31 +141,30 @@ export class LaterCreateForm extends LitElement {
     const t = this._localize;
     return html`
       <div class="form">
-        ${this._field("entity_id", { entity: {} }, { entity_id: this._draft.entity ?? "" }, (v) =>
-          this._setEntity(stringField(v, "entity_id"))
-        )}
+        ${this._renderEntity()}
         <div class="section">
-          <span class="label" id="action-label">${t("form.action")}</span>
-          <div class="segmented" role="group" aria-labelledby="action-label">
-            ${this._actionChips()}
-          </div>
+          <span class="label">${t("form.action")}</span>
+          ${this._renderAction()}
         </div>
-        ${this._draft.action === "service" ? this._serviceFields() : nothing}
         <div class="section">
-          <span class="label" id="when-label">${t("form.when")}</span>
-          <ha-chip-set role="group" aria-labelledby="when-label">${this._whenChips()}</ha-chip-set>
+          <span class="label">${t("form.when")}</span>
+          ${this._renderTime()} ${this._renderDays()}
         </div>
-        ${this._whenField()}
-        ${this._field("name", { text: {} }, { name: this._draft.name ?? "" }, (v) =>
-          this._update({ name: stringField(v, "name") })
-        )}
+        <button
+          class="more"
+          type="button"
+          aria-expanded=${this._more ? "true" : "false"}
+          @click=${() => {
+            this._more = !this._more;
+          }}
+        >
+          ${t("form.more_options")}<ha-svg-icon .path=${mdiChevronDown}></ha-svg-icon>
+        </button>
+        ${this._more ? this._renderMore() : nothing}
+      </div>
+      <div class="footer">
         ${this._error ? html`<p class="error" role="alert">${this._error}</p>` : nothing}
-        <div class="actions">
-          <ha-button appearance="plain" @click=${this._cancel}>${t("form.cancel")}</ha-button>
-          <ha-button class="confirm" .loading=${this._busy} @click=${this._confirm}>
-            ${t(this.schedule ? "form.save" : "form.schedule")}
-          </ha-button>
-        </div>
+        ${this._renderConfirm()}
       </div>
     `;
   }
@@ -134,10 +185,132 @@ export class LaterCreateForm extends LitElement {
     ></ha-form>`;
   }
 
-  /** One of the "When" choices, a Home Assistant filter chip. */
-  private _chip(label: string, selected: boolean, onClick: () => void, name: string) {
-    // live: the chip toggles itself on click; re-apply ours even when it did not change.
+  private _renderEntity(): TemplateResult {
+    const offered = this.entities?.length
+      ? { include_entities: this.entities }
+      : this._more
+        ? {}
+        : { filter: { domain: schedulableDomains(this.hass.services) } };
+    return this._field("entity_id", { entity: offered }, { entity_id: this._draft.entity }, (v) =>
+      this._setEntity(stringField(v, "entity_id"))
+    );
+  }
+
+  private _renderAction() {
+    const t = this._localize;
+    const choices = this._choices(this._draft.entity);
+    if (choices.length === 0) {
+      return html`<p class="hint">
+        ${t(this._draft.entity ? "error.pick_service" : "error.pick_entity")}
+      </p>`;
+    }
+    const picked = this._draft.service === undefined ? this._draft.choice : undefined;
+    return html`<div class="choices" role="group" aria-label=${t("form.action")}>
+        ${choices.map(
+          (choice) =>
+            html`<button
+              type="button"
+              data-choice=${choice.key}
+              aria-pressed=${choice.key === picked?.key ? "true" : "false"}
+              @click=${() => this._update({ choice, service: undefined, data: undefined })}
+            >
+              <ha-svg-icon .path=${choice.icon}></ha-svg-icon>${t(choice.label)}
+            </button>`
+        )}
+      </div>
+      ${picked?.takesTemperature ? this._renderTemperature(picked) : nothing}`;
+  }
+
+  private _renderTemperature(picked: Choice) {
+    const t = this._localize;
+    const range = temperatureRange(this._stateObj);
+    const last = this._draft.entity ? this.lastActive[this._draft.entity] : undefined;
+    const temperature = this._draft.temperature ?? suggestedTemperature(this._stateObj, last);
+    const sameAsLast = last?.hvac_mode === picked.key && last.temperature === temperature;
+    const nudge = (direction: 1 | -1) =>
+      this._update({ temperature: nudgedTemperature(temperature, direction, range) });
+    return html`<div class="temperature">
+      <button type="button" aria-label=${t("form.lower_temperature")} @click=${() => nudge(-1)}>
+        −
+      </button>
+      <span aria-live="polite">
+        <span class="degrees"
+          >${temperatureLabel(temperature, this.clock.language, range.step)}</span
+        >
+        <span class="hint">${t(sameAsLast ? "form.same_as_last" : "form.target")}</span>
+      </span>
+      <button type="button" aria-label=${t("form.raise_temperature")} @click=${() => nudge(1)}>
+        +
+      </button>
+    </div>`;
+  }
+
+  private _renderTime() {
+    const t = this._localize;
+    const [hour = 0, minute = 0] = this._draft.time.split(":").map(Number);
+    if (this.touch) {
+      return html`<div class="wheels">
+        <later-time-wheel
+          .label=${t("form.hour")}
+          .values=${HOURS}
+          .value=${hour}
+          .format=${this._formatHour}
+          @picked=${(event: CustomEvent<number>) => this._setTime(event.detail, minute)}
+        ></later-time-wheel>
+        <span>:</span>
+        <later-time-wheel
+          .label=${t("form.minute")}
+          .values=${this._minutes}
+          .value=${minute}
+          @picked=${(event: CustomEvent<number>) => this._setTime(hour, event.detail)}
+        ></later-time-wheel>
+      </div>`;
+    }
+    if (usesHour12(this.clock)) {
+      return this._field(
+        "time",
+        { time: { no_second: true } },
+        { time: `${this._draft.time}:00` },
+        (v) => this._update({ time: stringField(v, "time")?.slice(0, 5) ?? this._draft.time })
+      );
+    }
+    return html`<later-time-fields
+      .hour=${hour}
+      .minute=${minute}
+      .hourLabel=${t("form.hour")}
+      .minuteLabel=${t("form.minute")}
+      @picked=${(event: CustomEvent<{ hour: number; minute: number }>) =>
+        this._setTime(event.detail.hour, event.detail.minute)}
+      @keydown=${(event: KeyboardEvent) => {
+        if (event.key === "Enter") {
+          void this._confirm();
+        }
+      }}
+    ></later-time-fields>`;
+  }
+
+  private _formatHour = (hour: number): string => hourLabel(hour, this.clock);
+
+  private _renderDays() {
+    const now = new Date();
+    const { timeZone, language } = this.clock;
+    const today = dayKey(now, timeZone);
+    const picked = draftDay(this._draft, now, timeZone);
+    const week = Array.from({ length: DAYS }, (_, offset) => addDays(today, offset));
+    const later = week.includes(picked) ? week : [...week, picked];
+    const days = picked < today ? [picked, ...week] : later;
+    return html`<ha-chip-set class="days" role="group" aria-label=${this._localize("form.date")}>
+      ${days.map((day) =>
+        this._chip(day, dayLabel(day, today, language), day === picked, () =>
+          this._update({ date: day })
+        )
+      )}
+    </ha-chip-set>`;
+  }
+
+  private _chip(name: string, label: string, selected: boolean, onClick: () => void) {
     return html`<ha-filter-chip
+      no-leading-icon
       data-chip=${name}
       .label=${label}
       .selected=${live(selected)}
@@ -145,168 +318,120 @@ export class LaterCreateForm extends LitElement {
     ></ha-filter-chip>`;
   }
 
-  /** One option of the action's segmented control. */
-  private _segment(label: string, pressed: boolean, onClick: () => void, name: string) {
-    return html`<button
-      class="segment"
-      type="button"
-      data-chip=${name}
-      aria-pressed=${pressed ? "true" : "false"}
-      @click=${onClick}
-    >
-      ${label}
-    </button>`;
-  }
-
-  private _actionChips() {
-    const shortcuts = shortcutsFor(this._draft.entity, this.hass.services);
-    return html`${shortcuts.map((shortcut) =>
-      this._segment(
-        shortcutLabel(shortcut, this._localize),
-        this._draft.action === shortcut,
-        () => this._update({ action: shortcut }),
-        shortcut
-      )
-    )}
-    ${this._segment(
-      this._localize(shortcuts.length ? "form.other_service" : "form.service"),
-      this._draft.action === "service",
-      () => this._update({ action: "service" }),
-      "service"
-    )}`;
-  }
-
-  private _serviceFields() {
+  private _renderMore() {
+    const { language, timeZone } = this.clock;
     const options = Object.keys(this.hass.services)
       .flatMap((domain) =>
         Object.keys(this.hass.services[domain] ?? {}).map((service) => `${domain}.${service}`)
       )
       .map((value) => ({ value, label: value }));
-    return html`${this._field(
-      "service",
-      { select: { options, mode: "dropdown", custom_value: true, sort: true } },
-      { service: this._draft.service ?? "" },
-      (v) => this._update({ service: stringField(v, "service") })
-    )}
-    ${this._field("data", { object: {} }, { data: this._draft.data ?? {} }, (v) => {
-      this._update({ data: isRecord(v.data) ? v.data : {} });
-    })}`;
-  }
-
-  private _whenChips() {
-    const when = this._draft.when;
-    const minutesChips = MINUTE_CHIPS.map((minutes) =>
-      this._chip(
-        this._localize("form.in", { duration: durationLabel(minutes, this.clock.language) }),
-        !this._customMinutes && when?.kind === "in" && when.minutes === minutes,
-        () => this._setWhen({ kind: "in", minutes }, false),
-        `in-${minutes}`
-      )
-    );
-    return html`${minutesChips}
-    ${this._chip(
-      this._localize("form.custom"),
-      this._customMinutes && when?.kind === "in",
-      () => this._setWhen({ kind: "in", minutes: when?.kind === "in" ? when.minutes : 45 }, true),
-      "in-custom"
-    )}
-    ${this._chip(
-      this._localize("form.date_time"),
-      when?.kind === "at",
-      () =>
-        this._setWhen(
-          when?.kind === "at"
-            ? when
-            : { kind: "at", ...nextFullHour(new Date(), this.clock.timeZone) },
-          false
-        ),
-      "at"
-    )}`;
-  }
-
-  private _whenField() {
-    const when = this._draft.when;
-    if (when?.kind === "in" && this._customMinutes) {
-      return this._field(
-        "minutes",
-        { number: { min: 1, max: 10080, mode: "box", unit_of_measurement: "min" } },
-        { minutes: when.minutes },
-        (v) => this._setWhen({ kind: "in", minutes: Number(v.minutes) }, true)
-      );
-    }
-    if (when?.kind === "at") {
-      return html`${this._field("date", { date: {} }, { date: when.date }, (v) =>
-          this._patchDueTime({ date: stringField(v, "date") })
+    return html`<ha-chip-set>
+        ${MINUTE_CHIPS.map((minutes) =>
+          this._chip(
+            `in-${minutes}`,
+            this._localize("form.in", { duration: durationLabel(minutes, language) }),
+            false,
+            () => this._runIn(minutes)
+          )
         )}
-        ${this._field("time", { time: { no_second: true } }, { time: when.time }, (v) =>
-          this._patchDueTime({ time: stringField(v, "time") })
-        )}
-        <p class="hint">${this._dueHint(when.date, when.time)}</p>`;
-    }
-    return nothing;
+      </ha-chip-set>
+      ${this._field(
+        "date",
+        { date: {} },
+        { date: draftDay(this._draft, new Date(), timeZone) },
+        (v) => this._update({ date: stringField(v, "date") })
+      )}
+      ${this._field("name", { text: {} }, { name: this._draft.name ?? "" }, (v) =>
+        this._update({ name: stringField(v, "name") })
+      )}
+      ${this._field(
+        "service",
+        { select: { options, mode: "dropdown", custom_value: true, sort: true } },
+        { service: this._draft.service ?? "" },
+        (v) => this._update({ service: stringField(v, "service") })
+      )}
+      ${
+        this._draft.service === undefined
+          ? nothing
+          : this._field("data", { object: {} }, { data: this._draft.data ?? {} }, (v) => {
+              this._update({ data: isRecord(v.data) ? v.data : {} });
+            })
+      }`;
   }
 
-  /** `Runs tomorrow 07:30, in 12 h 30 min` on the dashboard's clock. */
-  private _dueHint(date: string, time: string): string {
-    const moment = zonedMoment(date, time, this.clock.timeZone);
-    if (!moment) {
-      return "";
-    }
+  private _renderConfirm() {
+    const t = this._localize;
     const now = new Date();
-    if (hasPassed(moment, now)) {
-      return this._localize("form.passed");
-    }
-    const { language, timeZone } = this.clock;
-    const today = dayKey(moment, timeZone) === dayKey(now, timeZone);
-    const when = clockLabel(moment, now, this.clock);
-    return this._localize("form.runs", {
-      when: today ? `${dayWord(0, language)} ${when}` : when,
-      relative: relativeLabel(moment, now, language, this._localize),
+    const moment = dueMoment(this._draft, now, this.clock.timeZone);
+    const past = moment !== undefined && hasPassed(moment, now);
+    const { language } = this.clock;
+    const action = draftAction(this._draft);
+    const what =
+      this.schedule || typeof action === "string"
+        ? t(this.schedule ? "form.save" : "form.schedule")
+        : actionSummary(action, t, language);
+    return html`${
+        moment && !past
+          ? html`<span class="hint until">${relativeLabel(moment, now, language, t)}</span>`
+          : nothing
+      }
+      <ha-button
+        class="confirm"
+        size=${this.touch ? "l" : "m"}
+        .disabled=${past}
+        .loading=${this._busy}
+        @click=${this._confirm}
+      >
+        ${past || !moment ? t("form.passed") : `${what} · ${clockLabel(moment, now, this.clock)}`}
+      </ha-button>`;
+  }
+
+  private _setEntity(entity: string | undefined): void {
+    const choices = this._choices(entity);
+    const stateObj = entity ? this.hass.states[entity] : undefined;
+    const planned = this.pending.reduce<Schedule | undefined>(
+      (latest, schedule) => (schedule.entity_id === entity ? schedule : latest),
+      undefined
+    );
+    this._update({
+      entity,
+      choice: suggestedChoice(choices, stateObj, planned),
+      temperature: suggestedTemperature(stateObj, entity ? this.lastActive[entity] : undefined),
     });
   }
 
-  private _setEntity(entity: string | undefined) {
-    const shortcuts = shortcutsFor(entity, this.hass.services);
-    const action =
-      this._draft.action === "service"
-        ? "service"
-        : this._preferredShortcut(shortcuts, this._draft.action);
-    this._update({ entity, action });
+  private _setTime(hour: number, minute: number): void {
+    this._update({ time: timeOf(hour, minute) });
   }
 
-  private _preferredShortcut(shortcuts: Shortcut[], current: Draft["action"]) {
-    if (current && current !== "service" && shortcuts.includes(current)) {
-      return current;
-    }
-    return shortcuts.includes("turn_off") ? "turn_off" : shortcuts[0];
+  private _runIn(minutes: number): void {
+    const { timeZone } = this.clock;
+    const moment = new Date(Date.now() + minutes * 60_000);
+    const time = clockTime(moment, timeZone);
+    this._showMinuteOf(time);
+    this._update({ date: dayKey(moment, timeZone), time });
   }
 
-  /** Changes the date or the time; a cleared field keeps what it held. */
-  private _patchDueTime(patch: { date?: string; time?: string }) {
-    const when = this._draft.when;
-    if (when?.kind === "at") {
-      this._setWhen(
-        { kind: "at", date: patch.date ?? when.date, time: patch.time ?? when.time },
-        false
-      );
-    }
+  private _showMinuteOf(time: string): void {
+    const minute = Number(time.slice(3));
+    this._minutes = FIVE_MINUTES.includes(minute)
+      ? FIVE_MINUTES
+      : [
+          ...FIVE_MINUTES.filter((value) => value < minute),
+          minute,
+          ...FIVE_MINUTES.filter((value) => value > minute),
+        ];
   }
 
-  private _setWhen(when: When, custom: boolean) {
-    this._customMinutes = custom;
-    this._update({ when });
-  }
-
-  private _update(patch: Partial<Draft>) {
+  private _update(patch: Partial<Draft>): void {
     this._draft = { ...this._draft, ...patch };
     this._error = undefined;
   }
 
-  private _cancel = (): void => {
-    this.dispatchEvent(new CustomEvent("closed", { bubbles: true, composed: true }));
-  };
-
   private _confirm = async (): Promise<void> => {
+    if (this._busy) {
+      return;
+    }
     const request = addRequest(this._draft, new Date(), this.clock.timeZone);
     if (typeof request === "string") {
       this._error = this._localize(request);
@@ -319,9 +444,7 @@ export class LaterCreateForm extends LitElement {
     this._busy = true;
     try {
       await this.submit(request);
-      this._draft = this.entity ? { entity: this.entity } : {};
-      this._customMinutes = false;
-      this._cancel();
+      this.dispatchEvent(new CustomEvent("closed", { bubbles: true, composed: true }));
     } catch (error) {
       this._error = error instanceof Error ? error.message : String(error);
     } finally {
@@ -333,59 +456,145 @@ export class LaterCreateForm extends LitElement {
     .form {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 20px;
     }
     .section {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
+      min-width: 0;
     }
     .label {
-      color: var(--secondary-text-color);
-      font-size: var(--ha-font-size-s, 12px);
-      font-weight: var(--ha-font-weight-medium, 500);
-    }
-    .segmented {
-      display: flex;
-      border: 1px solid var(--divider-color, #e0e0e0);
-      border-radius: 8px;
-      overflow: hidden;
-    }
-    .segment {
-      flex: 1 1 0;
-      min-width: 0;
-      border: none;
-      background: none;
-      color: var(--primary-text-color);
-      padding: 8px 6px;
       font-size: var(--ha-font-size-m, 14px);
-      overflow-wrap: anywhere;
-    }
-    .segment + .segment {
-      border-left: 1px solid var(--divider-color, #e0e0e0);
-    }
-    .segment[aria-pressed="true"] {
-      background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.15);
-      color: var(--primary-color);
-      font-weight: var(--ha-font-weight-medium, 500);
-    }
-    button {
-      font: inherit;
-      cursor: pointer;
     }
     .hint {
-      margin: -4px 0 0;
-      color: var(--secondary-text-color);
+      margin: 0;
       font-size: var(--ha-font-size-s, 12px);
+      color: var(--secondary-text-color);
+    }
+    button {
+      box-sizing: border-box;
+      border: none;
+      padding: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:focus-visible {
+      outline: 2px solid var(--primary-color);
+      outline-offset: 2px;
+    }
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+      gap: 8px;
+    }
+    .choices button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 0;
+      height: 60px;
+      border-radius: 12px;
+      font-size: 13px;
+      background: var(--ha-color-form-background, var(--secondary-background-color));
+    }
+    .choices [aria-pressed="true"] {
+      background: var(--primary-color);
+      color: var(--ha-color-on-primary-loud, #fff);
+      --icon-primary-color: currentcolor;
+    }
+    .temperature {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+    .temperature button {
+      width: 60px;
+      height: 44px;
+      border-radius: 12px;
+      font-size: 22px;
+      background: var(--ha-color-form-background, var(--secondary-background-color));
+    }
+    .degrees {
+      display: block;
+      font-size: 22px;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+    .wheels {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 24px;
+    }
+    ha-chip-set {
+      --md-filter-chip-selected-container-color: rgba(var(--rgb-primary-color, 3, 169, 244), 0.2);
+    }
+    .more {
+      display: flex;
+      align-items: center;
+      align-self: flex-start;
+      gap: 4px;
+      min-height: 32px;
+      color: var(--secondary-text-color);
+      font-size: var(--ha-font-size-m, 14px);
+    }
+    .more ha-svg-icon {
+      --mdc-icon-size: 20px;
+    }
+    .more[aria-expanded="true"] ha-svg-icon {
+      transform: rotate(180deg);
+    }
+    .footer {
+      position: sticky;
+      bottom: 0;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px 16px;
+      padding: 16px 0 24px;
+      background: var(--ha-dialog-surface-background, var(--card-background-color, #fff));
     }
     .error {
+      flex: 1 0 100%;
       margin: 0;
       color: var(--error-color, #db4437);
     }
-    .actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
+    :host([touch]) .form {
+      gap: 12px;
+    }
+    :host([touch]) .label,
+    :host([touch]) .until {
+      display: none;
+    }
+    :host([touch]) .days {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      margin: 0 -16px;
+      padding: 0 16px;
+      scrollbar-width: none;
+    }
+    :host([touch]) .days::-webkit-scrollbar {
+      display: none;
+    }
+    :host([touch]) .days ha-filter-chip {
+      flex: none;
+    }
+    :host([touch]) .footer {
+      padding: 8px 0 max(16px, env(safe-area-inset-bottom));
+    }
+    :host([touch]) .confirm {
+      width: 100%;
     }
   `;
 }

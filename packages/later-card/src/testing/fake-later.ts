@@ -1,6 +1,6 @@
 import { type FakeWebsocket } from "@later/shared/testing/fake-hass";
 import { type MessageBase } from "home-assistant-js-websocket";
-import { type Schedule, type ScheduleEvent } from "../types";
+import { type LastActive, type Schedule, type ScheduleEvent } from "../types";
 
 let nextId = 1;
 
@@ -30,6 +30,7 @@ export const schedule = (
 export class FakeLater implements FakeWebsocket {
   public readonly messages: MessageBase[] = [];
   public schedules: Schedule[];
+  public lastActive: Record<string, LastActive> = {};
   /** Makes `later/subscribe` fail, as Home Assistant does without the integration. */
   public subscribeError?: { code: string; message: string };
   /** Makes `later/add` fail with this error. */
@@ -79,7 +80,7 @@ export class FakeLater implements FakeWebsocket {
       return Promise.reject(this.subscribeError);
     }
     this.subscribers.add(callback);
-    callback({ type: "list", schedules: this.schedules });
+    callback({ type: "list", schedules: this.schedules, last_active: this.lastActive });
     return Promise.resolve(() => {
       this.subscribers.delete(callback);
       return Promise.resolve();

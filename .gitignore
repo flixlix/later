@@ -3,6 +3,8 @@ node_modules
 *.log
 dist
 dist-ssr
+/custom_components/later/www/
+/later.zip
 *.local
 .env
 .env.local

@@ -1,6 +1,7 @@
 {
   "domain": "later",
   "name": "Later",
+  "after_dependencies": ["climate"],
   "codeowners": ["@flixlix"],
   "config_flow": true,
   "dependencies": ["frontend", "http", "websocket_api"],
@@ -10,5 +11,5 @@
   "issue_tracker": "https://github.com/flixlix/later/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.1.0"
+  "version": "0.1.2"
 }

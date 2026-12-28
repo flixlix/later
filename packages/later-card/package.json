@@ -1,7 +1,7 @@
 {
   "name": "later-card",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.2",
   "type": "module",
   "description": "Lovelace card for Later: one-off scheduled actions in Home Assistant",
   "keywords": [
@@ -31,7 +31,7 @@
   "homepage": "https://github.com/flixlix/later#readme",
   "scripts": {
     "build": "vp build",
-    "build:integration": "RELEASE_BUILD=true vp build && cp dist/later-card.js ../../custom_components/later/www/later-card.js",
+    "build:integration": "RELEASE_BUILD=true vp build && mkdir -p ../../custom_components/later/www && cp dist/later-card.js ../../custom_components/later/www/later-card.js",
     "dev": "vp build --watch",
     "typecheck": "tsc --noEmit",
     "test": "vp test run --coverage && vp test run --config vitest.browser.config.ts --project dom",

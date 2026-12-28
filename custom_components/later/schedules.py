@@ -6,6 +6,16 @@ import logging
 import secrets
 from typing import Any, Literal, TypedDict
 
+from homeassistant.components.climate import (
+    ATTR_HVAC_MODE,
+    ATTR_TARGET_TEMP_HIGH,
+    ATTR_TARGET_TEMP_LOW,
+    ATTR_TEMPERATURE,
+    DOMAIN as CLIMATE_DOMAIN,
+    SERVICE_SET_HVAC_MODE,
+    SERVICE_SET_TEMPERATURE,
+    HVACMode,
+)
 from homeassistant.const import ATTR_FRIENDLY_NAME
 from homeassistant.core import CALLBACK_TYPE, Context, HomeAssistant, callback
 from homeassistant.exceptions import ServiceValidationError
@@ -41,6 +51,8 @@ class ScheduleChange(TypedDict):
     schedule: Schedule
     schedules: list[Schedule]
 
+
+TEMPERATURES = {ATTR_TEMPERATURE, ATTR_TARGET_TEMP_HIGH, ATTR_TARGET_TEMP_LOW}
 
 type ChangeListener = Callable[[ScheduleChange], None]
 
@@ -123,6 +135,7 @@ class Schedules:
         old_default = self._default_name(
             old["entity_id"],
             old["service"],
+            old["data"],
             dt_util.parse_datetime(old["run_at"], raise_on_error=True),
         )
         schedule = self._build(
@@ -161,7 +174,8 @@ class Schedules:
         )
         return {
             "id": schedule_id,
-            "name": name or self._default_name(entity_id, service, run_at),
+            "name": name
+            or self._default_name(entity_id, service, request[ATTR_DATA], run_at),
             "run_at": _iso(run_at),
             "created_at": _iso(created_at),
             "service": service,
@@ -191,16 +205,19 @@ class Schedules:
         return schedule_id
 
     def _default_name(
-        self, entity_id: str | None, service: str, run_at: datetime
+        self,
+        entity_id: str | None,
+        service: str,
+        data: dict[str, Any],
+        run_at: datetime,
     ) -> str:
         """`Heater: turn off at 20:00`."""
         target = service
         if entity_id:
             state = self._hass.states.get(entity_id)
             target = (state and state.attributes.get(ATTR_FRIENDLY_NAME)) or entity_id
-        verb = service.split(".", 1)[1].replace("_", " ")
         clock = dt_util.as_local(run_at).strftime("%H:%M")
-        return f"{target}: {verb} at {clock}"
+        return f"{target}: {_verb(service, data)} at {clock}"
 
     def _arm(self, schedule: Schedule) -> None:
         schedule_id = schedule["id"]
@@ -270,9 +287,18 @@ class Schedules:
         data = dict(schedule[ATTR_DATA])
         if schedule["entity_id"] and ATTR_ENTITY_ID not in data:
             data[ATTR_ENTITY_ID] = schedule["entity_id"]
+        context = Context()
         try:
+            if _sets_mode_and_temperature(schedule["service"], data):
+                await self._hass.services.async_call(
+                    CLIMATE_DOMAIN,
+                    SERVICE_SET_HVAC_MODE,
+                    {k: v for k, v in data.items() if k not in TEMPERATURES},
+                    blocking=True,
+                    context=context,
+                )
             await self._hass.services.async_call(
-                domain, service, data, blocking=True, context=Context()
+                domain, service, data, blocking=True, context=context
             )
         except Exception as err:  # The schedule is gone either way; log what failed.
             _LOGGER.exception(
@@ -294,6 +320,27 @@ class Schedules:
         }
         for listener in list(self._listeners):
             listener(message)
+
+
+def _sets_mode_and_temperature(service: str, data: dict[str, Any]) -> bool:
+    return (
+        service == f"{CLIMATE_DOMAIN}.{SERVICE_SET_TEMPERATURE}"
+        and ATTR_HVAC_MODE in data
+    )
+
+
+def _verb(service: str, data: dict[str, Any]) -> str:
+    """`turn off`, `set temperature`; `heat to 21°` when the action sets a climate mode."""
+    mode = data.get(ATTR_HVAC_MODE)
+    if not mode or service.split(".", 1)[0] != CLIMATE_DOMAIN:
+        return service.split(".", 1)[1].replace("_", " ")
+    if mode == HVACMode.OFF:
+        return "turn off"
+    verb = str(mode).replace("_", " ")
+    temperature = data.get(ATTR_TEMPERATURE)
+    if isinstance(temperature, (int, float)):
+        return f"{verb} to {temperature:g}°"
+    return verb
 
 
 def _shortcut_service(action: str, entity_id: str | None) -> str:

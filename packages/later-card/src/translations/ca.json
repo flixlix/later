@@ -14,39 +14,54 @@
     "load_failed": "Later no ha pogut carregar les programacions: {error}",
     "not_installed": "La integració Later no està instal·lada. Aquesta targeta només funciona amb ella. A HACS, obre Integracions, afegeix Later, reinicia Home Assistant i després afegeix Later a Configuració → Dispositius i serveis.",
     "open_in_hacs": "Obre Later a HACS",
-    "not_set_up": "La integració Later està instal·lada però no configurada. Afegeix-la a Configuració → Dispositius i serveis → Afegeix integració → Later."
+    "not_set_up": "La integració Later està instal·lada però no configurada. Afegeix-la a Configuració → Dispositius i serveis → Afegeix integració → Later.",
+    "undo": "Desfés",
+    "close": "Tanca"
   },
   "form": {
     "entity": "Entitat",
     "action": "Acció",
-    "service": "Servei",
     "other_service": "Un altre servei",
     "data": "Dades del servei",
     "when": "Quan",
     "in": "D'aquí a {duration}",
-    "custom": "Personalitzat",
-    "date_time": "Data i hora",
-    "minutes": "Minuts",
     "date": "Data",
     "time": "Hora",
     "name": "Nom (opcional)",
-    "runs": "S'executa {when}, {relative}",
     "passed": "Aquesta hora ja ha passat",
     "save": "Desa",
     "schedule": "Programa",
-    "cancel": "Cancel·la"
+    "more_options": "Més opcions",
+    "hour": "Hora",
+    "minute": "Minut",
+    "lower_temperature": "Baixa la temperatura",
+    "raise_temperature": "Puja la temperatura",
+    "same_as_last": "com l'última vegada",
+    "target": "objectiu"
   },
   "action": {
     "turn_on": "Activa",
     "turn_off": "Desactiva",
-    "toggle": "Commuta"
+    "toggle": "Commuta",
+    "on": "Encès",
+    "off": "Apagat",
+    "open": "Obre",
+    "close": "Tanca",
+    "run": "Executa",
+    "to": "{action} a {temperature}"
+  },
+  "mode": {
+    "heat": "Escalfa",
+    "cool": "Refreda",
+    "heat_cool": "Escalfa/refreda",
+    "auto": "Automàtic",
+    "dry": "Deshumidifica",
+    "fan_only": "Ventilador"
   },
   "error": {
     "pick_action": "Tria una acció",
     "pick_entity": "Tria una entitat",
     "pick_service": "Tria un servei",
-    "pick_when": "Tria quan",
-    "whole_minutes": "Els minuts han de ser un nombre enter més gran que 0",
     "pick_date_time": "Tria una data i una hora",
     "in_the_past": "Tria una hora futura"
   },
@@ -55,6 +70,7 @@
   },
   "editor": {
     "title": "Títol",
+    "entities": "Entitats per triar (totes si és buit)",
     "entity": "Entitat per defecte (preseleccionada en programar)"
   }
 }

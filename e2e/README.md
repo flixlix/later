@@ -26,8 +26,8 @@ dialog yourself, delete the Later entry and add it again.
 The instance runs in `Europe/Berlin`, so clock times in the card differ from the UTC due times
 in `.hass_dev/.storage/later.storage`.
 
-**Live development:** compose mounts `packages/later-card/dist/later-card.js` over the committed
-`custom_components/later/www/later-card.js`. Run `pnpm dev` in `packages/later-card` and reload
+**Live development:** compose mounts `packages/later-card/dist` as
+`custom_components/later/www`. Run `pnpm dev` in `packages/later-card` and reload
 the browser. After a Python change run `pnpm hass:restart`.
 
 ## Dashboard
@@ -57,4 +57,5 @@ pnpm e2e
 ```
 
 The tests run one at a time against the instance from `pnpm hass:up`, and fail on any console
-error.
+error. They run without Home Assistant's service worker, which reloads the page a few seconds after
+the first visit of a new browser profile.

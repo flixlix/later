@@ -10,7 +10,9 @@ It ships inside the integration and is loaded on every dashboard automatically; 
 ```yaml
 type: custom:later-card
 title: Later # optional, default "Later"
-entity: switch.heater # optional, preselected when scheduling
+entities: # optional, the only entities to choose from; the first is preselected
+  - climate.office
+  - switch.heater
 ```
 
-Built with `pnpm build:integration` into `custom_components/later/www/later-card.js`.
+Built with `pnpm build:integration` into `custom_components/later/www/later-card.js`, which is not in git: the release workflow builds it.
