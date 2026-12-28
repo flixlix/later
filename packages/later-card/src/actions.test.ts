@@ -35,7 +35,7 @@ const keys = (entityId: string, entity = entityState(entityId, { state: "off" })
 
 describe("choicesFor", () => {
   test("offers what the entity can do", () => {
-    expect(keys("switch.heater")).toEqual(["on", "off"]);
+    expect(keys("switch.heater")).toEqual(["off", "on"]);
     expect(keys("cover.garage")).toEqual(["open", "close"]);
     expect(keys("script.bedtime")).toEqual(["run"]);
     expect(keys("sensor.power")).toEqual([]);
@@ -43,19 +43,19 @@ describe("choicesFor", () => {
   });
 
   test("on and off look different, and unlike a power button", () => {
-    const [lightOn, lightOff] = choicesFor("light.desk", undefined, services);
-    const [switchOn, switchOff] = choicesFor("switch.heater", undefined, services);
+    const [lightOff, lightOn] = choicesFor("light.desk", undefined, services);
+    const [switchOff, switchOn] = choicesFor("switch.heater", undefined, services);
 
     expect(new Set([lightOn, lightOff, switchOn, switchOff].map((c) => c?.icon)).size).toBe(4);
   });
 
-  test("a climate entity's last mode comes first, then off and heat", () => {
+  test("off comes first, then a climate entity's last mode and heat", () => {
     const last = { hvac_mode: "cool", temperature: 24 };
 
     expect(
       choicesFor("climate.office", climate("off"), services, last).map((choice) => choice.key)
-    ).toEqual(["cool", "off", "heat", "auto"]);
-    expect(keys("climate.office", climate("heat"))).toEqual(["heat", "off", "auto", "cool"]);
+    ).toEqual(["off", "cool", "heat", "auto"]);
+    expect(keys("climate.office", climate("heat"))).toEqual(["off", "heat", "auto", "cool"]);
   });
 
   test("only modes with one target temperature take one", () => {
@@ -71,7 +71,7 @@ describe("choicesFor", () => {
   });
 
   test("a climate entity without modes is switched on and off", () => {
-    expect(keys("climate.office", climate("off", { hvac_modes: [] }))).toEqual(["on", "off"]);
+    expect(keys("climate.office", climate("off", { hvac_modes: [] }))).toEqual(["off", "on"]);
   });
 });
 

@@ -84,7 +84,7 @@ const climateModes = (entity: HassEntity | undefined): string[] => {
 
 function climateChoices(entity: HassEntity, last: LastActive | undefined): Choice[] {
   const lastMode = RESTING_STATES.has(entity.state) ? last?.hvac_mode : entity.state;
-  const order = [lastMode, "off", "heat"];
+  const order = ["off", lastMode, "heat"];
   const rank = (mode: string) => {
     const index = order.indexOf(mode);
     return index < 0 ? order.length : index;
@@ -125,7 +125,7 @@ export function choicesFor(
   }
   if (has(services, domain, "turn_on", "turn_off")) {
     const [on, off] = ON_OFF_ICONS[domain] ?? [mdiToggleSwitch, mdiToggleSwitchOffOutline];
-    return [simple("on", on, `${domain}.turn_on`), simple("off", off, `${domain}.turn_off`)];
+    return [simple("off", off, `${domain}.turn_off`), simple("on", on, `${domain}.turn_on`)];
   }
   return [];
 }

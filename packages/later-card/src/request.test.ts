@@ -17,7 +17,7 @@ const office = entityState("climate.office", {
 });
 const heaterChoices = choicesFor("switch.heater", undefined, services);
 const officeChoices = choicesFor("climate.office", office, services);
-const [on] = heaterChoices;
+const [, on] = heaterChoices;
 const heat = officeChoices.find((choice) => choice.key === "heat");
 const off = officeChoices.find((choice) => choice.key === "off");
 
