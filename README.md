@@ -21,8 +21,8 @@ Needs Home Assistant 2025.12 or newer. The card is part of the integration: no s
 
 ### Manual
 
-1. Download the latest [release](https://github.com/flixlix/later/releases).
-2. Copy `custom_components/later` (including `www/later-card.js`) into `<config>/custom_components/later`.
+1. Download `later.zip` from the latest [release](https://github.com/flixlix/later/releases/latest).
+2. Unpack it into `<config>/custom_components/later`, so that `manifest.json` is directly in that folder.
 3. Restart Home Assistant and add the integration as above.
 
 ### How the card gets onto your dashboards
