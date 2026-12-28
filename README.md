@@ -2,7 +2,7 @@
 
 # Later
 
-One-off scheduled actions for Home Assistant: "turn off the heater at 20:00", "turn this off in 30 minutes". A schedule runs once, then deletes itself. There is no repeat, no pause and no "what now?" after it runs.
+Scheduled actions for Home Assistant: "turn off the heater at 20:00", "turn this off in 30 minutes". A schedule runs once, then deletes itself, unless you let it repeat every day or every week. There is no pause and no "what now?" after it runs.
 
 Later is a Home Assistant integration that ships its own dashboard card. It is not an automation, and it creates no entity per schedule.
 
@@ -48,7 +48,7 @@ entities: # optional, the only entities to choose from; the first is preselected
 
 All of them can be set in the UI editor.
 
-The card lists pending schedules, soonest first: due time (`20:00`, `tomorrow 07:00`), how long until then (`in 25 min`), name, target and action. Times are in the Home Assistant time zone, on your 12- or 24-hour setting. ✕ cancels a schedule without running it.
+The card lists pending schedules, soonest first: target and action (and the name, if you picked one), due time (`20:00`), and the day (`Tomorrow`) or, today, how long until then (`in 25 min`). Once one of them repeats, they are grouped by what happens after a run: **Once**, **Every day**, **Every week**. Times are in the Home Assistant time zone, on your 12- or 24-hour setting. ✕ cancels a schedule without running it.
 
 **Schedule an action** opens the form: a sheet at the bottom of the screen on a phone, a dialog elsewhere.
 
@@ -58,7 +58,7 @@ The card lists pending schedules, soonest first: due time (`20:00`, `tomorrow 07
 
 The button at the bottom says what will happen: **Heat to 21° · tomorrow 05:00**. Afterwards you can undo it for a few seconds.
 
-**More options** has in 15, 30 or 60 minutes, any date, a name, and any other service with data.
+**More options** has in 15, 30 or 60 minutes, any date, **Repeat** (once, every day or every week; once is the default), a name, and any other service with data.
 
 Click a schedule to edit it in the same form. **Save** keeps its id; a schedule with the default name is renamed to match the change, a name you picked stays.
 
@@ -80,6 +80,7 @@ Creates a schedule and returns it (`response_variable`).
 | `data`      | Service data. `entity_id` is added unless `data` has its own.                                                                                        |
 | `at`        | `20:00` (today, or tomorrow once it has passed) or a date and time such as `2026-12-24 18:00`, in the Home Assistant time zone. Either `at` or `in`. |
 | `in`        | Minutes from now, a whole number above 0. Either `at` or `in`.                                                                                       |
+| `repeat`    | `daily` or `weekly`: run again at the same clock time every day or every week. Without it the schedule is deleted after it ran.                      |
 | `name`      | Shown in the card and the logbook. Default: `Heater: turn off at 20:00`.                                                                             |
 
 ```yaml
@@ -109,23 +110,24 @@ Deletes a pending schedule without running it. Field: `id`.
 
 ### `later.run_now`
 
-Runs a pending schedule now, then deletes it. Field: `id`.
+Runs a pending schedule now, then deletes it. A repeating schedule keeps its next due time. Field: `id`.
 
 ## Behaviour
 
 - **Clock times** are in the Home Assistant time zone (Settings → System → General). A clock time that has passed today means tomorrow.
 - **Due times are stored in UTC.** "In 30 minutes" becomes a fixed due time when you create the schedule; a restart does not move it.
-- **After a run** the action has been called once, a `later_ran` event is fired and shown in the logbook on the target entity, and the schedule is gone. Nothing asks what to do next.
-- **The schedule is deleted before the action is called,** so it runs at most once, even if the action restarts Home Assistant.
+- **After a run** the action has been called once, a `later_ran` event is fired and shown in the logbook on the target entity, and the schedule is gone, or due again if it repeats. Nothing asks what to do next.
+- **Repeating** keeps the clock time in the Home Assistant time zone, also when the clocks change. A day on which that time does not exist (02:30 when the clocks go forward) is skipped.
+- **The schedule is deleted, or moved to its next due time, before the action is called,** so each run happens at most once, even if the action restarts Home Assistant.
 - **Climate mode and temperature:** for `climate.set_temperature` with an `hvac_mode`, Later calls `climate.set_hvac_mode` first and then sets the temperature, because many climate integrations ignore the mode in `set_temperature`.
-- **Failures** (missing entity or service, an error from the service) are logged with the schedule id, name, service and target. The schedule is deleted anyway and not retried: a failed one-off that stays pending forever is worse than a logged miss.
+- **Failures** (missing entity or service, an error from the service) are logged with the schedule id, name, service and target. The run is not retried. A schedule that repeats waits for its next due time; any other is deleted: a failed one-off that stays pending forever is worse than a logged miss.
 
 ### Restarts and missed runs
 
 Schedules are stored in `.storage/later.storage` (and what climate entities last ran with in `.storage/later.last_active`) and survive restarts. 10 seconds after Home Assistant has started, so entities can come up:
 
 - a schedule due in the future is armed for its original due time;
-- a schedule whose due time has passed (Home Assistant was down, crashed or lost power) runs once, is logged as late (a warning in the log, `late: true` on the event, "ran … late" in the logbook), and is deleted.
+- a schedule whose due time has passed (Home Assistant was down, crashed or lost power) runs once, is logged as late (a warning in the log, `late: true` on the event, "ran … late" in the logbook), and is deleted, or due again at its next usual time if it repeats, however many runs it missed.
 
 "Turn off the heater at 20:00" still turns it off if Home Assistant comes back at 20:30. Later does not ask, and does not need a recorded shutdown time: the due time is enough.
 
@@ -141,12 +143,13 @@ created_at: "2026-11-21T18:12:04+00:00" # UTC
 service: switch.turn_off
 data: {}
 entity_id: switch.heater # or null
+repeat: null # daily, weekly, or null: deleted after it ran
 source: service # or card
 ```
 
 ## Websocket API
 
-`later/list`, `later/add` (fields of `later.add`), `later/update` (`schedule_id` and the fields of `later.add`; replaces the schedule's action, due time and name), `later/cancel` (`schedule_id`) and `later/subscribe`, which sends `{type: "list", schedules, last_active}` at once and then `{type, schedule, schedules}` after every change, with `type` one of `created`, `updated`, `cancelled`, `ran`, `late_ran`, `failed`. `last_active` maps each climate entity to the `hvac_mode` and `temperature` it last ran with; when that changes, `{type: "last_active", schedules, last_active}` is sent.
+`later/list`, `later/add` (fields of `later.add`), `later/update` (`schedule_id` and the fields of `later.add`; replaces the schedule's action, due time, repeat and name), `later/cancel` (`schedule_id`) and `later/subscribe`, which sends `{type: "list", schedules, last_active}` at once and then `{type, schedule, schedules}` after every change, with `type` one of `created`, `updated`, `cancelled`, `ran`, `late_ran`, `failed`. `last_active` maps each climate entity to the `hvac_mode` and `temperature` it last ran with; when that changes, `{type: "last_active", schedules, last_active}` is sent.
 
 ## Contributing
 

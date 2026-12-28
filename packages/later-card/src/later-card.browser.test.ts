@@ -59,6 +59,11 @@ const dialogTitle = (root: ShadowRoot) => root.querySelector("dialog")?.getAttri
 const confirmText = (root: ShadowRoot) =>
   form(root).querySelector(".confirm")?.textContent?.replace(/\s+/g, " ").trim();
 
+const chipSelected = (root: ShadowRoot, chip: string): boolean => {
+  const element = form(root).querySelector(`[data-chip="${chip}"]`);
+  return element !== null && "selected" in element && element.selected === true;
+};
+
 const typeTime = (root: ShadowRoot, digits: string) => {
   const fields = form(root).querySelector("later-time-fields")?.shadowRoot;
   const [hour, minute] = fields?.querySelectorAll("input") ?? [];
@@ -94,7 +99,58 @@ afterEach(() => {
 });
 
 describe("pending list", () => {
-  test("shows each schedule's due time, target and action, soonest first", async () => {
+  test("says each fact of a default-named schedule once", async () => {
+    const later = new FakeLater([
+      schedule({ name: "Heater: turn off at 19:25", minutes: 25, now: NOW }),
+      schedule({
+        name: "Old office name: heat to 21.5° at 08:00",
+        service: "climate.set_temperature",
+        data: { hvac_mode: "heat", temperature: 21.5 },
+        entity_id: "climate.office",
+        minutes: 60 * 13,
+        now: NOW,
+      }),
+      schedule({
+        name: "script.bedtime: bedtime at 19:00",
+        service: "script.bedtime",
+        entity_id: null,
+        minutes: 60 * 24 * 3,
+        now: NOW,
+      }),
+    ]);
+
+    const { root } = await mount(later);
+
+    expect(rows(root)).toEqual([
+      "Heater Turn off 19:25 in 25 min",
+      "Office Heat to 21.5° 08:00 Tomorrow",
+      "script.bedtime 19:00 Tue, Nov 24",
+    ]);
+    expect(root.querySelector(".group")).toBeNull();
+  });
+
+  test("groups by what happens after a run, each group soonest first", async () => {
+    const later = new FakeLater([
+      schedule({ name: "Coffee", repeat: "daily", minutes: 10, now: NOW }),
+      schedule({ name: "Heater off", minutes: 25, now: NOW }),
+      schedule({ name: "Bins", repeat: "weekly", minutes: 30, now: NOW }),
+      schedule({ name: "Lights", repeat: "daily", minutes: 40, now: NOW }),
+    ]);
+
+    const { root } = await mount(later);
+
+    const groups = [...root.querySelectorAll(".list")].map((list) => ({
+      heading: list.getAttribute("aria-label"),
+      names: [...list.querySelectorAll(".name")].map((name) => name.textContent),
+    }));
+    expect(groups).toEqual([
+      { heading: "Once", names: ["Heater off"] },
+      { heading: "Every day", names: ["Coffee", "Lights"] },
+      { heading: "Every week", names: ["Bins"] },
+    ]);
+  });
+
+  test("shows a picked name with its action and target, soonest first", async () => {
     const later = new FakeLater([
       schedule({ name: "Heater off", minutes: 25, now: NOW }),
       schedule({
@@ -111,7 +167,7 @@ describe("pending list", () => {
     expect(root.querySelector("h1")?.textContent).toBe("Later today");
     expect(rows(root)).toEqual([
       "Heater off Turn off · Heater 19:25 in 25 min",
-      "Bedtime script.bedtime tomorrow 08:00 in 13 hr",
+      "Bedtime script.bedtime 08:00 Tomorrow",
     ]);
   });
 
@@ -301,6 +357,31 @@ describe("creating a schedule", () => {
         data: {},
         at: "2026-12-24 07:30",
         name: "Morning",
+      },
+    ]);
+  });
+
+  test("runs once by default, and repeats when picked under More options", async () => {
+    const later = new FakeLater();
+    const { root, settle } = await openForm(later, { entity: "switch.heater" });
+
+    click(form(root), ".more");
+    await settle();
+    expect(chipSelected(root, "once")).toBe(true);
+    click(form(root), '[data-chip="daily"]');
+    await settle();
+    expect([chipSelected(root, "once"), chipSelected(root, "daily")]).toEqual([false, true]);
+    click(form(root), ".confirm");
+    await settle();
+
+    expect(later.sent("later/add")).toEqual([
+      {
+        type: "later/add",
+        entity_id: "switch.heater",
+        service: "switch.turn_off",
+        data: {},
+        at: "2026-11-21 20:00",
+        repeat: "daily",
       },
     ]);
   });
@@ -500,6 +581,22 @@ describe("editing a schedule", () => {
     ]);
     expect(later.sent("later/add")).toEqual([]);
     expect(root.querySelector("dialog")).toBeNull();
+  });
+
+  test("a repeating schedule opens with its repeat shown, and can be made to run once", async () => {
+    const later = new FakeLater([schedule({ repeat: "weekly", now: NOW })]);
+    const { root, settle } = await mount(later);
+
+    click(root, 'button[title="Edit"]');
+    await settle();
+    expect(chipSelected(root, "weekly")).toBe(true);
+    click(form(root), '[data-chip="once"]');
+    await settle();
+    click(form(root), ".confirm");
+    await settle();
+
+    expect(later.sent("later/update")).toHaveLength(1);
+    expect(later.sent("later/update")[0]).not.toHaveProperty("repeat");
   });
 
   test("a service the form has no button for opens with its options shown", async () => {

@@ -27,6 +27,7 @@
     "in": "Za {duration}",
     "date": "Data",
     "time": "Czas",
+    "repeat": "Powtarzanie",
     "name": "Nazwa (opcjonalnie)",
     "passed": "Ten czas już minął",
     "save": "Zapisz",
@@ -49,6 +50,11 @@
     "close": "Zamknij",
     "run": "Uruchom",
     "to": "{action} do {temperature}"
+  },
+  "repeat": {
+    "once": "Jednorazowo",
+    "daily": "Codziennie",
+    "weekly": "Co tydzień"
   },
   "mode": {
     "heat": "Grzanie",

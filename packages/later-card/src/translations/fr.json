@@ -27,6 +27,7 @@
     "in": "Dans {duration}",
     "date": "Date",
     "time": "Heure",
+    "repeat": "Répéter",
     "name": "Nom (optionnel)",
     "passed": "Cette heure est passée",
     "save": "Enregistrer",
@@ -49,6 +50,11 @@
     "close": "Fermer",
     "run": "Exécuter",
     "to": "{action} à {temperature}"
+  },
+  "repeat": {
+    "once": "Une fois",
+    "daily": "Chaque jour",
+    "weekly": "Chaque semaine"
   },
   "mode": {
     "heat": "Chauffage",

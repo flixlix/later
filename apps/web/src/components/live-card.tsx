@@ -87,7 +87,11 @@ const loadCard = () =>
             150,
             now
           ),
-          pending({ service: "script.holiday_lights", name: "Holiday lights" }, 60 * 13, now),
+          pending(
+            { service: "script.holiday_lights", name: "Holiday lights", repeat: "daily" },
+            60 * 13,
+            now
+          ),
         ].toSorted(byDueTime)
       );
       later.lastActive = { "climate.office": { hvac_mode: "heat", temperature: 21 } };

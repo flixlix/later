@@ -14,7 +14,9 @@ from .const import (
     ATTR_ENTITY_ID,
     ATTR_IN,
     ATTR_NAME,
+    ATTR_REPEAT,
     ATTR_SERVICE,
+    REPEAT_DAYS,
     SHORTCUTS,
 )
 
@@ -53,6 +55,7 @@ ADD_FIELDS: dict[vol.Marker, Any] = {
     vol.Exclusive(ATTR_IN, "when", msg="send either `at` or `in`, not both"): vol.All(
         vol.Coerce(int), vol.Range(min=1, msg="`in` is a number of minutes above 0")
     ),
+    vol.Optional(ATTR_REPEAT): vol.In(REPEAT_DAYS),
     vol.Optional(ATTR_NAME): vol.All(cv.string, vol.Strip, vol.Length(max=255)),
 }
 
@@ -90,3 +93,23 @@ def due_time(
             )
         return candidate.astimezone(dt_util.UTC)
     raise ValueError("A schedule needs `at` or `in`")
+
+
+def next_due_time(
+    run_at: datetime, *, every_days: int, now: datetime, time_zone: tzinfo
+) -> datetime:
+    """The first UTC due time after `now` that repeats `run_at`; `run_at` itself if ahead.
+
+    It keeps the clock time in `time_zone` across daylight saving changes, and skips a day on
+    which the clock never reads that time.
+    """
+    first = run_at.astimezone(time_zone)
+    candidate = run_at
+    days = 0
+    while candidate <= now or candidate.astimezone(time_zone).time() != first.time():
+        days += every_days
+        local = datetime.combine(
+            first.date() + timedelta(days=days), first.time(), tzinfo=time_zone
+        )
+        candidate = local.astimezone(dt_util.UTC)
+    return candidate

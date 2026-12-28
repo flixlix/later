@@ -27,6 +27,7 @@
     "in": "Over {duration}",
     "date": "Datum",
     "time": "Tijd",
+    "repeat": "Herhalen",
     "name": "Naam (optioneel)",
     "passed": "Dat tijdstip is voorbij",
     "save": "Bewaar",
@@ -49,6 +50,11 @@
     "close": "Sluiten",
     "run": "Uitvoeren",
     "to": "{action} tot {temperature}"
+  },
+  "repeat": {
+    "once": "Eén keer",
+    "daily": "Elke dag",
+    "weekly": "Elke week"
   },
   "mode": {
     "heat": "Verwarmen",

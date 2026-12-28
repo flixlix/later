@@ -27,6 +27,7 @@
     "in": "{duration} päästä",
     "date": "Päivämäärä",
     "time": "Aika",
+    "repeat": "Toisto",
     "name": "Nimi (valinnainen)",
     "passed": "Aika on jo mennyt",
     "save": "Tallenna",
@@ -49,6 +50,11 @@
     "close": "Sulje",
     "run": "Suorita",
     "to": "{action}, {temperature}"
+  },
+  "repeat": {
+    "once": "Kerran",
+    "daily": "Joka päivä",
+    "weekly": "Joka viikko"
   },
   "mode": {
     "heat": "Lämmitys",
