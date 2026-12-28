@@ -29,6 +29,27 @@ test("the dashboard loads the card without a resource and renders it", async ({ 
   await expect(page.locator("hui-error-card")).toHaveCount(0);
 });
 
+test("the card works when its script runs before Home Assistant's", async ({ page }) => {
+  let cardRanFirst = false;
+  await page.route(/\/frontend_(latest|es5)\/app\..*\.js$/, async (route) => {
+    await page.waitForFunction(() => customElements.get("later-card") !== undefined);
+    cardRanFirst = true;
+    await route.continue();
+  });
+
+  await openDashboard(page, LATER_DASHBOARD);
+
+  const card = page.locator("later-card");
+  await expect(card.locator("h1")).toHaveText("Later");
+  expect(cardRanFirst).toBe(true);
+  await expect(page.locator("hui-error-card")).toHaveCount(0);
+  await card
+    .getByRole("button", { name: /schedule an action/i })
+    .first()
+    .click();
+  await expect(card.getByRole("button", { name: "Schedule", exact: true })).toBeVisible();
+});
+
 test("schedule from the card, then cancel it", async ({ page }) => {
   await openDashboard(page, LATER_DASHBOARD);
   const card = page.locator("later-card");

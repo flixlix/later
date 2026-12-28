@@ -91,7 +91,10 @@ export default defineConfig({
         // Shipped in the card bundle, which targets older browsers than apps/web.
         files: ["packages/shared/src/**", "packages/later-card/src/**"],
         excludeFiles: ["**/*.test.ts", "packages/*/src/testing/**"],
-        rules: { "later/no-unsupported-runtime-apis": "error" },
+        rules: {
+          "later/no-direct-element-definition": "error",
+          "later/no-unsupported-runtime-apis": "error",
+        },
       },
       {
         files: ["apps/web/**"],
@@ -113,6 +116,10 @@ export default defineConfig({
         files: ["**/*"],
         excludeFiles: ["packages/tooling/lint-rules/**"],
         rules: { "later/hacs-link-category": "error" },
+      },
+      {
+        files: ["packages/shared/src/utils/define-element.ts"],
+        rules: { "later/no-direct-element-definition": "off" },
       },
       {
         files: ["packages/shared/src/utils/logging.ts"],
