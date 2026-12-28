@@ -1,5 +1,15 @@
 # later-card
 
+## 0.1.3
+
+### Patch Changes
+
+- **New:** The list says each thing once: target and action on the left, time and day on the right. When a schedule repeats, the list is grouped into once, every day and every week. ([#35](https://github.com/flixlix/later/pull/35))
+
+- **Fix:** The picked action's text and icon are white like Home Assistant's own buttons, also in themes that set a dark `--text-primary-color`. ([#30](https://github.com/flixlix/later/pull/30))
+
+- **New:** A schedule can repeat every day or every week, under **More options** in the card or with `repeat: daily` in `later.add`. By default it is still deleted after it ran. ([#35](https://github.com/flixlix/later/pull/35))
+
 ## 0.1.2
 
 ### Patch Changes
