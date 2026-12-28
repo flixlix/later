@@ -17,6 +17,7 @@
     "changeset": "changeset",
     "version-packages": "changeset version && node scripts/sync-version.js && pnpm build:integration",
     "release:notes": "node packages/tooling/release-notes/cli.js packages/later-card/CHANGELOG.md",
+    "prototype": "pnpm --filter later-card prototype",
     "build:card": "vp run --cache --filter later-card build",
     "build:integration": "pnpm --filter later-card build:integration",
     "start:hass": "pnpm build:card && docker compose -f compose.hass.yaml up",

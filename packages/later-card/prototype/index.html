@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Later quick scheduling prototype</title>
+    <meta
+      name="claude:search"
+      content="Clickable phone prototype of the Later card for Home Assistant. Compare the current scheduling dialog with three faster ones: a bottom sheet with a time wheel, an hour grid, and a typed sentence. A bar at the bottom switches variants and measures touches and seconds."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #1c1c1e;
+        overscroll-behavior: none;
+      }
+      #app {
+        height: 100dvh;
+        max-width: 430px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+      }
+      #stage {
+        flex: 1;
+        min-height: 0;
+        position: relative;
+        overflow: hidden;
+        transform: translateZ(0);
+      }
+      #dashboard {
+        height: 100%;
+        overflow-y: auto;
+        box-sizing: border-box;
+        padding: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div id="stage"><div id="dashboard"></div></div>
+      <prototype-bar></prototype-bar>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
