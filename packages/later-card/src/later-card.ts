@@ -511,6 +511,9 @@ export class LaterCard extends LitElement implements LovelaceCard {
       color: var(--primary-text-color);
       background: var(--ha-dialog-surface-background, var(--card-background-color, #fff));
     }
+    dialog:focus {
+      outline: none;
+    }
     dialog::backdrop {
       background: rgba(0, 0, 0, 0.4);
     }
