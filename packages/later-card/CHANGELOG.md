@@ -1,5 +1,11 @@
 # later-card
 
+## 0.1.4
+
+### Patch Changes
+
+- **Fix:** The card accepts the options Home Assistant has for every card, such as `visibility` and `grid_options`, instead of showing "Configuration error". The UI editor keeps them, and with a fixed number of rows the list scrolls. ([#38](https://github.com/flixlix/later/pull/38))
+
 ## 0.1.3
 
 ### Patch Changes
