@@ -676,6 +676,46 @@ test("rejects an unknown config shape", () => {
   );
 });
 
+test.each([
+  { grid_options: { columns: 6, rows: "auto" } },
+  { layout_options: { grid_columns: 2, grid_rows: 4 } },
+  { view_layout: { position: "sidebar" } },
+  { visibility: [{ condition: "numeric_state" }] },
+  { disabled: true },
+  { metadata: { id: "later", hideable: true } },
+])("accepts the card option %o from Home Assistant", async (option) => {
+  const { text } = await mount(new FakeLater(), option);
+
+  expect(text("h1")).toBe("Later");
+});
+
+test("rejects a misspelled option", () => {
+  const card = new LaterCard();
+
+  expect(() => card.setConfig({ type: "custom:later-card", titel: "Heating" } as never)).toThrow(
+    /titel/
+  );
+});
+
+test("at its minimum number of rows, scrolls the schedules and keeps the button in view", async () => {
+  const schedules = Array.from({ length: 8 }, (_, index) => schedule({ id: `schedule-${index}` }));
+  const rowsHeight = new LaterCard().getGridOptions().min_rows * 64 - 8;
+  const { card, root } = await mount(new FakeLater(schedules));
+  const cell = document.createElement("div");
+  cell.style.height = `${rowsHeight}px`;
+  card.parentElement?.append(cell);
+  cell.append(card);
+
+  const list = root.querySelector(".schedules");
+  const button = root.querySelector(".schedule");
+  const bottom = cell.getBoundingClientRect().bottom;
+
+  expect(root.querySelector("ha-card")?.getBoundingClientRect().bottom).toBe(bottom);
+  expect(list?.scrollHeight).toBeGreaterThan(list?.clientHeight ?? 0);
+  expect(button?.getBoundingClientRect().bottom).toBeLessThan(bottom);
+  expect(button?.getBoundingClientRect().height).toBeGreaterThan(0);
+});
+
 test("lists itself in the card picker", () => {
   const cards: unknown[] = window.customCards ?? [];
 

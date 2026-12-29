@@ -36,7 +36,11 @@ function Configuration() {
         }
       />
 
-      <Section id="card" title="Card" description="Set in the card's UI editor or in YAML.">
+      <Section
+        id="card"
+        title="Card"
+        description="Set in the card's UI editor or in YAML. The options Home Assistant has for every card, such as visibility and grid_options, work too."
+      >
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_auto]">
           <div className="min-w-0 space-y-4">
             <OptionList options={CARD_OPTIONS} />

@@ -1,12 +1,24 @@
-import { array, type Infer, object, optional, string } from "superstruct";
+import { any, array, assign, boolean, type Infer, object, optional, string } from "superstruct";
 
-export const laterCardConfigStruct = object({
-  type: string(),
-  title: optional(string()),
-  /** Preselected in the create form. */
-  entity: optional(string()),
-  entities: optional(array(string())),
+const homeAssistantCardOptions = object({
+  grid_options: any(),
+  layout_options: any(),
+  view_layout: any(),
+  visibility: any(),
+  disabled: optional(boolean()),
+  metadata: any(),
 });
+
+export const laterCardConfigStruct = assign(
+  homeAssistantCardOptions,
+  object({
+    type: string(),
+    title: optional(string()),
+    /** Preselected in the create form. */
+    entity: optional(string()),
+    entities: optional(array(string())),
+  })
+);
 
 export type LaterCardConfig = Infer<typeof laterCardConfigStruct>;
 
