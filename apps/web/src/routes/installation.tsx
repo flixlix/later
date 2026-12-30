@@ -27,7 +27,7 @@ function Installation() {
       <PageHeader
         eyebrow="Get started"
         title="Installation"
-        description="Later needs Home Assistant 2025.12 or newer. The card ships inside the integration: there is no separate card download and no dashboard resource to add."
+        description="Later needs Home Assistant 2026.3 or newer. The card ships inside the integration: there is no separate card download and no dashboard resource to add."
       />
 
       <div className="mb-10 flex flex-wrap gap-2">

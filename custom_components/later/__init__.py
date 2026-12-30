@@ -110,7 +110,7 @@ def _schedules(hass: HomeAssistant) -> Schedules:
 def _register_services(hass: HomeAssistant) -> None:
     async def add(call: ServiceCall) -> ServiceResponse:
         schedule = await _schedules(hass).async_create(
-            dict(call.data), source=SOURCE_SERVICE
+            dict(call.data), source=SOURCE_SERVICE, user_id=call.context.user_id
         )
         return dict(schedule)
 

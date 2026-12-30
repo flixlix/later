@@ -175,6 +175,7 @@ data: {}
 entity_id: switch.heater # or null
 repeat: null             # daily, weekly, or null: deleted after it ran
 source: service          # or card
+user_id: null            # who created or last edited it, or null: an automation
 `}
         />
       </Section>

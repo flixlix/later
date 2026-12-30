@@ -5,7 +5,13 @@ from typing import Any, Literal, TypedDict
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
-from .const import ATTR_REPEAT, STORAGE_KEY, STORAGE_MINOR_VERSION, STORAGE_VERSION
+from .const import (
+    ATTR_REPEAT,
+    ATTR_USER_ID,
+    STORAGE_KEY,
+    STORAGE_MINOR_VERSION,
+    STORAGE_VERSION,
+)
 
 
 class Schedule(TypedDict):
@@ -21,6 +27,7 @@ class Schedule(TypedDict):
     entity_id: str | None
     repeat: Literal["daily", "weekly"] | None
     source: Literal["card", "service"]
+    user_id: str | None
 
 
 class StoredSchedules(TypedDict):
@@ -38,11 +45,11 @@ class LaterStorage(Store[StoredSchedules]):
         old_minor_version: int,
         old_data: dict[str, Any],
     ) -> StoredSchedules:
-        """Upgrade an older file: schedules did not repeat before 1.2."""
+        """Upgrade an older file: no `repeat` before 1.2, no `user_id` before 1.3."""
         if old_major_version == 1:
             return {
                 "schedules": [
-                    {ATTR_REPEAT: None, **schedule}
+                    {ATTR_REPEAT: None, ATTR_USER_ID: None, **schedule}
                     for schedule in old_data["schedules"]
                 ]
             }

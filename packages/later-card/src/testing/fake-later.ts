@@ -20,6 +20,7 @@ export const schedule = (
     entity_id: "switch.heater",
     repeat: null,
     source: "card",
+    user_id: null,
     ...fields,
   };
 };

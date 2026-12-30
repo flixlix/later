@@ -39,6 +39,7 @@ export type Schedule = {
   entity_id: string | null;
   repeat: Repeat | null;
   source: "card" | "service";
+  user_id: string | null;
 };
 
 export type LastActive = { hvac_mode: string; temperature: number | null };
