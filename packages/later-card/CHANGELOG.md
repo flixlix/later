@@ -1,5 +1,13 @@
 # later-card
 
+## 0.1.5
+
+### Patch Changes
+
+- **Fix:** Later asks for Home Assistant 2026.3 or newer. It does not load on older versions, although HACS offered it there. ([#41](https://github.com/flixlix/later/pull/41))
+
+- **Fix:** A schedule runs with the permissions of the user who created or last edited it, so it can no longer be used to run actions only admins may call. Schedules from automations and existing ones run as before. ([#41](https://github.com/flixlix/later/pull/41))
+
 ## 0.1.4
 
 ### Patch Changes
