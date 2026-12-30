@@ -83,7 +83,7 @@ function Home() {
             </Link>
           </div>
           <ul className="text-muted-foreground -mt-4 flex flex-wrap gap-x-2 text-xs">
-            {["HACS custom repository", "Home Assistant 2025.12+", "UI & YAML", "18 languages"].map(
+            {["HACS custom repository", "Home Assistant 2026.3+", "UI & YAML", "18 languages"].map(
               (tag, index) => (
                 <li key={tag} className="flex items-center gap-2">
                   {index > 0 ? <span aria-hidden>·</span> : null}
@@ -157,6 +157,10 @@ data:
             <li>
               <strong>Missed schedules</strong> (due while Home Assistant was down) run once, 10
               seconds after startup, and are logged as late.
+            </li>
+            <li>
+              <strong>Permissions</strong>: a schedule runs with the permissions of the user who
+              created or last edited it. One created by an automation may run any action.
             </li>
             <li>
               <strong>Failures</strong> (missing entity or service, an error from the service) are

@@ -52,6 +52,7 @@ async def test_in_minutes_is_stored_as_a_due_time(
         "data": {},
         "entity_id": "switch.heater",
         "repeat": None,
+        "user_id": None,
         "source": "service",
     }
     assert len(schedule["id"]) == 8

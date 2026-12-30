@@ -109,7 +109,9 @@ class Schedules:
             cancel()
         self._timers.clear()
 
-    async def async_create(self, request: dict[str, Any], *, source: str) -> Schedule:
+    async def async_create(
+        self, request: dict[str, Any], *, source: str, user_id: str | None
+    ) -> Schedule:
         """Store a schedule from a validated `ADD_SCHEMA` request and arm it."""
         now = dt_util.utcnow()
         schedule = self._build(
@@ -118,6 +120,7 @@ class Schedules:
             created_at=now,
             source="card" if source == "card" else "service",
             name=request.get(ATTR_NAME),
+            user_id=user_id,
         )
         await self._store.async_put(schedule)
         if self._started:
@@ -125,9 +128,12 @@ class Schedules:
         self._notify("created", schedule)
         return schedule
 
-    async def async_update(self, schedule_id: str, request: dict[str, Any]) -> Schedule:
+    async def async_update(
+        self, schedule_id: str, request: dict[str, Any], *, user_id: str | None
+    ) -> Schedule:
         """Replace a pending schedule's action, due time, repeat and name; it keeps its id.
 
+        From then on it runs with the permissions of `user_id`, who edited it.
         Without a name in `request`, a schedule that had the default name gets the default
         name of its new action and due time; a name someone picked stays.
         """
@@ -147,6 +153,7 @@ class Schedules:
             source=old["source"],
             name=request.get(ATTR_NAME)
             or (None if old["name"] == old_default else old["name"]),
+            user_id=user_id,
         )
         await self._store.async_put(schedule)
         if self._started:
@@ -162,6 +169,7 @@ class Schedules:
         created_at: datetime,
         source: Literal["card", "service"],
         name: str | None,
+        user_id: str | None,
     ) -> Schedule:
         """A schedule from a validated `ADD_SCHEMA` request; the default name without `name`."""
         run_at = due_time(
@@ -185,6 +193,7 @@ class Schedules:
             "entity_id": entity_id,
             "repeat": request.get(ATTR_REPEAT),
             "source": source,
+            "user_id": user_id,
         }
 
     async def async_cancel(self, schedule_id: str) -> Schedule:
@@ -307,7 +316,7 @@ class Schedules:
         data = dict(schedule[ATTR_DATA])
         if schedule["entity_id"] and ATTR_ENTITY_ID not in data:
             data[ATTR_ENTITY_ID] = schedule["entity_id"]
-        context = Context()
+        context = Context(user_id=schedule["user_id"])
         try:
             if _sets_mode_and_temperature(schedule["service"], data):
                 await self._hass.services.async_call(

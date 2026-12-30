@@ -10,7 +10,7 @@ This README is the documentation until the docs site (`apps/web`) has its own do
 
 ## Install
 
-Needs Home Assistant 2025.12 or newer. The card is part of the integration: no separate card download, no dashboard resource.
+Needs Home Assistant 2026.3 or newer. The card is part of the integration: no separate card download, no dashboard resource.
 
 ### HACS
 
@@ -119,6 +119,7 @@ Runs a pending schedule now, then deletes it. A repeating schedule keeps its nex
 - **After a run** the action has been called once, a `later_ran` event is fired and shown in the logbook on the target entity, and the schedule is gone, or due again if it repeats. Nothing asks what to do next.
 - **Repeating** keeps the clock time in the Home Assistant time zone, also when the clocks change. A day on which that time does not exist (02:30 when the clocks go forward) is skipped.
 - **The schedule is deleted, or moved to its next due time, before the action is called,** so each run happens at most once, even if the action restarts Home Assistant.
+- **Permissions:** an action runs with the permissions of the user who created the schedule or last edited it. If that user may not call it, or no longer exists, the run fails. Schedules created by an automation have no user and may run any action; so may those created before v0.1.5, until someone edits them.
 - **Climate mode and temperature:** for `climate.set_temperature` with an `hvac_mode`, Later calls `climate.set_hvac_mode` first and then sets the temperature, because many climate integrations ignore the mode in `set_temperature`.
 - **Failures** (missing entity or service, an error from the service) are logged with the schedule id, name, service and target. The run is not retried. A schedule that repeats waits for its next due time; any other is deleted: a failed one-off that stays pending forever is worse than a logged miss.
 
@@ -145,6 +146,7 @@ data: {}
 entity_id: switch.heater # or null
 repeat: null # daily, weekly, or null: deleted after it ran
 source: service # or card
+user_id: 5d1f0c… # who created or last edited it, or null: an automation
 ```
 
 ## Websocket API

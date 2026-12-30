@@ -72,7 +72,9 @@ async def websocket_add(
         connection.send_error(msg["id"], websocket_api.ERR_INVALID_FORMAT, str(err))
         return
     try:
-        schedule = await later.schedules.async_create(validated, source=SOURCE_CARD)
+        schedule = await later.schedules.async_create(
+            validated, source=SOURCE_CARD, user_id=connection.user.id
+        )
     except HomeAssistantError as err:
         connection.send_error(msg["id"], websocket_api.ERR_INVALID_FORMAT, str(err))
         return
@@ -107,7 +109,9 @@ async def websocket_update(
         )
         return
     try:
-        schedule = await later.schedules.async_update(msg["schedule_id"], validated)
+        schedule = await later.schedules.async_update(
+            msg["schedule_id"], validated, user_id=connection.user.id
+        )
     except HomeAssistantError as err:
         connection.send_error(msg["id"], websocket_api.ERR_INVALID_FORMAT, str(err))
         return
