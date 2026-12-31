@@ -9,7 +9,7 @@ import {
   Lightbulb,
   TriangleAlert,
 } from "lucide-react";
-import { Children, type ComponentType, type ReactNode, useState } from "react";
+import { type ComponentType, type ReactNode, useState } from "react";
 
 import { type Option, PAGES, newIssueUrl } from "../lib/site";
 
@@ -23,8 +23,13 @@ export const BUTTON_OUTLINE = `${BUTTON} border bg-card hover:bg-accent`;
 
 /** Text with `backticks` as inline code. */
 export function Rich({ text }: { text: string }) {
-  return Children.toArray(
-    text.split("`").map((part, index) => (index % 2 === 1 ? <code>{part}</code> : part))
+  const [plain, code, ...rest] = text.split("`");
+  return (
+    <>
+      {plain}
+      {code === undefined ? null : <code>{code}</code>}
+      {rest.length > 0 ? <Rich text={rest.join("`")} /> : null}
+    </>
   );
 }
 
@@ -248,7 +253,7 @@ export function PageLinks({
   links: { to: string; title: string; description: string }[];
 }) {
   return (
-    <ul className="bg-card max-w-3xl divide-y overflow-hidden rounded-xl border">
+    <ul className="bg-card divide-y overflow-hidden rounded-xl border">
       {links.map((link) => (
         <li key={link.to}>
           <Link

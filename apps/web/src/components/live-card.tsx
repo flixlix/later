@@ -150,7 +150,7 @@ export function LiveCard({ config, className }: { config: LiveCardConfig; classN
 
   return (
     <div className={cx("w-full max-w-[400px] min-w-0", className)}>
-      <div ref={host} className="min-h-40 rounded-2xl p-3" />
+      <div ref={host} className="*:motion-safe:animate-appear min-h-[446px] rounded-2xl p-3" />
       {error ? (
         <p className="text-destructive mt-2 text-sm">The live card failed to load: {error}</p>
       ) : null}

@@ -32,7 +32,7 @@ export function Logo() {
       <img src="/favicon.svg" alt="" className="size-8 rounded-lg" />
       <span className="grid leading-tight">
         <span className="font-semibold tracking-[-0.01em]">Later</span>
-        <span className="text-muted-foreground text-xs">One-off actions for Home Assistant</span>
+        <span className="text-muted-foreground text-xs">Let Home Assistant do it.</span>
       </span>
     </Link>
   );
