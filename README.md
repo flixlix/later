@@ -124,7 +124,7 @@ Runs a pending schedule now, then deletes it. A repeating schedule keeps its nex
 - **The schedule is deleted, or moved to its next due time, before the action is called,** so each run happens at most once, even if the action restarts Home Assistant.
 - **Permissions:** an action runs with the permissions of the user who created the schedule or last edited it. If that user may not call it, or no longer exists, the run fails. Schedules created by an automation have no user and may run any action; so may those created before v0.1.5, until someone edits them.
 - **Climate mode and temperature:** for `climate.set_temperature` with an `hvac_mode`, Later calls `climate.set_hvac_mode` first and then sets the temperature, because many climate integrations ignore the mode in `set_temperature`.
-- **Failures** (missing entity or service, an error from the service) are logged with the schedule id, name, service and target. The run is not retried. A schedule that repeats waits for its next due time; any other is deleted: a failed one-off that stays pending forever is worse than a logged miss.
+- **Failures** (a missing service, an error from the service) are logged with the schedule id, name, service and target. A missing or unavailable entity does not count as one: Home Assistant skips it, and the run is logged as usual. The run is not retried. A schedule that repeats waits for its next due time; any other is deleted: a failed one-off that stays pending forever is worse than a logged miss.
 
 ### Restarts and missed runs
 

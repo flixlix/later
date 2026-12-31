@@ -96,7 +96,7 @@ const BEHAVIOUR = [
   {
     term: "Failures",
     description:
-      "A missing entity or service, or an error from the service, is logged with the schedule id, target and service. The run is not retried: the schedule is deleted, or waits for its next due time if it repeats.",
+      "A missing service, or an error from it, is logged with the schedule id, target and service. A missing or unavailable entity doesn't count as a failure: Home Assistant skips it, and the run is logged as usual. Nothing is retried: the schedule is deleted, or waits for its next due time if it repeats.",
   },
 ];
 
