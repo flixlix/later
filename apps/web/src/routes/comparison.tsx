@@ -23,12 +23,17 @@ export const Route = createFileRoute("/comparison")({
 type Support = { has: boolean; detail?: string };
 
 const ROWS: { topic: string; later: Support; scheduler: Support }[] = [
+  { topic: "Card included", later: { has: true }, scheduler: { has: false } },
+  { topic: "Suggests the action", later: { has: true }, scheduler: { has: false } },
+  { topic: "“In 30 minutes”", later: { has: true }, scheduler: { has: false } },
+  { topic: "Undo after scheduling", later: { has: true }, scheduler: { has: false } },
+  { topic: "Missed one-off runs late", later: { has: true }, scheduler: { has: false } },
+  { topic: "Failed runs in the logbook", later: { has: true }, scheduler: { has: false } },
   {
     topic: "Runs once",
     later: { has: true, detail: "By default" },
     scheduler: { has: true, detail: "Change an option" },
   },
-  { topic: "“In 30 minutes”", later: { has: true }, scheduler: { has: false } },
   {
     topic: "Repeats",
     later: { has: true, detail: "Daily or weekly" },
