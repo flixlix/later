@@ -95,8 +95,10 @@ export const PAGE = {
       "A one-off from your phone takes four steps in Later and nine in nielsfaber's Scheduler. When to use which, side by side.",
     headings: [
       { id: "on-the-phone", label: "Quicker on the phone" },
+      { id: "install", label: "One thing to install" },
+      { id: "offline", label: "When something is offline" },
       { id: "side-by-side", label: "Side by side" },
-      { id: "when-scheduler", label: "When to use Scheduler" },
+      { id: "which-one", label: "Which one?" },
     ],
   },
 } satisfies Record<string, DocsPage>;
