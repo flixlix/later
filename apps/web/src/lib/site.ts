@@ -1,4 +1,4 @@
-export const SITE_URL = "https://later.flixlix.com";
+export const SITE_URL = import.meta.env.VITE_SITE_URL ?? "https://later.flixlix.com";
 export const SITE_NAME = "Later";
 export const REPO_URL = "https://github.com/flixlix/later";
 export const AUTHOR_URL = "https://luca-felix.com";
@@ -47,7 +47,7 @@ export const PAGE = {
     headings: [
       { id: "hacs", label: "HACS (recommended)" },
       { id: "manual", label: "Manual installation" },
-      { id: "verify", label: "Verify the install" },
+      { id: "verify", label: "If the card shows an error" },
       { id: "how-the-card-loads", label: "How the card is loaded" },
     ],
   },

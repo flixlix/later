@@ -21,7 +21,7 @@ import {
   Rich,
   Section,
 } from "../components/docs";
-import { LiveCard } from "../components/live-card";
+import { WatchItRun } from "../components/watch-it-run";
 import { pageHead } from "../lib/head";
 import { HACS_LINK, PAGE, PAGES } from "../lib/site";
 
@@ -169,16 +169,13 @@ function Home() {
             </ul>
           </div>
         </div>
-        <LiveCard
-          config={{ type: "custom:later-card", entity: "switch.heater" }}
-          className="mx-auto lg:mx-0"
-        />
+        <WatchItRun className="mx-auto lg:mx-0" />
       </div>
 
       <Section
         id="try-it"
         title="Try it"
-        description="The card above is the real one, against an in-memory Later and a dozen dummy devices: press + to schedule something, click a schedule to edit it, ✕ to cancel it. Nothing leaves this page."
+        description="The card above is the real one, with a dozen dummy devices: press + to schedule something, click a schedule to edit it, ✕ to cancel it. Schedules run when they are due, and nothing leaves this page."
       >
         <div className="grid gap-4 md:grid-cols-2">
           <div>

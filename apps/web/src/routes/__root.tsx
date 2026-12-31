@@ -11,8 +11,8 @@ import { type ReactNode, useEffect, useRef } from "react";
 import { Footer } from "../components/footer";
 import { Search } from "../components/search";
 import { Sidebar } from "../components/sidebar";
-import { BUTTON, GithubIcon, Scrim, cx } from "../components/docs";
-import { REPO_URL, findPage } from "../lib/site";
+import { BUTTON, GithubIcon, PageHeader, PageLinks, Scrim, cx } from "../components/docs";
+import { PAGES, REPO_URL, SITE_NAME, findPage } from "../lib/site";
 import { SIDEBAR_INIT_SCRIPT, toggleSidebar, useSidebarCollapsed } from "../lib/sidebar";
 import { THEME_INIT_SCRIPT } from "../lib/theme";
 import appCss from "../styles.css?url";
@@ -21,6 +21,7 @@ export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
+      { title: SITE_NAME },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "theme-color", content: "#f97316" },
     ],
@@ -30,6 +31,7 @@ export const Route = createRootRoute({
     ],
   }),
   shellComponent: RootDocument,
+  notFoundComponent: NotFound,
 });
 
 function RootDocument({ children }: { children: ReactNode }) {
@@ -55,6 +57,25 @@ function onSidebarShortcut(event: KeyboardEvent) {
     event.preventDefault();
     toggleSidebar();
   }
+}
+
+function NotFound() {
+  return (
+    <>
+      <PageHeader
+        eyebrow="404"
+        title="Nothing is scheduled here."
+        description="This page doesn't exist, or it moved. One of these might be what you were after."
+      />
+      <PageLinks
+        links={PAGES.map((page) => ({
+          to: page.path,
+          title: page.label,
+          description: page.description,
+        }))}
+      />
+    </>
+  );
 }
 
 function DocsLayout({ children }: { children: ReactNode }) {

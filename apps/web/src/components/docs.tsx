@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { type ComponentType, type ReactNode, useState } from "react";
 
+import { type YamlToken, yamlTokens } from "../lib/yaml";
 import { type Option, PAGES, newIssueUrl } from "../lib/site";
 
 export const cx = (...classes: (string | false | null | undefined)[]) =>
@@ -123,6 +124,39 @@ export function Prose({ children, className }: { children: ReactNode; className?
   return <div className={cx(PROSE, className)}>{children}</div>;
 }
 
+const TOKEN_TONE: Record<YamlToken["kind"], string | undefined> = {
+  key: "text-sky-300",
+  string: "text-amber-200",
+  literal: "text-orange-300",
+  comment: "text-stone-400 italic",
+  punctuation: "text-stone-400",
+  plain: undefined,
+};
+
+function Yaml({ code }: { code: string }) {
+  return yamlTokens(code).map(({ kind, text, start }) => (
+    <span key={start} className={TOKEN_TONE[kind]}>
+      {text}
+    </span>
+  ));
+}
+
+/** The numbered steps of a guide, each with what to do and, if there is one, the button for it. */
+export function Steps({ children }: { children: ReactNode }) {
+  return <ol className="[counter-reset:step]">{children}</ol>;
+}
+
+export function Step({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <li className="group/step before:bg-card relative pb-8 pl-12 [counter-increment:step] before:absolute before:top-0 before:left-0 before:z-1 before:grid before:size-8 before:place-items-center before:rounded-full before:border before:border-border before:text-sm before:font-semibold before:content-[counter(step)] after:bg-border after:absolute after:top-8 after:bottom-0 after:left-4 after:w-px last:pb-0 last:after:hidden">
+      <h3 className="pt-1 font-medium">{title}</h3>
+      <div className="text-foreground/75 mt-1 space-y-3 text-[15px] leading-relaxed">
+        {children}
+      </div>
+    </li>
+  );
+}
+
 export function CodeBlock({ code, label = "yaml" }: { code: string; label?: string }) {
   const [copied, setCopied] = useState(false);
   const text = code.trim();
@@ -147,7 +181,7 @@ export function CodeBlock({ code, label = "yaml" }: { code: string; label?: stri
         </button>
       </div>
       <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-stone-200">
-        <code>{text}</code>
+        <code>{label === "text" ? text : <Yaml code={text} />}</code>
       </pre>
     </div>
   );
