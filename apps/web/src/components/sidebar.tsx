@@ -37,7 +37,7 @@ export function Logo() {
       <span className="grid leading-tight">
         <span className="font-semibold tracking-[-0.01em]">Later</span>
         <span className="text-muted-foreground text-xs whitespace-nowrap">
-          Let Home Assistant do it.
+          Remembers to turn it off.
         </span>
       </span>
     </Link>

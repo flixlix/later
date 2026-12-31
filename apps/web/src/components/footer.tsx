@@ -76,7 +76,7 @@ function AuthorLink({ onFocusChange }: { onFocusChange: (focused: boolean) => vo
       <span
         aria-hidden
         className={cx(
-          "invisible absolute bottom-full -left-4 z-20 w-72 origin-bottom-left translate-y-1 scale-[0.97] pb-2 opacity-0 transition-[opacity,transform,visibility] duration-150 ease-(--ease-out-strong) motion-reduce:transform-none",
+          "invisible absolute bottom-full -left-4 z-20 w-[min(18rem,calc(100vw-4.5rem))] origin-bottom-left translate-y-1 scale-[0.97] pb-2 opacity-0 transition-[opacity,transform,visibility] duration-150 ease-(--ease-out-strong) motion-reduce:transform-none",
           !dismissed &&
             "group-hover/author:visible group-hover/author:translate-y-0 group-hover/author:scale-100 group-hover/author:opacity-100 group-hover/author:delay-150 group-hover/author:duration-200 group-focus-visible/author:visible group-focus-visible/author:translate-y-0 group-focus-visible/author:scale-100 group-focus-visible/author:opacity-100"
         )}

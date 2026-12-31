@@ -17,7 +17,7 @@ export function pageHead(page: DocsPage) {
       { property: "og:image:height", content: "630" },
       {
         property: "og:image:alt",
-        content: "Do it later, struck through. Let Home Assistant do it.",
+        content: "Remember to turn it off, struck through. Later will.",
       },
       { name: "twitter:card", content: "summary_large_image" },
     ],

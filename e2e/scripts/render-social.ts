@@ -22,7 +22,7 @@ const html = `<style>
   p { margin: 0; font-size: 34px; color: #55595f; }
 </style>
 <header>${icon}Later</header>
-<h1><s>Do it later.</s><br>Let Home Assistant do it.</h1>
+<h1><s>Remember to turn it off.</s><br>Later will.</h1>
 <p>Schedule an action once, from your dashboard. Then it’s gone.</p>`;
 
 const browser = await chromium.launch();
