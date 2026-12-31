@@ -48,7 +48,7 @@ entities: # optional, the only entities to choose from; the first is preselected
 
 All of them can be set in the UI editor. The options Home Assistant has for every card, such as `visibility` and `grid_options` from the editor's Visibility and Layout tabs, work too.
 
-The card lists pending schedules, soonest first: target and action (and the name, if you picked one), due time (`20:00`), and the day (`Tomorrow`) or, today, how long until then (`in 25 min`). Once one of them repeats, they are grouped by what happens after a run: **Once**, **Every day**, **Every week**. Times are in the Home Assistant time zone, on your 12- or 24-hour setting. ✕ cancels a schedule without running it.
+The card lists pending schedules, soonest first: target and action (and the name, if you picked one), due time (`20:00`), and the day (`Tomorrow`) or, today, how long until then (`in 25 min`). Once one of them repeats, they are grouped by what happens after a run: **Once**, **Every day**, **Every week**. Times are in the Home Assistant time zone, on your 12- or 24-hour setting. ✕ cancels a schedule without running it. After its run, a schedule that does not repeat shows a check, or a warning if its action failed, for a moment and then leaves the list.
 
 **Schedule an action** opens the form: a sheet at the bottom of the screen on a phone, a dialog elsewhere.
 
@@ -56,7 +56,7 @@ The card lists pending schedules, soonest first: target and action (and the name
 2. **Action**: on or off, a climate entity's modes with a target temperature, open or close for a cover, run for a script or scene. The form suggests the opposite of what the entity does now, or will do after its last pending schedule. For a climate entity that is off, that is the mode and temperature it last ran with, which the integration remembers.
 3. **When**: spin the time on a phone, or type it (`0500`) and press Enter on a computer, and tap a day if it is not the next time the clock reads that.
 
-The button at the bottom says what will happen: **Heat to 21° · tomorrow 05:00**. Afterwards you can undo it for a few seconds.
+**Schedule** confirms. Afterwards you can undo it for a few seconds.
 
 **More options** has in 15, 30 or 60 minutes, any date, **Repeat** (once, every day or every week; once is the default), a name, and any other service with data.
 

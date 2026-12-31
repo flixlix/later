@@ -2,6 +2,7 @@ import { describe, expect, test } from "vite-plus/test";
 import {
   addDays,
   dayLabel,
+  dayTile,
   hourLabel,
   clockLabel,
   clockTime,
@@ -117,6 +118,15 @@ describe("the form's days", () => {
     expect(dayLabel("2026-11-22", "2026-11-21", "de")).toBe("Morgen");
     expect(dayLabel("2026-11-24", "2026-11-21", "en-GB")).toBe("Tue 24");
     expect(dayLabel("2026-12-24", "2026-11-21", "en-GB")).toBe("Thu 24 Dec");
+  });
+
+  test.each([
+    ["2026-11-28", "Sat", "28"],
+    ["2026-12-04", "Fri", "4"],
+    ["2026-12-05", "Dec", "5"],
+    ["2026-11-27", "Nov", "27"],
+  ])("a tile names the weekday in the coming week, else the month: %s", (day, caption, number) => {
+    expect(dayTile(day, "2026-11-28", "en-GB")).toEqual({ caption, number });
   });
 
   test("days follow the calendar over a month's end", () => {

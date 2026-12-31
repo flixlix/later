@@ -38,6 +38,9 @@ const mount = (later: FakeLater, config: object = {}) =>
 const rows = (root: ShadowRoot) =>
   [...root.querySelectorAll(".row")].map((row) => row.textContent?.replace(/\s+/g, " ").trim());
 
+const rowsLeft = (root: ShadowRoot, count: number) =>
+  vi.waitFor(() => expect(rows(root)).toHaveLength(count), 3000);
+
 const click = (root: ParentNode, selector: string) => {
   const element = root.querySelector<HTMLElement>(selector);
   if (!element) {
@@ -58,6 +61,21 @@ const dialogTitle = (root: ShadowRoot) => root.querySelector("dialog")?.getAttri
 
 const confirmText = (root: ShadowRoot) =>
   form(root).querySelector(".confirm")?.textContent?.replace(/\s+/g, " ").trim();
+
+const pickedTime = (root: ShadowRoot) => {
+  const [wheelHour, wheelMinute] = form(root).querySelectorAll("later-time-wheel");
+  const { hour, minute } = form(root).querySelector("later-time-fields") ?? {
+    hour: wheelHour?.value,
+    minute: wheelMinute?.value,
+  };
+  const day = form(root).querySelector('.days [aria-pressed="true"]')?.getAttribute("aria-label");
+  return `${day} ${[hour, minute].map((part) => String(part).padStart(2, "0")).join(":")}`;
+};
+
+const pickedChoice = (root: ShadowRoot) =>
+  form(root).querySelector('.choices [aria-pressed="true"]')?.textContent?.trim();
+
+const degrees = (root: ShadowRoot) => form(root).querySelector(".degrees")?.textContent;
 
 const chipSelected = (root: ShadowRoot, chip: string): boolean => {
   const element = form(root).querySelector(`[data-chip="${chip}"]`);
@@ -182,7 +200,8 @@ describe("pending list", () => {
 
     later.emit({ type: "ran", schedule: created, schedules: [] });
     await settle();
-    expect(rows(root)).toEqual([]);
+    expect(root.querySelector(".row")?.getAttribute("data-outcome")).toBe("ran");
+    await rowsLeft(root, 0);
     expect(root.querySelector(".empty")?.textContent).toContain("Nothing scheduled");
   });
 
@@ -220,7 +239,93 @@ describe("pending list", () => {
     await settle();
 
     expect(later.sent("later/cancel")).toEqual([{ type: "later/cancel", schedule_id: heater.id }]);
-    expect(rows(root).map((row) => row?.split(" ")[0])).toEqual(["Lamp"]);
+    await rowsLeft(root, 1);
+    expect(rows(root)[0]).toContain("Lamp");
+  });
+});
+
+const heightOf = (root: ShadowRoot, id: string) =>
+  root.querySelector(`[data-id="${id}"]`)?.getBoundingClientRect().height ?? 0;
+
+const allowMotion = () => {
+  const matchMedia = window.matchMedia.bind(window);
+  vi.spyOn(window, "matchMedia").mockImplementation((media) =>
+    matchMedia(media.includes("reduced-motion") ? "not all" : media)
+  );
+};
+
+describe("rows on the move", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  test("a new schedule unfolds, a cancelled one folds away at once", async () => {
+    allowMotion();
+    const later = new FakeLater([schedule({ name: "Lamp", now: NOW })]);
+    const { root } = await mount(later);
+    const created = schedule({ name: "Heater off", now: NOW });
+
+    later.emit({ type: "created", schedule: created, schedules: [...later.schedules, created] });
+    await vi.waitFor(() => expect(heightOf(root, created.id)).toBeGreaterThan(0), { interval: 5 });
+    expect(heightOf(root, created.id)).toBeLessThan(56);
+    await vi.waitFor(() => expect(heightOf(root, created.id)).toBeGreaterThanOrEqual(56));
+
+    later.emit({ type: "cancelled", schedule: created, schedules: later.schedules });
+    await vi.waitFor(() => expect(heightOf(root, created.id)).toBeLessThan(56), { interval: 5 });
+    await rowsLeft(root, 1);
+  });
+
+  test("a schedule that ran shows it did before it leaves, also when its state change arrives first", async () => {
+    const ran = schedule({ name: "Heat", entity_id: "climate.office", now: NOW });
+    const later = new FakeLater([ran]);
+    const { root, settle } = await mount(later);
+
+    later.emit({ type: "last_active", schedules: [], last_active: {} });
+    await settle();
+    expect(rows(root)).toHaveLength(1);
+    later.emit({ type: "ran", schedule: ran, schedules: [] });
+    await settle();
+
+    const row = root.querySelector(".row");
+    expect(row?.getAttribute("data-outcome")).toBe("ran");
+    expect(row?.hasAttribute("inert")).toBe(true);
+    await rowsLeft(root, 0);
+  });
+
+  test("a failed run is marked as failed", async () => {
+    const failed = schedule({ now: NOW });
+    const later = new FakeLater([failed]);
+    const { root, settle } = await mount(later);
+
+    later.emit({ type: "failed", schedule: failed, schedules: [] });
+    await settle();
+
+    expect(root.querySelector(".row")?.getAttribute("data-outcome")).toBe("failed");
+  });
+
+  test("a repeating schedule stays after its run", async () => {
+    const daily = schedule({ repeat: "daily", now: NOW });
+    const later = new FakeLater([daily]);
+    const { root, settle } = await mount(later);
+
+    later.emit({ type: "ran", schedule: daily, schedules: [daily] });
+    await settle();
+
+    expect(root.querySelector(".row")?.hasAttribute("data-outcome")).toBe(false);
+    expect(root.querySelector(".row")?.hasAttribute("inert")).toBe(false);
+  });
+
+  test("a heading leaves with its last row", async () => {
+    const daily = schedule({ repeat: "daily", now: NOW });
+    const once = schedule({ now: NOW });
+    const later = new FakeLater([daily, once]);
+    const { root } = await mount(later);
+    expect(root.querySelectorAll("h2.group")).toHaveLength(2);
+
+    later.emit({ type: "cancelled", schedule: daily, schedules: [once] });
+    await rowsLeft(root, 1);
+
+    expect(root.querySelectorAll("h2.group")).toHaveLength(0);
   });
 });
 
@@ -250,7 +355,8 @@ describe("creating a schedule", () => {
     typeTime(root, "0500");
     await settle();
     expect(form(root).querySelector(".temperature")?.textContent).toContain("same as last time");
-    expect(confirmText(root)).toBe("Heat to 21.5° · tomorrow 05:00");
+    expect([pickedChoice(root), degrees(root)]).toEqual(["Heat", "21.5°"]);
+    expect(pickedTime(root)).toBe("Tomorrow 05:00");
     click(form(root), ".confirm");
     await settle();
 
@@ -276,13 +382,13 @@ describe("creating a schedule", () => {
     await settle();
     click(form(root), 'button[aria-label="Raise temperature"]');
     await settle();
-    expect(confirmText(root)).toBe("Cool to 21.5° · 20:00");
+    expect([pickedChoice(root), degrees(root)]).toEqual(["Cool", "21.5°"]);
     expect(form(root).querySelector(".temperature")?.textContent).not.toContain("last time");
     click(form(root), '[data-choice="off"]');
     await settle();
 
     expect(form(root).querySelector(".temperature")).toBeNull();
-    expect(confirmText(root)).toBe("Turn off · 20:00");
+    expect(pickedChoice(root)).toBe("Off");
   });
 
   test("picks up a last mode that arrives after the card loaded", async () => {
@@ -296,7 +402,7 @@ describe("creating a schedule", () => {
     click(root, ".schedule");
     await settle();
 
-    expect(confirmText(root)).toBe("Cool to 24° · 20:00");
+    expect([pickedChoice(root), degrees(root)]).toEqual(["Cool", "24.0°"]);
   });
 
   test("nothing is preselected without entities in the config", async () => {
@@ -311,7 +417,7 @@ describe("creating a schedule", () => {
     pick(form(root), "entity_id", "switch.heater");
     await settle();
 
-    expect(confirmText(root)).toBe("Turn off · 20:00");
+    expect(pickedChoice(root)).toBe("Off");
   });
 
   test("the picker offers the configured entities, or every one it has an action for", async () => {
@@ -334,15 +440,15 @@ describe("creating a schedule", () => {
     ]);
   });
 
-  test("a day and a name, and says how long until then", async () => {
+  test("a day and a name", async () => {
     const later = new FakeLater();
     const { root, settle } = await openForm(later, { entity: "switch.heater" });
 
-    click(form(root), '[data-chip="2026-11-24"]');
+    click(form(root), '[data-day="2026-11-24"]');
     typeTime(root, "0730");
     click(form(root), ".more");
     await settle();
-    expect(form(root).querySelector(".until")?.textContent).toBe("in 3 days");
+    expect(pickedTime(root)).toBe("24 Tue 07:30");
     pick(form(root), "name", "Morning");
     pick(form(root), "date", "2026-12-24");
     await settle();
@@ -394,17 +500,23 @@ describe("creating a schedule", () => {
     click(form(root), '[data-chip="in-15"]');
     await settle();
 
-    expect(confirmText(root)).toBe("Turn off · 19:15");
+    expect(pickedTime(root)).toBe("Today 19:15");
   });
 
   test("a time already past on the picked day cannot be scheduled", async () => {
     const later = new FakeLater();
     const { root, settle } = await openForm(later, { entity: "switch.heater" });
 
-    click(form(root), '[data-chip="2026-11-21"]');
+    click(form(root), '[data-day="2026-11-21"]');
     typeTime(root, "1830");
     await settle();
-    expect(confirmText(root)).toBe("That time has passed");
+    expect(confirmText(root)).toBe("Schedule");
+    click(form(root), ".confirm");
+    await settle();
+    expect(form(root).querySelector(".error")?.textContent).toBe("Pick a time in the future");
+    typeTime(root, "1831");
+    await settle();
+    expect(form(root).querySelector(".error")).toBeNull();
     form(root)
       .querySelector("later-time-fields")
       ?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
@@ -424,7 +536,6 @@ describe("creating a schedule", () => {
     await settle();
     pick(form(root), "data", { entity_id: "script.bedtime" });
     await settle();
-    expect(confirmText(root)).toBe("Run · 20:00");
     click(form(root), ".confirm");
     await settle();
 
@@ -454,7 +565,7 @@ describe("creating a schedule", () => {
     await settle();
 
     expect(later.sent("later/cancel")).toHaveLength(1);
-    expect(rows(root)).toEqual([]);
+    await rowsLeft(root, 0);
   });
 
   test("shows the integration's error and keeps the form open", async () => {
@@ -508,8 +619,39 @@ describe("the form's shape", () => {
     minute?.dispatchEvent(new CustomEvent("picked", { detail: 25 }));
     await settle();
 
-    expect(confirmText(root)).toBe("Turn off · tomorrow 05:25");
+    expect(pickedTime(root)).toBe("Tomorrow 05:25");
   });
+
+  test.each([
+    ["en", 1000, 800],
+    ["pt", 390, 664],
+  ])(
+    "the days fit on one line, also with a date weeks away: %s, %i px",
+    async (language, width, height) => {
+      await page.viewport(width, height);
+      const hass = hassWith(new FakeLater());
+      hass.locale = { ...hass.locale, language };
+      const { root, settle } = await mountCard(
+        LaterCard,
+        { type: "custom:later-card", entity: "switch.heater" },
+        hass
+      );
+      click(root, ".schedule");
+      await settle();
+      click(form(root), ".more");
+      await settle();
+      pick(form(root), "date", "2026-12-24");
+      await settle();
+
+      const row = form(root).querySelector(".days");
+      const days = [...form(root).querySelectorAll(".days button")];
+      expect(days).toHaveLength(8);
+      expect(new Set(days.map((day) => day.getBoundingClientRect().top)).size).toBe(1);
+      expect(row?.scrollWidth).toBe(row?.clientWidth);
+      const captions = [...form(root).querySelectorAll(".caption")];
+      expect(captions.filter((caption) => caption.scrollWidth > caption.clientWidth)).toEqual([]);
+    }
+  );
 
   test("a wheel reports the value it is scrolled to", async () => {
     await page.viewport(390, 664);
@@ -524,7 +666,7 @@ describe("the form's shape", () => {
     wheel.scrollTop += 2 * 44;
     await vi.waitFor(async () => {
       await settle();
-      expect(confirmText(root)).toBe("Turn off · 22:00");
+      expect(pickedTime(root)).toBe("Today 22:00");
     });
   });
 
@@ -559,11 +701,11 @@ describe("editing a schedule", () => {
     expect(form(root).querySelector('[data-choice="off"]')?.getAttribute("aria-pressed")).toBe(
       "true"
     );
-    expect(form(root).querySelector(".until")?.textContent).toBe("in 25 min");
-    expect(confirmText(root)).toBe("Save · 19:25");
+    expect(pickedTime(root)).toBe("Today 19:25");
+    expect(confirmText(root)).toBe("Save");
 
     click(form(root), '[data-choice="on"]');
-    click(form(root), '[data-chip="2026-11-22"]');
+    click(form(root), '[data-day="2026-11-22"]');
     await settle();
     click(form(root), ".confirm");
     await settle();
@@ -641,7 +783,7 @@ describe("in the user's language", () => {
     await settle();
 
     expect(form(root).querySelector('[data-choice="on"]')?.textContent?.trim()).toBe("Ein");
-    expect(confirmText(root)).toBe("Einschalten · 20:00");
+    expect(confirmText(root)).toBe("Planen");
   });
 });
 
