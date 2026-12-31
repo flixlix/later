@@ -20,7 +20,6 @@ import {
   PageLinks,
   Rich,
   Section,
-  cx,
 } from "../components/docs";
 import { WatchItRun } from "../components/watch-it-run";
 import { pageHead } from "../lib/head";
@@ -29,9 +28,6 @@ import { HACS_LINK, PAGE, PAGES } from "../lib/site";
 const page = PAGE.overview;
 
 export const Route = createFileRoute("/")({ head: () => pageHead(page), component: Home });
-
-const STRIKE =
-  "after:bg-solar motion-safe:after:animate-strike relative block w-fit whitespace-nowrap after:absolute after:inset-x-[-0.06em] after:top-[56%] after:h-[0.08em] after:origin-left after:rounded-full after:content-['']";
 
 const HIGHLIGHTS: { icon: LucideIcon; title: string; description: string }[] = [
   {
@@ -130,13 +126,12 @@ const FAQ = [
 function Home() {
   return (
     <DocsPage page={page} toc={false}>
-      <div className="mb-14 grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
+      <div className="mb-14 grid grid-cols-1 items-center gap-10 xl:grid-cols-[minmax(0,1fr)_22rem] xl:gap-12">
         <div className="flex min-w-0 flex-col gap-8">
-          <header>
-            <h1 className="text-[2.5rem] leading-[1.05] font-semibold tracking-[-0.035em] text-balance xl:text-[3.25rem]">
-              <s className="text-muted-foreground no-underline">
-                <span className={STRIKE}>Remember to</span>{" "}
-                <span className={cx(STRIKE, "after:[animation-delay:750ms]")}>turn it off.</span>
+          <header className="@container">
+            <h1 className="text-[clamp(1.25rem,8.8cqi,3.25rem)] leading-[1.1] font-semibold tracking-[-0.035em] whitespace-nowrap">
+              <s className="text-muted-foreground after:bg-solar motion-safe:after:animate-strike relative block w-fit no-underline after:absolute after:inset-x-[-0.06em] after:top-[56%] after:h-[0.08em] after:origin-left after:rounded-full after:content-['']">
+                Remember to turn it off.
               </s>{" "}
               <span className="block">Later will.</span>
             </h1>
