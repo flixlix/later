@@ -71,7 +71,8 @@
     "in_the_past": "भविष्य का समय चुनें"
   },
   "time": {
-    "in": "{duration} में"
+    "in": "{duration} में",
+    "waiting": "डिवाइस की प्रतीक्षा"
   },
   "editor": {
     "title": "शीर्षक",

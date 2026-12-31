@@ -41,8 +41,8 @@ const ROWS: { topic: string; later: string; scheduler: string }[] = [
   },
   {
     topic: "Device offline when due",
-    later: "Doesn't wait",
-    scheduler: "Waits for a while",
+    later: "Waits up to 10 minutes",
+    scheduler: "About 1 minute for a one-off, 10 if it repeats",
   },
   {
     topic: "Repeats",

@@ -71,7 +71,8 @@
     "in_the_past": "Vyberte čas v budúcnosti"
   },
   "time": {
-    "in": "o {duration}"
+    "in": "o {duration}",
+    "waiting": "čaká na zariadenie"
   },
   "editor": {
     "title": "Názov",

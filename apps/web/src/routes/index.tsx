@@ -89,6 +89,11 @@ const BEHAVIOUR = [
       "A schedule due while Home Assistant was down runs once, 10 seconds after startup, and is logged as late.",
   },
   {
+    term: "Offline devices",
+    description:
+      "If the device is unavailable at the due time, the schedule waits up to 10 minutes and runs as soon as the device is back. If it doesn't come back, the run fails.",
+  },
+  {
     term: "Permissions",
     description:
       "A schedule runs with the permissions of the user who created or last edited it. One created by an automation may run any action.",
@@ -96,7 +101,7 @@ const BEHAVIOUR = [
   {
     term: "Failures",
     description:
-      "A missing service, or an error from it, is logged with the schedule id, target and service. A missing or unavailable entity doesn't count as a failure: Home Assistant skips it, and the run is logged as usual. Nothing is retried: the schedule is deleted, or waits for its next due time if it repeats.",
+      "A device that stays unavailable, a missing entity or service, or an error from the service is logged with the schedule id, target and service. The run is not retried: the schedule is deleted, or waits for its next due time if it repeats.",
   },
 ];
 

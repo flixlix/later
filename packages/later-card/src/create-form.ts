@@ -202,6 +202,17 @@ export class LaterCreateForm extends LitElement {
       </p>`;
     }
     const picked = this._draft.service === undefined ? this._draft.choice : undefined;
+    const [only] = choices;
+    if (only && choices.length === 1) {
+      return html`<p class="only-action">
+          ${
+            picked
+              ? html`<ha-svg-icon .path=${only.icon}></ha-svg-icon>${t(only.label)}`
+              : this._draft.service
+          }
+        </p>
+        ${picked?.takesTemperature ? this._renderTemperature(picked) : nothing}`;
+    }
     return html`<div class="choices" role="group" aria-label=${t("form.action")}>
         ${choices.map(
           (choice) =>
@@ -353,7 +364,7 @@ export class LaterCreateForm extends LitElement {
         "service",
         { select: { options, mode: "dropdown", custom_value: true, sort: true } },
         { service: this._draft.service ?? "" },
-        (v) => this._update({ service: stringField(v, "service") })
+        (v) => this._setService(stringField(v, "service"))
       )}
       ${
         this._draft.service === undefined
@@ -402,6 +413,12 @@ export class LaterCreateForm extends LitElement {
       choice: suggestedChoice(choices, stateObj, planned),
       temperature: suggestedTemperature(stateObj, entity ? this.lastActive[entity] : undefined),
     });
+  }
+
+  private _setService(service: string | undefined): void {
+    const choices = this._choices(this._draft.entity);
+    const choice = this._draft.choice ?? (choices.length === 1 ? choices[0] : undefined);
+    this._update({ service, choice });
   }
 
   private _setTime(hour: number, minute: number): void {
@@ -542,6 +559,16 @@ export class LaterCreateForm extends LitElement {
       background: var(--primary-color);
       color: var(--ha-color-on-primary-loud, #fff);
       --icon-primary-color: currentcolor;
+    }
+    .only-action {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-size: var(--ha-font-size-l, 16px);
+    }
+    .only-action ha-svg-icon {
+      color: var(--secondary-text-color);
     }
     .temperature {
       display: flex;

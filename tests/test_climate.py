@@ -33,6 +33,7 @@ async def test_mode_is_set_before_the_temperature(
     """A device that ignores the mode in `set_temperature` still switches on."""
     await setup_later()
     order: list[str] = []
+    hass.states.async_set("climate.heating", "heat")
     set_mode = async_mock_service(hass, "climate", "set_hvac_mode")
     set_temperature = async_mock_service(hass, "climate", "set_temperature")
 
@@ -62,6 +63,7 @@ async def test_temperature_alone_leaves_the_mode(
 ) -> None:
     """Without a mode only the temperature is set."""
     await setup_later()
+    hass.states.async_set("climate.heating", "heat")
     set_mode = async_mock_service(hass, "climate", "set_hvac_mode")
     set_temperature = async_mock_service(hass, "climate", "set_temperature")
     await add(

@@ -51,12 +51,12 @@ entities: # optional, the only entities to choose from; the first is preselected
 
 All of them can be set in the UI editor. The options Home Assistant has for every card, such as `visibility` and `grid_options` from the editor's Visibility and Layout tabs, work too.
 
-The card lists pending schedules, soonest first: target and action (and the name, if you picked one), due time (`20:00`), and the day (`Tomorrow`) or, today, how long until then (`in 25 min`). Once one of them repeats, they are grouped by what happens after a run: **Once**, **Every day**, **Every week**. Times are in the Home Assistant time zone, on your 12- or 24-hour setting. ✕ cancels a schedule without running it. After its run, a schedule that does not repeat shows a check, or a warning if its action failed, for a moment and then leaves the list.
+The card lists pending schedules, soonest first: target and action (and the name, if you picked one), due time (`20:00`), and the day (`Tomorrow`) or, today, how long until then (`in 25 min`), or that it is waiting for its device. Once one of them repeats, they are grouped by what happens after a run: **Once**, **Every day**, **Every week**. Times are in the Home Assistant time zone, on your 12- or 24-hour setting. ✕ cancels a schedule without running it. After its run, a schedule that does not repeat shows a check, or a warning if its action failed, for a moment and then leaves the list.
 
 **Schedule an action** opens the form: a sheet at the bottom of the screen on a phone, a dialog elsewhere.
 
 1. **Entity**, in Home Assistant's own picker.
-2. **Action**: on or off, a climate entity's modes with a target temperature, open or close for a cover, run for a script or scene. The form suggests the opposite of what the entity does now, or will do after its last pending schedule. For a climate entity that is off, that is the mode and temperature it last ran with, which the integration remembers.
+2. **Action**: on or off, a climate entity's modes with a target temperature, open or close for a cover, run for a script or scene. An entity with only one action shows it as text, with nothing to pick. The form suggests the opposite of what the entity does now, or will do after its last pending schedule. For a climate entity that is off, that is the mode and temperature it last ran with, which the integration remembers.
 3. **When**: spin the time on a phone, or type it (`0500`) and press Enter on a computer, and tap a day if it is not the next time the clock reads that.
 
 **Schedule** confirms. Afterwards you can undo it for a few seconds.
@@ -113,7 +113,7 @@ Deletes a pending schedule without running it. Field: `id`.
 
 ### `later.run_now`
 
-Runs a pending schedule now, then deletes it. A repeating schedule keeps its next due time. Field: `id`.
+Runs a pending schedule now, then deletes it. A repeating schedule keeps its next due time. It does not wait for an unavailable device. Field: `id`.
 
 ## Behaviour
 
@@ -124,11 +124,12 @@ Runs a pending schedule now, then deletes it. A repeating schedule keeps its nex
 - **The schedule is deleted, or moved to its next due time, before the action is called,** so each run happens at most once, even if the action restarts Home Assistant.
 - **Permissions:** an action runs with the permissions of the user who created the schedule or last edited it. If that user may not call it, or no longer exists, the run fails. Schedules created by an automation have no user and may run any action; so may those created before v0.1.5, until someone edits them.
 - **Climate mode and temperature:** for `climate.set_temperature` with an `hvac_mode`, Later calls `climate.set_hvac_mode` first and then sets the temperature, because many climate integrations ignore the mode in `set_temperature`.
-- **Failures** (a missing service, an error from the service) are logged with the schedule id, name, service and target. A missing or unavailable entity does not count as one: Home Assistant skips it, and the run is logged as usual. The run is not retried. A schedule that repeats waits for its next due time; any other is deleted: a failed one-off that stays pending forever is worse than a logged miss.
+- **Offline devices:** if the target is unavailable or missing at the due time, the schedule stays pending for up to 10 minutes, runs as soon as the target is back, and fails if it does not come back. With several targets it runs at once if any of them is available, and counts as failed for the others. Later waits only for services of the target's own domain (`light.turn_on` on a light) and `homeassistant.turn_on`, `turn_off` and `toggle`: others, such as `homeassistant.reload_config_entry`, may be meant for an unavailable entity. `later.run_now` does not wait.
+- **Failures** (a target still unavailable or missing, a missing service, an error from the service) are logged with the schedule id, name, service and target. The run is not retried. A schedule that repeats waits for its next due time; any other is deleted: a failed one-off that stays pending forever is worse than a logged miss.
 
 ### Restarts and missed runs
 
-Schedules are stored in `.storage/later.storage` (and what climate entities last ran with in `.storage/later.last_active`) and survive restarts. 10 seconds after Home Assistant has started, so entities can come up:
+Schedules are stored in `.storage/later.storage` (and what climate entities last ran with in `.storage/later.last_active`) and survive restarts. 10 seconds after Home Assistant has started, so entities can come up (one that takes longer is waited for, as above):
 
 - a schedule due in the future is armed for its original due time;
 - a schedule whose due time has passed (Home Assistant was down, crashed or lost power) runs once, is logged as late (a warning in the log, `late: true` on the event, "ran … late" in the logbook), and is deleted, or due again at its next usual time if it repeats, however many runs it missed.

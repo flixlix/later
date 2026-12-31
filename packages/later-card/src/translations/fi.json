@@ -71,7 +71,8 @@
     "in_the_past": "Valitse tuleva aika"
   },
   "time": {
-    "in": "{duration} päästä"
+    "in": "{duration} päästä",
+    "waiting": "odottaa laitetta"
   },
   "editor": {
     "title": "Otsikko",
