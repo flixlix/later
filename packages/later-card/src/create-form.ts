@@ -5,7 +5,6 @@ import { LitElement, css, html, nothing, type PropertyValues, type TemplateResul
 import { property, query, state } from "lit/decorators.js";
 import { live } from "lit/directives/live.js";
 import {
-  actionSummary,
   type Choice,
   choicesFor,
   nudgedTemperature,
@@ -16,19 +15,17 @@ import {
   temperatureRange,
 } from "./actions";
 import { type Localize, localizer } from "./localize";
-import { addRequest, type Draft, draftAction, draftDay, draftOf, dueMoment } from "./request";
+import { addRequest, type Draft, draftDay, draftOf } from "./request";
 import {
   addDays,
   type Clock,
-  clockLabel,
   clockTime,
   dayKey,
   dayLabel,
+  dayTile,
   durationLabel,
-  hasPassed,
   hourLabel,
   nextFullHour,
-  relativeLabel,
   usesHour12,
 } from "./time";
 import { type LaterTimeFields } from "./time-fields";
@@ -299,13 +296,20 @@ export class LaterCreateForm extends LitElement {
     const week = Array.from({ length: DAYS }, (_, offset) => addDays(today, offset));
     const later = week.includes(picked) ? week : [...week, picked];
     const days = picked < today ? [picked, ...week] : later;
-    return html`<ha-chip-set class="days" role="group" aria-label=${this._localize("form.date")}>
-      ${days.map((day) =>
-        this._chip(day, dayLabel(day, today, language), day === picked, () =>
-          this._update({ date: day })
-        )
-      )}
-    </ha-chip-set>`;
+    return html`<div class="days" role="group" aria-label=${this._localize("form.date")}>
+      ${days.map((day) => {
+        const { caption, number } = dayTile(day, today, language);
+        return html`<button
+          type="button"
+          data-day=${day}
+          aria-label=${dayLabel(day, today, language)}
+          aria-pressed=${day === picked ? "true" : "false"}
+          @click=${() => this._update({ date: day })}
+        >
+          <span class="caption">${caption}</span>${number}
+        </button>`;
+      })}
+    </div>`;
   }
 
   private _chip(name: string, label: string, selected: boolean, onClick: () => void) {
@@ -376,30 +380,14 @@ export class LaterCreateForm extends LitElement {
   }
 
   private _renderConfirm() {
-    const t = this._localize;
-    const now = new Date();
-    const moment = dueMoment(this._draft, now, this.clock.timeZone);
-    const past = moment !== undefined && hasPassed(moment, now);
-    const { language } = this.clock;
-    const action = draftAction(this._draft);
-    const what =
-      this.schedule || typeof action === "string"
-        ? t(this.schedule ? "form.save" : "form.schedule")
-        : actionSummary(action, t, language);
-    return html`${
-        moment && !past
-          ? html`<span class="hint until">${relativeLabel(moment, now, language, t)}</span>`
-          : nothing
-      }
-      <ha-button
-        class="confirm"
-        size=${this.touch ? "l" : "m"}
-        .disabled=${past}
-        .loading=${this._busy}
-        @click=${this._confirm}
-      >
-        ${past || !moment ? t("form.passed") : `${what} · ${clockLabel(moment, now, this.clock)}`}
-      </ha-button>`;
+    return html`<ha-button
+      class="confirm"
+      size=${this.touch ? "l" : "m"}
+      .loading=${this._busy}
+      @click=${this._confirm}
+    >
+      ${this._localize(this.schedule ? "form.save" : "form.schedule")}
+    </ha-button>`;
   }
 
   private _setEntity(entity: string | undefined): void {
@@ -520,6 +508,33 @@ export class LaterCreateForm extends LitElement {
       font-size: 13px;
       background: var(--ha-color-form-background, var(--secondary-background-color));
     }
+    .days {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: 6px;
+    }
+    .days button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      height: 52px;
+      border-radius: 12px;
+      font-size: 16px;
+      line-height: 1.25;
+      font-variant-numeric: tabular-nums;
+      background: var(--ha-color-form-background, var(--secondary-background-color));
+    }
+    .caption {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 12px;
+    }
+    .days [aria-pressed="true"],
     .choices [aria-pressed="true"] {
       background: var(--primary-color);
       color: var(--ha-color-on-primary-loud, #fff);
@@ -589,22 +604,8 @@ export class LaterCreateForm extends LitElement {
     :host([touch]) .form {
       gap: 12px;
     }
-    :host([touch]) .label,
-    :host([touch]) .until {
+    :host([touch]) .label {
       display: none;
-    }
-    :host([touch]) .days {
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      margin: 0 -16px;
-      padding: 0 16px;
-      scrollbar-width: none;
-    }
-    :host([touch]) .days::-webkit-scrollbar {
-      display: none;
-    }
-    :host([touch]) .days ha-filter-chip {
-      flex: none;
     }
     :host([touch]) .footer {
       padding: 8px 0 max(16px, env(safe-area-inset-bottom));

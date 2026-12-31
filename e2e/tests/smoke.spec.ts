@@ -63,7 +63,7 @@ test("schedule from the card, then cancel it", async ({ page }) => {
   await card.locator('[data-choice="off"]').click();
   await card.getByRole("button", { name: "More options" }).click();
   await card.locator('[data-chip="in-15"]').click();
-  await card.getByRole("button", { name: /^Turn off · / }).click();
+  await card.getByRole("button", { name: "Schedule", exact: true }).click();
 
   const row = pendingRows(page).filter({ hasText: /Heater\s+Turn off/ });
   await expect(row).toHaveCount(1);
@@ -95,7 +95,7 @@ test("picks an entity in Home Assistant's picker inside the dialog", async ({ pa
   await card.locator('[data-choice="on"]').click();
   await card.getByRole("button", { name: "More options" }).click();
   await card.locator('[data-chip="in-15"]').click();
-  await card.getByRole("button", { name: /^Turn on · / }).click();
+  await card.getByRole("button", { name: "Schedule", exact: true }).click();
 
   const row = pendingRows(page).filter({ hasText: /Desk lamp\s+Turn on/ });
   await expect(row).toHaveCount(1);

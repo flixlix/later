@@ -172,6 +172,22 @@ export function dayLabel(day: string, today: string, language: string): string {
   }).format(new Date(`${day}T00:00:00Z`));
 }
 
+/** The two lines of a day's tile: `Tue` over `24`, or `Dec` over `24` outside the coming week. */
+export function dayTile(
+  day: string,
+  today: string,
+  language: string
+): { caption: string; number: string } {
+  const inWeek = day >= today && day <= addDays(today, 6);
+  return {
+    caption: new Intl.DateTimeFormat(language, {
+      timeZone: "UTC",
+      ...(inWeek ? { weekday: "short" } : { month: "short" }),
+    }).format(new Date(`${day}T00:00:00Z`)),
+    number: String(Number(day.slice(8))),
+  };
+}
+
 export const hourLabel = (hour: number, clock: Clock): string =>
   usesHour12(clock)
     ? new Intl.DateTimeFormat(clock.language, {

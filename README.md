@@ -56,7 +56,7 @@ The card lists pending schedules, soonest first: target and action (and the name
 2. **Action**: on or off, a climate entity's modes with a target temperature, open or close for a cover, run for a script or scene. The form suggests the opposite of what the entity does now, or will do after its last pending schedule. For a climate entity that is off, that is the mode and temperature it last ran with, which the integration remembers.
 3. **When**: spin the time on a phone, or type it (`0500`) and press Enter on a computer, and tap a day if it is not the next time the clock reads that.
 
-The button at the bottom says what will happen: **Heat to 21° · tomorrow 05:00**. Afterwards you can undo it for a few seconds.
+**Schedule** confirms. Afterwards you can undo it for a few seconds.
 
 **More options** has in 15, 30 or 60 minutes, any date, **Repeat** (once, every day or every week; once is the default), a name, and any other service with data.
 

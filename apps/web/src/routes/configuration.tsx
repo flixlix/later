@@ -70,8 +70,8 @@ entities:
               <li>
                 <strong>Schedule an action</strong> opens the form: a sheet on a phone, a dialog
                 elsewhere. Pick an entity, an action (on or off, a climate entity's mode and
-                temperature, open or close, run) and a time. The button at the bottom says what will
-                happen, such as “Heat to 21° · tomorrow 05:00”.
+                temperature, open or close, run), a time and one of the next seven days, then press
+                Schedule.
               </li>
               <li>
                 The form <strong>suggests the likely action</strong>: the opposite of what the
