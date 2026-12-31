@@ -6,6 +6,7 @@ import {
   Download,
   Monitor,
   Moon,
+  Scale,
   SlidersHorizontal,
   Sun,
   Wand2,
@@ -22,6 +23,7 @@ const ICONS: Record<DocsPage["path"], ComponentType<{ className?: string }>> = {
   "/installation": Download,
   "/configuration": SlidersHorizontal,
   "/examples": Wand2,
+  "/comparison": Scale,
 };
 
 const ITEM =

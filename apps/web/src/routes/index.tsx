@@ -100,11 +100,17 @@ const BEHAVIOUR = [
   },
 ];
 
-const FAQ = [
+const FAQ: { question: string; answer: string; link?: { to: string; label: string } }[] = [
   {
     question: "How is this different from an automation?",
     answer:
       "An automation waits for its trigger forever. A schedule has one due time and is gone after it ran, unless you let it repeat. You don't write YAML, give it a trigger or remember to delete it afterwards.",
+  },
+  {
+    question: "Why not use Scheduler by nielsfaber?",
+    answer:
+      "Scheduler is built for routines: weekdays, sunrise and sunset, conditions, several actions a day. Later is built for the one-off: it runs once by default, runs late if Home Assistant was down, and then it's gone.",
+    link: { to: PAGE.comparison.path, label: "Compare the two" },
   },
   {
     question: "Why not a timer helper?",
@@ -245,6 +251,17 @@ data:
               </summary>
               <p className="text-foreground/75 max-w-[68ch] px-4 pt-1 pb-4 text-[15px] leading-relaxed text-pretty">
                 {item.answer}
+                {item.link ? (
+                  <>
+                    {" "}
+                    <Link
+                      to={item.link.to}
+                      className="text-foreground decoration-solar font-medium underline underline-offset-4"
+                    >
+                      {item.link.label}
+                    </Link>
+                  </>
+                ) : null}
               </p>
             </details>
           ))}
