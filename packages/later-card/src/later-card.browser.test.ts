@@ -549,6 +549,41 @@ describe("creating a schedule", () => {
     ]);
   });
 
+  test("the only action an entity has is shown as text, with nothing to pick", async () => {
+    const later = new FakeLater();
+    const { root, settle } = await openForm(later, { entity: "script.bedtime" });
+    const action = () => form(root).querySelector(".only-action")?.textContent?.trim();
+
+    expect(form(root).querySelector("[data-choice]")).toBeNull();
+    expect(action()).toBe("Run");
+    click(form(root), ".confirm");
+    await settle();
+
+    expect(later.sent("later/add")).toEqual([
+      expect.objectContaining({ entity_id: "script.bedtime", service: "script.turn_on" }),
+    ]);
+  });
+
+  test("a schedule with another service goes back to the only action once that is cleared", async () => {
+    const other = schedule({ entity_id: "script.bedtime", service: "script.bedtime", now: NOW });
+    const later = new FakeLater([other]);
+    const { root, settle } = await mount(later);
+    click(root, 'button[title="Edit"]');
+    await settle();
+    const action = () => form(root).querySelector(".only-action")?.textContent?.trim();
+    expect(action()).toBe("script.bedtime");
+
+    pick(form(root), "service", "");
+    await settle();
+    expect(action()).toBe("Run");
+    click(form(root), ".confirm");
+    await settle();
+
+    expect(later.sent("later/update")).toEqual([
+      expect.objectContaining({ service: "script.turn_on" }),
+    ]);
+  });
+
   test("offers to undo in Home Assistant's toast", async () => {
     const later = new FakeLater();
     const { card, root, settle } = await openForm(later, { entity: "switch.heater" });
