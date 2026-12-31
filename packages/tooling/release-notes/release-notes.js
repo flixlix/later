@@ -2,9 +2,15 @@ import { CATEGORIES, categoryOfLabel, categoryOfType } from "./categories.js";
 
 const LABELLED = /^\*\*([^*]+):\*\* /;
 
+const SUPPORT = `# Support Me ❤️
+
+If you like the changes, love Later and want to support my work, feel free to give me a coffee ☕️
+❤️ [My Ko-Fi](https://ko-fi.com/flixlix)
+❤️ [My GitHub Sponsors page](https://github.com/sponsors/flixlix)`;
+
 /**
- * The body of a GitHub release: this version's CHANGELOG entries grouped by category, then a
- * link comparing it with the previous release.
+ * The body of a GitHub release: this version's CHANGELOG entries grouped by category, then the
+ * support links and a link comparing it with the previous release.
  */
 export function releaseNotes({ changelog, version, repo }) {
   const sections = changelogSections(changelog);
@@ -26,7 +32,7 @@ export function releaseNotes({ changelog, version, repo }) {
   const compare = previous
     ? `\n\n**Full Changelog**: https://github.com/${repo}/compare/v${previous}...v${version}`
     : "";
-  return `${body}${compare}\n`;
+  return `${body}\n\n${SUPPORT}${compare}\n`;
 }
 
 function changelogSections(changelog) {

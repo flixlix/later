@@ -17,7 +17,13 @@ const changelog = `# later-card
 - **New:** First release.
 `;
 
-it("groups this version's entries by category and links the previous release", () => {
+const support = `# Support Me ❤️
+
+If you like the changes, love Later and want to support my work, feel free to give me a coffee ☕️
+❤️ [My Ko-Fi](https://ko-fi.com/flixlix)
+❤️ [My GitHub Sponsors page](https://github.com/sponsors/flixlix)`;
+
+it("groups this version's entries by category, then asks for support and links the previous release", () => {
   expect(releaseNotes({ changelog, version: "0.1.1", repo: "flixlix/later" })).toBe(
     `## ✨ New
 
@@ -27,13 +33,15 @@ it("groups this version's entries by category and links the previous release", (
 
 - Cancelled schedules leave the list at once. ([#4](https://github.com/flixlix/later/pull/4))
 
+${support}
+
 **Full Changelog**: https://github.com/flixlix/later/compare/v0.1.0...v0.1.1
 `
   );
 });
 
-it("has no compare link for the first release", () => {
+it("ends the first release with the support links, without a compare link", () => {
   expect(releaseNotes({ changelog, version: "0.1.0", repo: "flixlix/later" })).toBe(
-    "## ✨ New\n\n- First release.\n"
+    `## ✨ New\n\n- First release.\n\n${support}\n`
   );
 });
