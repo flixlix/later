@@ -12,6 +12,7 @@ import {
   Steps,
 } from "../components/docs";
 import { pageHead } from "../lib/head";
+import { trackEvent } from "../lib/analytics";
 import { ADD_INTEGRATION_LINK, HACS_LINK, PAGE, REPO_URL } from "../lib/site";
 
 const page = PAGE.installation;
@@ -38,6 +39,7 @@ function Installation() {
             </p>
             <a
               href={HACS_LINK}
+              onClick={() => trackEvent("Open in Home Assistant", { link: "hacs" })}
               target="_blank"
               rel="noopener noreferrer"
               className={BUTTON_PRIMARY}
@@ -58,6 +60,7 @@ function Installation() {
             </p>
             <a
               href={ADD_INTEGRATION_LINK}
+              onClick={() => trackEvent("Open in Home Assistant", { link: "integration" })}
               target="_blank"
               rel="noopener noreferrer"
               className={BUTTON_PRIMARY}
@@ -82,7 +85,13 @@ function Installation() {
           <ol>
             <li>
               Download <code>later.zip</code> from the{" "}
-              <a href={`${REPO_URL}/releases/latest`}>latest release</a>.
+              <a
+                href={`${REPO_URL}/releases/latest`}
+                onClick={() => trackEvent("Download release")}
+              >
+                latest release
+              </a>
+              .
             </li>
             <li>
               Unpack it into a new folder <code>custom_components/later</code> in your Home

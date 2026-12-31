@@ -15,6 +15,7 @@ import { type ComponentType } from "react";
 
 import { type DocsPage, PAGES, REPO_URL } from "../lib/site";
 import { useSidebarCollapsed } from "../lib/sidebar";
+import { trackEvent } from "../lib/analytics";
 import { type ThemeMode, setThemeMode, useThemeMode } from "../lib/theme";
 import { GithubIcon, cx } from "./docs";
 
@@ -91,6 +92,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           <li>
             <a
               href={REPO_URL}
+              onClick={() => trackEvent("Open link", { link: "github", from: "sidebar" })}
               title={collapsed ? "Source on GitHub" : undefined}
               target="_blank"
               rel="noopener noreferrer"
@@ -107,6 +109,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           <li>
             <a
               href="https://cards.flixlix.com"
+              onClick={() => trackEvent("Open link", { link: "flixlix-cards", from: "sidebar" })}
               title={collapsed ? "flixlix-cards" : undefined}
               target="_blank"
               rel="noopener noreferrer"
@@ -125,6 +128,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       <div className="flex items-center justify-between gap-2 border-t p-2 rail:flex-col rail:items-start">
         <a
           href="https://ko-fi.com/flixlix"
+          onClick={() => trackEvent("Open link", { link: "ko-fi", from: "sidebar" })}
           title={collapsed ? "Buy me a coffee" : undefined}
           target="_blank"
           rel="noopener noreferrer"

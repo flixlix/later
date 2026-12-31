@@ -1,5 +1,7 @@
+import { type FakeWebsocket } from "@later/shared/testing/fake-hass";
 import { useEffect, useRef, useState } from "react";
 
+import { trackEvent } from "../lib/analytics";
 import { DEMO_ENTITIES, DEMO_SERVICES } from "../lib/demo-integration";
 import { DemoLater, dueInSeconds } from "../lib/demo-later";
 import { useScheme } from "../lib/theme";
@@ -38,6 +40,24 @@ const pendingHeating = () => [
   dueInSeconds({ ...officeHeat(21), repeat: "daily" }, 13 * HOUR),
 ];
 
+const CARD_ACTIONS: Record<string, string> = {
+  "later/add": "schedule",
+  "later/update": "edit",
+  "later/cancel": "cancel",
+};
+
+const trackedWebsocket = (later: DemoLater): FakeWebsocket => ({
+  async call(message) {
+    const answer = await later.call(message);
+    const action = CARD_ACTIONS[message.type];
+    if (action) {
+      trackEvent("Try the card", { action });
+    }
+    return answer;
+  },
+  subscribe: (callback, message) => later.subscribe(callback, message),
+});
+
 // Lit and the card only run in the browser; load them after hydration.
 const loadCard = () =>
   Promise.all([
@@ -55,7 +75,7 @@ const loadCard = () =>
       const card = new LaterCard();
       card.setConfig(config);
       card.hass = fakeHass({
-        websocket: later,
+        websocket: trackedWebsocket(later),
         states: DEMO_ENTITIES,
         services: DEMO_SERVICES,
         timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -66,7 +86,7 @@ const loadCard = () =>
 
 /**
  * The real Later card on a Home Assistant dashboard background, talking to an in-memory
- * integration: schedule, edit and cancel all work, nothing leaves the page.
+ * integration: schedule, edit and cancel all work.
  */
 export function LiveCard({
   config,

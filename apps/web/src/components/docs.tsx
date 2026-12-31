@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { type ComponentType, type ReactNode, useState } from "react";
 
+import { trackEvent } from "../lib/analytics";
 import { type YamlToken, yamlTokens } from "../lib/yaml";
 import { type Option, PAGES, newIssueUrl } from "../lib/site";
 
@@ -163,6 +164,7 @@ export function CodeBlock({ code, label = "yaml" }: { code: string; label?: stri
 
   async function copy() {
     await navigator.clipboard.writeText(text);
+    trackEvent("Copy code", { language: label });
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1500);
   }
@@ -357,6 +359,7 @@ export function SupportLinks() {
       <div className="flex flex-wrap gap-2">
         <a
           href={newIssueUrl("bug-report.yaml")}
+          onClick={() => trackEvent("Open issue", { kind: "bug" })}
           target="_blank"
           rel="noopener noreferrer"
           className={cx(BUTTON_OUTLINE, "h-8 px-3")}
@@ -365,6 +368,7 @@ export function SupportLinks() {
         </a>
         <a
           href={newIssueUrl("feature-request.yaml")}
+          onClick={() => trackEvent("Open issue", { kind: "feature" })}
           target="_blank"
           rel="noopener noreferrer"
           className={cx(BUTTON_OUTLINE, "h-8 px-3")}

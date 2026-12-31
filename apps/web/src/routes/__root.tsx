@@ -12,6 +12,7 @@ import { Footer } from "../components/footer";
 import { Search } from "../components/search";
 import { Sidebar } from "../components/sidebar";
 import { BUTTON, GithubIcon, PageHeader, PageLinks, Scrim, cx } from "../components/docs";
+import { trackEvent } from "../lib/analytics";
 import { PAGES, REPO_URL, SITE_NAME, findPage } from "../lib/site";
 import { SIDEBAR_INIT_SCRIPT, toggleSidebar, useSidebarCollapsed } from "../lib/sidebar";
 import { THEME_INIT_SCRIPT } from "../lib/theme";
@@ -40,6 +41,7 @@ function RootDocument({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: SIDEBAR_INIT_SCRIPT }} />
+        <script defer src="https://assets.onedollarstats.com/stonks.js" />
         <HeadContent />
       </head>
       <body className="font-sans antialiased selection:bg-solar/30">
@@ -160,6 +162,7 @@ function DocsLayout({ children }: { children: ReactNode }) {
             <Search className="w-full sm:w-72" />
             <a
               href={REPO_URL}
+              onClick={() => trackEvent("Open link", { link: "github", from: "header" })}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub repository"

@@ -20,6 +20,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
+import { trackEvent } from "../lib/analytics";
 import { ADD_FIELDS, CARD_OPTIONS, ID_FIELD, PAGES } from "../lib/site";
 import { setThemeMode } from "../lib/theme";
 import { Scrim, optionAnchor, cx } from "./docs";
@@ -166,6 +167,8 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
     if (typeof result.run === "function") {
       result.run();
     } else {
+      const { to, hash } = result.run;
+      trackEvent("Open search result", { result: hash ? `${to}#${hash}` : to });
       void router.navigate(result.run);
     }
     onClose();

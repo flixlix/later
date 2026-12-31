@@ -23,6 +23,7 @@ import {
 } from "../components/docs";
 import { WatchItRun } from "../components/watch-it-run";
 import { pageHead } from "../lib/head";
+import { trackEvent } from "../lib/analytics";
 import { HACS_LINK, PAGE, PAGES } from "../lib/site";
 
 const page = PAGE.overview;
@@ -155,6 +156,7 @@ function Home() {
           <div className="flex flex-wrap gap-2">
             <a
               href={HACS_LINK}
+              onClick={() => trackEvent("Open in Home Assistant", { link: "hacs" })}
               target="_blank"
               rel="noopener noreferrer"
               className={BUTTON_PRIMARY}
@@ -186,7 +188,7 @@ function Home() {
       <Section
         id="try-it"
         title="Try it"
-        description="The card above is the real one, with a dozen dummy devices: press + to schedule something, click a schedule to edit it, ✕ to cancel it. Schedules run when they are due, and nothing leaves this page."
+        description="The card above is the real one, with a dozen dummy devices: press + to schedule something, click a schedule to edit it, ✕ to cancel it. Schedules run when they are due, and no real device is touched."
       >
         <div className="grid gap-4 md:grid-cols-2">
           <div>
