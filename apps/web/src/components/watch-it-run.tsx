@@ -1,6 +1,7 @@
 import { Lightbulb, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { trackEvent } from "../lib/analytics";
 import { type DemoLater, dueInSeconds } from "../lib/demo-later";
 import { BUTTON_OUTLINE, cx } from "./docs";
 import { LiveCard } from "./live-card";
@@ -136,7 +137,10 @@ export function WatchItRun({ className }: { className?: string }) {
         {watched && !pending ? (
           <button
             type="button"
-            onClick={start}
+            onClick={() => {
+              trackEvent("Replay the demo");
+              start();
+            }}
             className={cx(BUTTON_OUTLINE, "motion-safe:animate-appear h-8 px-2.5")}
           >
             <RotateCcw aria-hidden /> Again

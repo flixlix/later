@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 
+import { trackEvent } from "./analytics";
+
 export type ThemeMode = "light" | "dark" | "auto";
 
 const STORAGE_KEY = "theme";
@@ -26,6 +28,7 @@ function applyThemeMode(mode: ThemeMode) {
 }
 
 export function setThemeMode(mode: ThemeMode) {
+  trackEvent("Change theme", { theme: mode });
   applyThemeMode(mode);
   try {
     window.localStorage.setItem(STORAGE_KEY, mode);

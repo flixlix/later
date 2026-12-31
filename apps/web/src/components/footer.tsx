@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { trackEvent } from "../lib/analytics";
 import { AUTHOR_URL, REPO_URL } from "../lib/site";
 import { cx } from "./docs";
 
@@ -61,6 +62,7 @@ function AuthorLink({ onFocusChange }: { onFocusChange: (focused: boolean) => vo
   return (
     <a
       href={AUTHOR_URL}
+      onClick={() => trackEvent("Open link", { link: "luca-felix.com", from: "footer" })}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Luca"
@@ -148,7 +150,14 @@ export function Footer() {
         </p>
         <p className="inline-flex gap-3">
           {FOOTER_LINKS.map(({ label, href }) => (
-            <a key={href} href={href} target="_blank" rel="noopener noreferrer" className={LINK}>
+            <a
+              key={href}
+              href={href}
+              onClick={() => trackEvent("Open link", { link: label, from: "footer" })}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={LINK}
+            >
               {label}
             </a>
           ))}
