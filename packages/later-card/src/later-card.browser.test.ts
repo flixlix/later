@@ -117,6 +117,26 @@ afterEach(() => {
 });
 
 describe("pending list", () => {
+  test("says that a due schedule waits for its unavailable device", async () => {
+    const later = new FakeLater([
+      schedule({ entity_id: "switch.heater", minutes: 0, now: NOW }),
+      schedule({ entity_id: "switch.gone", minutes: 0, now: NOW }),
+      schedule({ entity_id: "climate.office", minutes: 0, now: NOW }),
+      schedule({ entity_id: "switch.heater", minutes: 25, now: NOW }),
+    ]);
+    const hass = hassWith(later);
+    const heater = hass.states["switch.heater"];
+    if (!heater) {
+      throw new Error("no heater");
+    }
+    hass.states = { ...hass.states, "switch.heater": { ...heater, state: "unavailable" } };
+
+    const { root } = await mountCard(LaterCard, { type: "custom:later-card" }, hass);
+
+    const due = [...root.querySelectorAll(".due .secondary")].map((day) => day.textContent?.trim());
+    expect(due).toEqual(["waiting for device", "waiting for device", "now", "in 25 min"]);
+  });
+
   test("says each fact of a default-named schedule once", async () => {
     const later = new FakeLater([
       schedule({ name: "Heater: turn off at 19:25", minutes: 25, now: NOW }),

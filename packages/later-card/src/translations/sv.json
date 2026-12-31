@@ -71,7 +71,8 @@
     "in_the_past": "Välj en tid i framtiden"
   },
   "time": {
-    "in": "om {duration}"
+    "in": "om {duration}",
+    "waiting": "väntar på enheten"
   },
   "editor": {
     "title": "Rubrik",

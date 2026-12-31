@@ -141,6 +141,7 @@ async def test_due_schedule_runs_once_and_is_deleted(
 ) -> None:
     """At its due time the action is called once with the target, then the schedule is gone."""
     await setup_later()
+    hass.states.async_set("climate.office", "heat")
     calls = async_mock_service(hass, "climate", "set_temperature")
     ran = async_capture_events(hass, EVENT_RAN)
     schedule = await add(
@@ -206,6 +207,7 @@ async def test_run_now(
 ) -> None:
     """`run_now` runs the action at once and deletes the schedule; it does not run again."""
     await setup_later()
+    hass.states.async_set("switch.heater", "on")
     calls = async_mock_service(hass, "switch", "turn_off")
     schedule = await add(
         hass, entity_id="switch.heater", action="turn_off", **{"in": 5}
@@ -231,7 +233,10 @@ async def test_failed_action_is_logged_and_deleted(
     """A missing service is logged with the schedule, which is deleted and not retried."""
     await setup_later()
     ran = async_capture_events(hass, EVENT_RAN)
-    schedule = await add(hass, entity_id="switch.gone", action="turn_off", **{"in": 1})
+    hass.states.async_set("switch.heater", "on")
+    schedule = await add(
+        hass, entity_id="switch.heater", action="turn_off", **{"in": 1}
+    )
 
     await advance(timedelta(minutes=1))
     await advance(timedelta(minutes=10))
@@ -241,7 +246,7 @@ async def test_failed_action_is_logged_and_deleted(
     assert ran[0].data["success"] is False
     assert "switch.turn_off" in ran[0].data["error"]
     assert f"Schedule {schedule['id']}" in caplog.text
-    assert "switch.turn_off on switch.gone" in caplog.text
+    assert "switch.turn_off on switch.heater" in caplog.text
 
 
 async def test_services_need_a_loaded_entry(

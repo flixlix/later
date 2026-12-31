@@ -46,6 +46,7 @@ async def test_runs_again_at_the_same_time(
     """After each run the same schedule is pending for the next day or week."""
     days = {"daily": 1, "weekly": 7}[repeat]
     await setup_later()
+    hass.states.async_set("switch.heater", "on")
     calls = async_mock_service(hass, "switch", "turn_off")
     schedule = await add(
         hass, entity_id="switch.heater", action="turn_off", at="20:00", repeat=repeat
@@ -69,6 +70,7 @@ async def test_missed_runs_are_made_up_once(
 ) -> None:
     """Down for three due times: one late run after startup, then back to the usual time."""
     entry = await setup_later()
+    hass.states.async_set("switch.heater", "on")
     calls = async_mock_service(hass, "switch", "turn_off")
     ran = async_capture_events(hass, EVENT_RAN)
     await add(

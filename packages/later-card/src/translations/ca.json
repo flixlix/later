@@ -71,7 +71,8 @@
     "in_the_past": "Tria una hora futura"
   },
   "time": {
-    "in": "d'aquí a {duration}"
+    "in": "d'aquí a {duration}",
+    "waiting": "esperant el dispositiu"
   },
   "editor": {
     "title": "Títol",

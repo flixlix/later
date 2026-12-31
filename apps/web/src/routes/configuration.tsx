@@ -63,9 +63,10 @@ entities:
             <ul>
               <li>
                 Pending schedules are listed soonest first, with the target, the action, the due
-                time and the day, or how long until then if that is today. Once one repeats, they
-                are grouped by what happens after a run: once, every day, every week. Times are in
-                the Home Assistant time zone, on your 12- or 24-hour setting.
+                time and the day, or how long until then if that is today. One whose device is
+                unavailable at the due time says it is waiting for it. Once one repeats, they are
+                grouped by what happens after a run: once, every day, every week. Times are in the
+                Home Assistant time zone, on your 12- or 24-hour setting.
               </li>
               <li>
                 <strong>Schedule an action</strong> opens the form: a sheet on a phone, a dialog

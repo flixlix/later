@@ -62,6 +62,7 @@ async def test_pending_schedule_survives_a_restart_and_keeps_its_time(
 ) -> None:
     """After a reload the schedule is still pending and runs at its original due time."""
     entry = await setup_later()
+    hass.states.async_set("switch.heater", "on")
     calls = async_mock_service(hass, "switch", "turn_off")
     schedule = await add(
         hass, entity_id="switch.heater", action="turn_off", **{"in": 30}
@@ -88,6 +89,7 @@ async def test_future_schedule_from_storage_is_armed(
 ) -> None:
     """A stored schedule due later is armed at startup, not run."""
     write_storage(hass_storage, stored_schedule(NOW + timedelta(hours=2)))
+    hass.states.async_set("switch.heater", "on")
     calls = async_mock_service(hass, "switch", "turn_off")
 
     await setup_later()
@@ -106,6 +108,7 @@ async def test_missed_schedule_runs_once_late_after_startup(
 ) -> None:
     """Due while Home Assistant was down: runs once after the startup delay, logged late."""
     write_storage(hass_storage, stored_schedule(NOW - timedelta(minutes=30)))
+    hass.states.async_set("switch.heater", "on")
     calls = async_mock_service(hass, "switch", "turn_off")
     ran = async_capture_events(hass, EVENT_RAN)
     entry = MockConfigEntry(domain="later")
@@ -133,6 +136,7 @@ async def test_missed_by_seconds_is_still_late(
 ) -> None:
     """Due shortly before startup: still a missed run, so it is logged as late."""
     write_storage(hass_storage, stored_schedule(NOW - timedelta(seconds=5)))
+    hass.states.async_set("switch.heater", "on")
     async_mock_service(hass, "switch", "turn_off")
     ran = async_capture_events(hass, EVENT_RAN)
 

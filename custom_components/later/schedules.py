@@ -16,10 +16,31 @@ from homeassistant.components.climate import (
     SERVICE_SET_TEMPERATURE,
     HVACMode,
 )
-from homeassistant.const import ATTR_FRIENDLY_NAME
-from homeassistant.core import CALLBACK_TYPE, Context, HomeAssistant, callback
+from homeassistant.const import (
+    ATTR_FRIENDLY_NAME,
+    SERVICE_TOGGLE,
+    SERVICE_TURN_OFF,
+    SERVICE_TURN_ON,
+    STATE_UNAVAILABLE,
+)
+from homeassistant.core import (
+    CALLBACK_TYPE,
+    DOMAIN as HOMEASSISTANT_DOMAIN,
+    Context,
+    Event,
+    EventStateChangedData,
+    HomeAssistant,
+    callback,
+    split_entity_id,
+    valid_entity_id,
+)
 from homeassistant.exceptions import ServiceValidationError
-from homeassistant.helpers.event import async_track_point_in_utc_time
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.event import (
+    async_call_later,
+    async_track_point_in_utc_time,
+    async_track_state_change_event,
+)
 from homeassistant.util import dt as dt_util
 
 from .const import (
@@ -35,6 +56,7 @@ from .const import (
     EVENT_RAN,
     LATE_AFTER,
     REPEAT_DAYS,
+    WAIT_FOR_TARGET,
 )
 from .schema import due_time, next_due_time
 from .store import Schedule, ScheduleStore
@@ -55,6 +77,11 @@ class ScheduleChange(TypedDict):
 
 
 TEMPERATURES = {ATTR_TEMPERATURE, ATTR_TARGET_TEMP_HIGH, ATTR_TARGET_TEMP_LOW}
+
+FORWARDED_SERVICES = {
+    f"{HOMEASSISTANT_DOMAIN}.{service}"
+    for service in (SERVICE_TURN_ON, SERVICE_TURN_OFF, SERVICE_TOGGLE)
+}
 
 type ChangeListener = Callable[[ScheduleChange], None]
 
@@ -155,6 +182,7 @@ class Schedules:
             or (None if old["name"] == old_default else old["name"]),
             user_id=user_id,
         )
+        self._disarm(schedule_id)
         await self._store.async_put(schedule)
         if self._started:
             self._arm(schedule)
@@ -206,10 +234,10 @@ class Schedules:
         return schedule
 
     async def async_run_now(self, schedule_id: str) -> None:
-        """Run a pending schedule now; delete it unless it repeats."""
+        """Run a pending schedule now, without waiting; delete it unless it repeats."""
         if self._store.get(schedule_id) is None:
             raise _not_found(schedule_id)
-        await self._async_run(schedule_id)
+        await self._async_run(schedule_id, wait=False)
 
     def _new_id(self) -> str:
         while (schedule_id := secrets.token_hex(4)) and self._store.get(schedule_id):
@@ -252,15 +280,74 @@ class Schedules:
         if cancel := self._timers.pop(schedule_id, None):
             cancel()
 
-    async def _async_run(self, schedule_id: str, *, missed: bool = False) -> None:
+    @callback
+    def _wait_for_target(
+        self, schedule_id: str, targets: list[str], *, missed: bool
+    ) -> None:
+        @callback
+        def _run(_now: datetime | None = None) -> None:
+            self._disarm(schedule_id)
+            self._hass.async_create_task(
+                self._async_run(schedule_id, missed=missed, wait=False),
+                f"later run {schedule_id}",
+            )
+
+        @callback
+        def _target_changed(_event: Event[EventStateChangedData]) -> None:
+            if len(self._unreachable(targets)) < len(targets):
+                _run()
+
+        stop_listening = async_track_state_change_event(
+            self._hass, targets, _target_changed
+        )
+        stop_timeout = async_call_later(self._hass, WAIT_FOR_TARGET, _run)
+
+        @callback
+        def _stop_waiting() -> None:
+            stop_listening()
+            stop_timeout()
+
+        self._timers[schedule_id] = _stop_waiting
+
+    def _unreachable(self, targets: list[str]) -> list[str]:
+        return [
+            entity_id
+            for entity_id in targets
+            if (state := self._hass.states.get(entity_id)) is None
+            or state.state == STATE_UNAVAILABLE
+        ]
+
+    def _unreachable_error(self, unreachable: list[str]) -> str:
+        return ", ".join(
+            f"{entity_id} is unavailable"
+            if self._hass.states.get(entity_id)
+            else f"{entity_id} does not exist"
+            for entity_id in unreachable
+        )
+
+    async def _async_run(
+        self, schedule_id: str, *, missed: bool = False, wait: bool = True
+    ) -> None:
         """Delete the schedule, or move it to its next due time, then call its action once.
 
         Doing that first means an action that restarts Home Assistant cannot run again.
         `missed`: due while Home Assistant was down, so late however little.
+        `wait`: with no target reachable, leave the schedule pending and wait for one.
         """
         self._disarm(schedule_id)
         schedule = self._store.get(schedule_id)
         if schedule is None:
+            return
+        targets = _targets_skipped_when_unavailable(schedule)
+        if wait and targets and self._unreachable(targets) == targets:
+            _LOGGER.info(
+                "Schedule %s (%s) is due and waits up to %s for its target: %s",
+                schedule["id"],
+                schedule["name"],
+                WAIT_FOR_TARGET,
+                self._unreachable_error(targets),
+            )
+            self._wait_for_target(schedule_id, targets, missed=missed)
             return
         if schedule["repeat"] is None:
             await self._store.async_delete(schedule_id)
@@ -269,7 +356,9 @@ class Schedules:
         due = dt_util.parse_datetime(schedule["run_at"], raise_on_error=True)
         ran_at = dt_util.utcnow()
         late = missed or ran_at - due > LATE_AFTER
-        if late:
+        unreachable = self._unreachable(targets)
+        reachable = not targets or len(unreachable) < len(targets)
+        if late and reachable:
             _LOGGER.warning(
                 "Schedule %s (%s) was due at %s and runs late at %s",
                 schedule["id"],
@@ -277,7 +366,16 @@ class Schedules:
                 schedule["run_at"],
                 _iso(ran_at),
             )
-        error = await self._async_call(schedule)
+        error = await self._async_call(schedule) if reachable else None
+        if error is None and unreachable:
+            error = self._unreachable_error(unreachable)
+            _LOGGER.error(
+                "Schedule %s (%s) failed: %s: %s",
+                schedule["id"],
+                schedule["name"],
+                schedule["service"],
+                error,
+            )
         self._hass.bus.async_fire(
             EVENT_RAN,
             {
@@ -313,9 +411,7 @@ class Schedules:
     async def _async_call(self, schedule: Schedule) -> str | None:
         """Call the action; the error message if it failed. Never retried."""
         domain, service = schedule["service"].split(".", 1)
-        data = dict(schedule[ATTR_DATA])
-        if schedule["entity_id"] and ATTR_ENTITY_ID not in data:
-            data[ATTR_ENTITY_ID] = schedule["entity_id"]
+        data = _call_data(schedule)
         context = Context(user_id=schedule["user_id"])
         try:
             if _sets_mode_and_temperature(schedule["service"], data):
@@ -349,6 +445,27 @@ class Schedules:
         }
         for listener in list(self._listeners):
             listener(message)
+
+
+def _call_data(schedule: Schedule) -> dict[str, Any]:
+    data = dict(schedule[ATTR_DATA])
+    if schedule["entity_id"] and ATTR_ENTITY_ID not in data:
+        data[ATTR_ENTITY_ID] = schedule["entity_id"]
+    return data
+
+
+def _targets_skipped_when_unavailable(schedule: Schedule) -> list[str]:
+    domain = schedule["service"].split(".", 1)[0]
+    return [
+        entity_id
+        for entity_id in cv.ensure_list_csv(_call_data(schedule).get(ATTR_ENTITY_ID))
+        if isinstance(entity_id, str)
+        and valid_entity_id(entity_id)
+        and (
+            split_entity_id(entity_id)[0] == domain
+            or schedule["service"] in FORWARDED_SERVICES
+        )
+    ]
 
 
 def _sets_mode_and_temperature(service: str, data: dict[str, Any]) -> bool:
