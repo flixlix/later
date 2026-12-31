@@ -5,6 +5,7 @@
 /* Palette and type of cards.flixlix.com, so the two sites read as one family. */
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant rail (&:is([data-sidebar="collapsed"] aside *, [data-sidebar="collapsed"] aside));
 
 :root {
   --background: oklch(0.975 0.003 145);

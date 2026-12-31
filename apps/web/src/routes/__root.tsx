@@ -13,6 +13,7 @@ import { Search } from "../components/search";
 import { Sidebar } from "../components/sidebar";
 import { BUTTON, GithubIcon, Scrim, cx } from "../components/docs";
 import { REPO_URL, findPage } from "../lib/site";
+import { SIDEBAR_INIT_SCRIPT, toggleSidebar, useSidebarCollapsed } from "../lib/sidebar";
 import { THEME_INIT_SCRIPT } from "../lib/theme";
 import appCss from "../styles.css?url";
 
@@ -36,6 +37,7 @@ function RootDocument({ children }: { children: ReactNode }) {
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: SIDEBAR_INIT_SCRIPT }} />
         <HeadContent />
       </head>
       <body className="font-sans antialiased selection:bg-solar/30">
@@ -46,17 +48,34 @@ function RootDocument({ children }: { children: ReactNode }) {
   );
 }
 
+function onSidebarShortcut(event: KeyboardEvent) {
+  const typing =
+    event.target instanceof Element && event.target.closest("input, textarea, [contenteditable]");
+  if (event.key.toLowerCase() === "b" && (event.metaKey || event.ctrlKey) && !typing) {
+    event.preventDefault();
+    toggleSidebar();
+  }
+}
+
 function DocsLayout({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const page = findPage(pathname);
+  const collapsed = useSidebarCollapsed();
   const drawer = useRef<HTMLDialogElement>(null);
   const closeDrawer = () => drawer.current?.close();
 
   useEffect(closeDrawer, [pathname]);
+  useEffect(() => {
+    window.addEventListener("keydown", onSidebarShortcut);
+    return () => window.removeEventListener("keydown", onSidebarShortcut);
+  }, []);
 
   return (
     <div className="flex min-h-svh">
-      <aside className="bg-background sticky top-0 hidden h-svh w-64 shrink-0 border-r lg:block">
+      <aside
+        id="sidebar"
+        className="bg-background sticky top-0 hidden h-svh w-64 shrink-0 overflow-hidden border-r transition-[width] duration-200 ease-(--ease-out-strong) motion-reduce:transition-none lg:block rail:w-[49px]"
+      >
         <Sidebar />
       </aside>
       <dialog
@@ -85,6 +104,17 @@ function DocsLayout({ children }: { children: ReactNode }) {
             onClick={() => drawer.current?.showModal()}
             aria-label="Open navigation"
             className={cx(BUTTON, "hover:bg-accent -ml-1 size-8 px-0 lg:hidden")}
+          >
+            <PanelLeft />
+          </button>
+          <button
+            type="button"
+            onClick={toggleSidebar}
+            aria-label="Sidebar"
+            aria-expanded={!collapsed}
+            aria-controls="sidebar"
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className={cx(BUTTON, "hover:bg-accent -ml-1 size-8 px-0 max-lg:hidden")}
           >
             <PanelLeft />
           </button>

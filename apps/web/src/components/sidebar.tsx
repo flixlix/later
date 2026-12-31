@@ -13,6 +13,7 @@ import {
 import { type ComponentType } from "react";
 
 import { type DocsPage, PAGES, REPO_URL } from "../lib/site";
+import { useSidebarCollapsed } from "../lib/sidebar";
 import { type ThemeMode, setThemeMode, useThemeMode } from "../lib/theme";
 import { GithubIcon, cx } from "./docs";
 
@@ -24,15 +25,20 @@ const ICONS: Record<DocsPage["path"], ComponentType<{ className?: string }>> = {
 };
 
 const ITEM =
-  "flex h-8 items-center gap-2 rounded-md px-2 text-sm transition-colors [&>svg]:size-4 [&>svg]:shrink-0";
+  "flex h-8 items-center gap-2 overflow-hidden rounded-md px-2 text-sm whitespace-nowrap transition-colors [&>svg]:size-4 [&>svg]:shrink-0";
 
 export function Logo() {
   return (
-    <Link to="/" className="flex items-center gap-2.5 rounded-md p-1">
-      <img src="/favicon.svg" alt="" className="size-8 rounded-lg" />
+    <Link
+      to="/"
+      className="flex items-center gap-2.5 overflow-hidden rounded-md p-1 transition-[padding] duration-200 ease-(--ease-out-strong) rail:p-0 motion-reduce:transition-none"
+    >
+      <img src="/favicon.svg" alt="" className="size-8 shrink-0 rounded-lg" />
       <span className="grid leading-tight">
         <span className="font-semibold tracking-[-0.01em]">Later</span>
-        <span className="text-muted-foreground text-xs">Let Home Assistant do it.</span>
+        <span className="text-muted-foreground text-xs whitespace-nowrap">
+          Let Home Assistant do it.
+        </span>
       </span>
     </Link>
   );
@@ -41,13 +47,16 @@ export function Logo() {
 /** The site's navigation: on wide screens beside the page, on phones in a drawer. */
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const collapsed = useSidebarCollapsed();
   return (
     <div className="flex h-full flex-col">
       <div className="p-2">
         <Logo />
       </div>
-      <nav aria-label="Docs" className="flex-1 overflow-y-auto p-2">
-        <p className="text-muted-foreground px-2 pb-1 text-xs font-medium">Docs</p>
+      <nav aria-label="Docs" className="flex-1 overflow-x-hidden overflow-y-auto p-2">
+        <p className="text-muted-foreground px-2 pb-1 text-xs font-medium whitespace-nowrap transition-opacity duration-200 rail:opacity-0">
+          Docs
+        </p>
         <ul className="space-y-0.5">
           {PAGES.map((page) => {
             const Icon = ICONS[page.path];
@@ -56,6 +65,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
               <li key={page.path}>
                 <Link
                   to={page.path}
+                  title={collapsed ? page.label : undefined}
                   onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
                   className={cx(
@@ -72,11 +82,14 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             );
           })}
         </ul>
-        <p className="text-muted-foreground px-2 pt-5 pb-1 text-xs font-medium">Project</p>
+        <p className="text-muted-foreground px-2 pt-5 pb-1 text-xs font-medium whitespace-nowrap transition-opacity duration-200 rail:opacity-0">
+          Project
+        </p>
         <ul className="space-y-0.5">
           <li>
             <a
               href={REPO_URL}
+              title={collapsed ? "Source on GitHub" : undefined}
               target="_blank"
               rel="noopener noreferrer"
               className={cx(
@@ -92,6 +105,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           <li>
             <a
               href="https://cards.flixlix.com"
+              title={collapsed ? "flixlix-cards" : undefined}
               target="_blank"
               rel="noopener noreferrer"
               className={cx(
@@ -106,12 +120,16 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           </li>
         </ul>
       </nav>
-      <div className="flex items-center justify-between gap-2 border-t p-2">
+      <div className="flex items-center justify-between gap-2 border-t p-2 rail:flex-col rail:items-start">
         <a
           href="https://ko-fi.com/flixlix"
+          title={collapsed ? "Buy me a coffee" : undefined}
           target="_blank"
           rel="noopener noreferrer"
-          className={cx(ITEM, "text-muted-foreground hover:text-foreground hover:bg-accent/60")}
+          className={cx(
+            ITEM,
+            "text-muted-foreground hover:text-foreground hover:bg-accent/60 rail:w-full"
+          )}
         >
           <Coffee className="text-solar-ink" />
           Buy me a coffee
@@ -134,14 +152,14 @@ function ThemeToggle() {
     <div
       role="radiogroup"
       aria-label="Theme"
-      className="bg-background inline-flex items-center gap-0.5 rounded-full border p-1"
+      className="bg-background inline-flex items-center gap-0.5 rounded-full border p-1 rail:flex-col rail:p-[3px]"
     >
       {MODES.map(({ mode, label, Icon }) => (
         <label
           key={mode}
           title={label}
           className={cx(
-            "has-focus-visible:ring-ring/50 size-6 cursor-pointer rounded-full p-1.5 transition-colors has-focus-visible:ring-3",
+            "has-focus-visible:ring-ring/50 size-6 shrink-0 cursor-pointer rounded-full p-1.5 transition-colors has-focus-visible:ring-3",
             current === mode
               ? "bg-accent text-foreground"
               : "text-muted-foreground hover:text-foreground"
