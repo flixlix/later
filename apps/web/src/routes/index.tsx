@@ -109,7 +109,7 @@ const FAQ: { question: string; answer: string; link?: { to: string; label: strin
   {
     question: "Why not use Scheduler by nielsfaber?",
     answer:
-      "Scheduler is built for routines: weekdays, sunrise and sunset, conditions, several actions a day. Later is built for the one-off: it runs once by default, runs late if Home Assistant was down, and then it's gone.",
+      "Scheduler is great for weekly routines. Later is quicker for a one-off from your phone: four steps, and it's gone after it ran.",
     link: { to: PAGE.comparison.path, label: "Compare the two" },
   },
   {

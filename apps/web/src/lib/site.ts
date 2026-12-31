@@ -92,12 +92,11 @@ export const PAGE = {
     label: "Later or Scheduler?",
     title: "Later or Scheduler for Home Assistant?",
     description:
-      "How Later differs from nielsfaber's Scheduler: one-off actions against weekly routines, what happens after a restart, and when Scheduler is the better pick.",
+      "A one-off from your phone takes four steps in Later and nine in nielsfaber's Scheduler. When to use which, side by side.",
     headings: [
-      { id: "why-later", label: "What Later does better" },
-      { id: "why-scheduler", label: "When to pick Scheduler" },
+      { id: "on-the-phone", label: "Quicker on the phone" },
       { id: "side-by-side", label: "Side by side" },
-      { id: "both", label: "Using both" },
+      { id: "when-scheduler", label: "When to use Scheduler" },
     ],
   },
 } satisfies Record<string, DocsPage>;
