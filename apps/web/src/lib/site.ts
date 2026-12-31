@@ -1,6 +1,8 @@
 export const SITE_URL = import.meta.env.VITE_SITE_URL ?? "https://later.flixlix.com";
 export const SITE_NAME = "Later";
 export const REPO_URL = "https://github.com/flixlix/later";
+export const SCHEDULER_URL = "https://github.com/nielsfaber/scheduler-component";
+export const SCHEDULER_CARD_URL = "https://github.com/nielsfaber/scheduler-card";
 export const AUTHOR_URL = "https://luca-felix.com";
 
 /** My Home Assistant links: open Later in HACS, and start adding the integration. */
@@ -15,7 +17,7 @@ export const newIssueUrl = (template: "bug-report.yaml" | "feature-request.yaml"
 export type Heading = { id: string; label: string; depth?: 1 | 2 };
 
 export type DocsPage = {
-  path: "/" | "/installation" | "/configuration" | "/examples";
+  path: "/" | "/installation" | "/configuration" | "/examples" | "/comparison";
   /** Sidebar, breadcrumb and previous/next label. */
   label: string;
   title: string;
@@ -83,6 +85,21 @@ export const PAGE = {
       { id: "script-on-a-date", label: "A script on a date" },
       { id: "off-again-after-on", label: "Off again after an automation" },
       { id: "cancel-from-automation", label: "Cancel from an automation" },
+    ],
+  },
+  comparison: {
+    path: "/comparison",
+    label: "Later or Scheduler?",
+    title: "Later or Scheduler for Home Assistant?",
+    description:
+      "A one-off from your phone takes four steps in Later and nine in nielsfaber's Scheduler. When to use which, side by side.",
+    headings: [
+      { id: "on-the-phone", label: "Quicker on the phone" },
+      { id: "design", label: "Modern, and built around you" },
+      { id: "install", label: "One thing to install" },
+      { id: "offline", label: "When something is offline" },
+      { id: "side-by-side", label: "Side by side" },
+      { id: "which-one", label: "Which one?" },
     ],
   },
 } satisfies Record<string, DocsPage>;
