@@ -1,6 +1,7 @@
 export const SITE_URL = "https://later.flixlix.com";
 export const SITE_NAME = "Later";
 export const REPO_URL = "https://github.com/flixlix/later";
+export const AUTHOR_URL = "https://luca-felix.com";
 
 /** My Home Assistant links: open Later in HACS, and start adding the integration. */
 export const HACS_LINK =

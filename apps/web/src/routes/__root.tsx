@@ -8,6 +8,7 @@ import {
 import { PanelLeft, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef } from "react";
 
+import { Footer } from "../components/footer";
 import { Search } from "../components/search";
 import { Sidebar } from "../components/sidebar";
 import { BUTTON, GithubIcon, Scrim, cx } from "../components/docs";
@@ -121,29 +122,7 @@ function DocsLayout({ children }: { children: ReactNode }) {
         <main className="flex-1 overflow-x-clip px-4 py-8 md:px-8 lg:px-12">
           <div className="mx-auto w-full max-w-5xl">{children}</div>
         </main>
-        <footer className="border-t px-4 py-6 md:px-8 lg:px-12">
-          <div className="text-muted-foreground mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 text-xs">
-            <p>Made by Luca, so the heater turns off even when you forget.</p>
-            <p className="inline-flex gap-3">
-              <a
-                href={`${REPO_URL}/blob/main/LICENSE`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-foreground decoration-solar font-medium underline-offset-4 hover:underline"
-              >
-                MIT License
-              </a>
-              <a
-                href="https://github.com/flixlix"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-foreground decoration-solar font-medium underline-offset-4 hover:underline"
-              >
-                @flixlix
-              </a>
-            </p>
-          </div>
-        </footer>
+        <Footer />
       </div>
     </div>
   );
