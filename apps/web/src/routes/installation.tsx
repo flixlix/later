@@ -45,19 +45,14 @@ function Installation() {
       </div>
 
       <Section id="hacs" title="HACS (recommended)">
-        <Callout title="Not in the default catalog yet">
-          Later is installed as a custom repository. The <strong>Open Later in HACS</strong> button
-          does step 1 for you.
-        </Callout>
         <Prose>
           <ol>
             <li>
-              In HACS, open the <strong>⋮</strong> menu, choose <strong>Custom repositories</strong>{" "}
-              and add <code>{REPO_URL}</code> with type <strong>Integration</strong>.
+              Use the <strong>Open Later in HACS</strong> button above, or search for{" "}
+              <strong>Later</strong> in HACS.
             </li>
             <li>
-              Search for <strong>Later</strong>, select <strong>Download</strong> and restart Home
-              Assistant.
+              Select <strong>Download</strong> and restart Home Assistant.
             </li>
             <li>
               Go to <strong>Settings → Devices & services → Add integration → Later</strong>, or use
