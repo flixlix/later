@@ -71,7 +71,8 @@
     "in_the_past": "Wähle einen Zeitpunkt in der Zukunft"
   },
   "time": {
-    "in": "in {duration}"
+    "in": "in {duration}",
+    "waiting": "wartet auf Gerät"
   },
   "editor": {
     "title": "Titel",

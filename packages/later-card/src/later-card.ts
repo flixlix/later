@@ -409,7 +409,13 @@ export class LaterCard extends LitElement implements LovelaceCard {
         </span>
         <span class="due">
           <span class="clock">${timeOfDay(runAt, clock)}</span>
-          <span class="secondary">${dueDayLabel(runAt, this._now, clock, t)}</span>
+          <span class="secondary"
+            >${
+              this._waitsForTarget(schedule)
+                ? t("time.waiting")
+                : dueDayLabel(runAt, this._now, clock, t)
+            }</span
+          >
         </span>
       </button>
       <button
@@ -422,6 +428,15 @@ export class LaterCard extends LitElement implements LovelaceCard {
         <ha-svg-icon .path=${mdiClose}></ha-svg-icon>
       </button>
     </li>`;
+  }
+
+  private _waitsForTarget({ id, entity_id: entityId, run_at: runAt }: Schedule): boolean {
+    const pending = this._schedules?.some((schedule) => schedule.id === id);
+    if (!pending || !entityId || new Date(runAt) > this._now) {
+      return false;
+    }
+    const target = this.hass.states[entityId];
+    return !target || target.state === "unavailable";
   }
 
   private _targetOf(schedule: Schedule): string | undefined {

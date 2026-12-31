@@ -94,6 +94,7 @@ async def test_update_replaces_action_and_due_time(
 ) -> None:
     """Editing keeps the id, moves the timer and renames a default-named schedule."""
     await setup_later()
+    hass.states.async_set("switch.heater", "off")
     turn_on = async_mock_service(hass, "switch", "turn_on")
     turn_off = async_mock_service(hass, "switch", "turn_off")
     client = await hass_ws_client(hass)
@@ -181,6 +182,7 @@ async def test_subscribe_pushes_every_change(
 ) -> None:
     """Subscribers get the list at once, then created, cancelled and ran events."""
     await setup_later()
+    hass.states.async_set("switch.a", "on")
     async_mock_service(hass, "switch", "turn_off")
     client = await hass_ws_client(hass)
     await client.send_json_auto_id({"type": "later/subscribe"})

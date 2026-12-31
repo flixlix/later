@@ -12,7 +12,8 @@
 - **Source**: who created the schedule, `card` or `service`.
 - **User** (`user_id`): who created the schedule or last edited it. Its action runs with their permissions; without one (an automation created it) it runs as Home Assistant itself.
 - **Run**: calling the action. A schedule is deleted, or moved to its next due time if it repeats, before its action is called, so each run happens at most once, even if the action restarts Home Assistant.
-- **Late run**: a run after the due time because Home Assistant was not running then. Missed schedules run once, shortly after startup, and are logged as late.
+- **Wait**: a due schedule whose target is unavailable or missing stays pending for up to 10 minutes. It runs once the target is back, or fails.
+- **Late run**: a run after the due time because Home Assistant was not running then, or because it waited for its target. Missed schedules run once, shortly after startup, and are logged as late.
 - **Edit**: replace a pending schedule's action, due time, repeat and name (`later/update`); it keeps its id and created at.
 - **Cancel**: delete a schedule without running it.
 - **Pending list**: every schedule not yet run or cancelled, sorted by due time.

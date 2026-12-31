@@ -71,7 +71,8 @@
     "in_the_past": "Kies een tijdstip in de toekomst"
   },
   "time": {
-    "in": "over {duration}"
+    "in": "over {duration}",
+    "waiting": "wacht op apparaat"
   },
   "editor": {
     "title": "Titel",

@@ -17,6 +17,7 @@ STARTUP_DELAY: Final = timedelta(seconds=10)
 # A timer that fires more than this long after the due time is logged as late;
 # schedules missed while Home Assistant was down are always late.
 LATE_AFTER: Final = timedelta(minutes=1)
+WAIT_FOR_TARGET: Final = timedelta(minutes=10)
 
 CARD_URL: Final = "/later/later-card.js"
 
