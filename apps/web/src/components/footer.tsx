@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { AUTHOR_URL, REPO_URL } from "../lib/site";
@@ -38,6 +39,77 @@ function useScenario(paused: boolean) {
   return current;
 }
 
+function useEscape(onEscape: () => void, enabled: boolean) {
+  useEffect(() => {
+    if (!enabled) {
+      return undefined;
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onEscape();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onEscape, enabled]);
+}
+
+function AuthorLink({ onFocusChange }: { onFocusChange: (focused: boolean) => void }) {
+  const [dismissed, setDismissed] = useState(true);
+  useEscape(() => setDismissed(true), !dismissed);
+
+  return (
+    <a
+      href={AUTHOR_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Luca"
+      onPointerEnter={() => setDismissed(false)}
+      onFocus={() => {
+        setDismissed(false);
+        onFocusChange(true);
+      }}
+      onBlur={() => onFocusChange(false)}
+      className={cx(LINK, "group/author")}
+    >
+      Luca
+      <span
+        aria-hidden
+        className={cx(
+          "invisible absolute bottom-full -left-4 z-20 w-72 origin-bottom-left translate-y-1 scale-[0.97] pb-2 opacity-0 transition-[opacity,transform,visibility] duration-150 ease-(--ease-out-strong) motion-reduce:transform-none",
+          !dismissed &&
+            "group-hover/author:visible group-hover/author:translate-y-0 group-hover/author:scale-100 group-hover/author:opacity-100 group-hover/author:delay-150 group-hover/author:duration-200 group-focus-visible/author:visible group-focus-visible/author:translate-y-0 group-focus-visible/author:scale-100 group-focus-visible/author:opacity-100"
+        )}
+      >
+        <span className="bg-popover block rounded-xl border p-4 shadow-lg shadow-black/10 dark:shadow-black/40">
+          <span className="flex items-center gap-3">
+            <img
+              src="/luca.webp"
+              alt=""
+              width={44}
+              height={44}
+              className="size-11 rounded-full border"
+            />
+            <span className="grid leading-snug">
+              <span className="text-sm font-semibold">Luca Félix</span>
+              <span className="text-muted-foreground font-normal">
+                Design-minded product engineer
+              </span>
+            </span>
+          </span>
+          <span className="text-foreground/75 mt-3 block leading-relaxed font-normal text-pretty">
+            I care about how things work just as much as how they look.
+          </span>
+          <span className="text-solar-ink mt-3 flex items-center gap-1">
+            luca-felix.com
+            <ArrowUpRight className="size-3.5 transition-transform duration-200 ease-(--ease-out-strong) group-hover/author:translate-x-0.5 group-hover/author:-translate-y-0.5 motion-reduce:transition-none" />
+          </span>
+        </span>
+      </span>
+    </a>
+  );
+}
+
 export function Footer() {
   const [paused, setPaused] = useState(false);
   const current = useScenario(paused);
@@ -52,11 +124,7 @@ export function Footer() {
           onPointerLeave={() => setPaused(false)}
         >
           <span>
-            Made by{" "}
-            <a href={AUTHOR_URL} target="_blank" rel="noopener noreferrer" className={LINK}>
-              Luca
-            </a>
-            , so
+            Made by <AuthorLink onFocusChange={setPaused} />, so
           </span>
           <span className="grid">
             {SCENARIOS.map((scenario, index) => (
