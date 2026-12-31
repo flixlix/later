@@ -525,7 +525,7 @@ export class LaterCreateForm extends LitElement {
       font-size: 16px;
       line-height: 1.25;
       font-variant-numeric: tabular-nums;
-      background: var(--ha-color-form-background, var(--secondary-background-color));
+      color: var(--secondary-text-color);
     }
     .caption {
       max-width: 100%;
@@ -534,7 +534,10 @@ export class LaterCreateForm extends LitElement {
       white-space: nowrap;
       font-size: 12px;
     }
-    .days [aria-pressed="true"],
+    .days [aria-pressed="true"] {
+      background: var(--ha-color-form-background-hover, rgba(127, 127, 127, 0.25));
+      color: var(--primary-text-color);
+    }
     .choices [aria-pressed="true"] {
       background: var(--primary-color);
       color: var(--ha-color-on-primary-loud, #fff);
