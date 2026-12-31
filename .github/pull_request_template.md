@@ -1,10 +1,10 @@
-<!-- How to fill this in: docs/pull-requests.md -->
+<!-- How to fill this in: docs/pull-requests.md. At most 150 words. -->
 
 Closes #
 
 ## Summary
 
-<!-- What changes for the user, from the issue. Then the smallest visual of the change: a service call, YAML, a timeline or a file tree. -->
+<!-- What changes for the user, from the issue. Then the smallest visual of the change: a service call, YAML, a timeline or a diff sketch. -->
 
 ## Evidence
 
@@ -18,7 +18,7 @@ Closes #
 <!-- One-way door: storage format, service names and fields, websocket shapes, card options, breaking changes. -->
 
 **Door:** one-way / two-way
-**Blast radius:**
+**Blast radius:** none / docs / tooling / card / integration / stored schedules
 
 ## Not in this PR
 
