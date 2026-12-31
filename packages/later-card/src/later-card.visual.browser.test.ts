@@ -44,7 +44,11 @@ const hassWith = (later: FakeLater) =>
         },
       },
     },
-    services: { climate: ["set_temperature"], switch: ["turn_on", "turn_off", "toggle"] },
+    services: {
+      climate: ["set_temperature"],
+      script: ["turn_on"],
+      switch: ["turn_on", "turn_off", "toggle"],
+    },
   });
 
 beforeEach(async () => {
@@ -84,6 +88,8 @@ test.each([
   ["create-form", 1000, 800, "climate.office"],
   ["create-form-switch", 1000, 800, "switch.heater"],
   ["create-form-phone", 390, 664, "climate.office"],
+  ["create-form-single-action", 1000, 800, "script.bedtime"],
+  ["create-form-single-action-phone", 390, 664, "script.bedtime"],
 ])("%s", async (name, width, height, entity) => {
   await page.viewport(width, height);
   const { root, settle } = await mountCard(

@@ -56,7 +56,7 @@ The card lists pending schedules, soonest first: target and action (and the name
 **Schedule an action** opens the form: a sheet at the bottom of the screen on a phone, a dialog elsewhere.
 
 1. **Entity**, in Home Assistant's own picker.
-2. **Action**: on or off, a climate entity's modes with a target temperature, open or close for a cover, run for a script or scene. The form suggests the opposite of what the entity does now, or will do after its last pending schedule. For a climate entity that is off, that is the mode and temperature it last ran with, which the integration remembers.
+2. **Action**: on or off, a climate entity's modes with a target temperature, open or close for a cover, run for a script or scene. An entity with only one action shows it as text, with nothing to pick. The form suggests the opposite of what the entity does now, or will do after its last pending schedule. For a climate entity that is off, that is the mode and temperature it last ran with, which the integration remembers.
 3. **When**: spin the time on a phone, or type it (`0500`) and press Enter on a computer, and tap a day if it is not the next time the clock reads that.
 
 **Schedule** confirms. Afterwards you can undo it for a few seconds.
