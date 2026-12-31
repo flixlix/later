@@ -4,7 +4,12 @@ import viteReact from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 import { defineConfig, lazyPlugins } from "vite-plus";
 
+const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+
 export default defineConfig({
+  define: productionHost
+    ? { "import.meta.env.VITE_SITE_URL": JSON.stringify(`https://${productionHost}`) }
+    : {},
   resolve: { tsconfigPaths: true },
   plugins: lazyPlugins(() => [
     nitro({

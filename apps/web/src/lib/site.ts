@@ -1,6 +1,7 @@
-export const SITE_URL = "https://later.flixlix.com";
+export const SITE_URL = import.meta.env.VITE_SITE_URL ?? "https://later.flixlix.com";
 export const SITE_NAME = "Later";
 export const REPO_URL = "https://github.com/flixlix/later";
+export const AUTHOR_URL = "https://luca-felix.com";
 
 /** My Home Assistant links: open Later in HACS, and start adding the integration. */
 export const HACS_LINK =
@@ -32,6 +33,7 @@ export const PAGE = {
       "Run a Home Assistant action once, at a time or in a few minutes. The schedule deletes itself after it runs, unless you let it repeat.",
     headings: [
       { id: "try-it", label: "Try it" },
+      { id: "highlights", label: "Highlights" },
       { id: "how-it-behaves", label: "How it behaves" },
       { id: "faq", label: "Common questions" },
     ],
@@ -45,7 +47,7 @@ export const PAGE = {
     headings: [
       { id: "hacs", label: "HACS (recommended)" },
       { id: "manual", label: "Manual installation" },
-      { id: "verify", label: "Verify the install" },
+      { id: "verify", label: "If the card shows an error" },
       { id: "how-the-card-loads", label: "How the card is loaded" },
     ],
   },

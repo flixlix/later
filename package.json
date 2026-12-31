@@ -24,6 +24,7 @@
     "hass:up": "pnpm build:card && mkdir -p custom_components/later/www && docker compose -f compose.hass.yaml up -d && pnpm hass:bootstrap",
     "hass:bootstrap": "vpx ./e2e/scripts/bootstrap.ts",
     "brand": "vpx ./e2e/scripts/render-brand.ts",
+    "social": "vpx ./e2e/scripts/render-social.ts",
     "hass:down": "docker compose -f compose.hass.yaml down",
     "hass:logs": "docker compose -f compose.hass.yaml logs -f",
     "hass:restart": "docker compose -f compose.hass.yaml restart",

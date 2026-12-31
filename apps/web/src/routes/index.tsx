@@ -1,5 +1,15 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { BookOpen, Check } from "lucide-react";
+import {
+  BookOpen,
+  CalendarClock,
+  Languages,
+  type LucideIcon,
+  Pencil,
+  Plus,
+  Power,
+  RotateCcw,
+  Workflow,
+} from "lucide-react";
 
 import { DocsPage } from "../components/docs-page";
 import {
@@ -8,10 +18,10 @@ import {
   CodeBlock,
   HomeAssistantIcon,
   PageLinks,
-  Prose,
+  Rich,
   Section,
 } from "../components/docs";
-import { LiveCard } from "../components/live-card";
+import { WatchItRun } from "../components/watch-it-run";
 import { pageHead } from "../lib/head";
 import { HACS_LINK, PAGE, PAGES } from "../lib/site";
 
@@ -19,16 +29,75 @@ const page = PAGE.overview;
 
 export const Route = createFileRoute("/")({ head: () => pageHead(page), component: Home });
 
-const HIGHLIGHTS = [
-  "On or off, a climate mode and temperature, or any service with its data",
-  "Runs once by default, or repeats every day or every week",
-  "Quick on a phone: spin the time, tap the day, done",
-  "Survives restarts; missed schedules run once, late, after startup",
-  "Click a schedule to edit it, ✕ to cancel it",
-  "later.add, later.cancel and later.run_now for automations",
-  "No entity per schedule, nothing left behind after a run",
-  "UI editor, and the card ships inside the integration",
-  "Translated into 18 languages",
+const HIGHLIGHTS: { icon: LucideIcon; title: string; description: string }[] = [
+  {
+    icon: Power,
+    title: "Any action",
+    description: "On or off, a climate mode and temperature, or any service with its data.",
+  },
+  {
+    icon: CalendarClock,
+    title: "Once, or again",
+    description:
+      "Runs once by default and leaves nothing behind. Repeats every day or every week if you ask.",
+  },
+  {
+    icon: RotateCcw,
+    title: "Survives restarts",
+    description: "A schedule missed while Home Assistant was down runs once, late, after startup.",
+  },
+  {
+    icon: Pencil,
+    title: "Quick to change",
+    description: "Spin the time, tap the day, done. Click a schedule to edit it, ✕ to cancel it.",
+  },
+  {
+    icon: Workflow,
+    title: "Made for automations",
+    description: "`later.add`, `later.cancel` and `later.run_now`, with no entity per schedule.",
+  },
+  {
+    icon: Languages,
+    title: "Speaks your language",
+    description: "18 languages, a UI editor, and a card that ships inside the integration.",
+  },
+];
+
+const BEHAVIOUR = [
+  {
+    term: "Clock times",
+    description:
+      "Times are in the Home Assistant time zone. A time that has already passed today means tomorrow.",
+  },
+  {
+    term: "“In 30 minutes”",
+    description:
+      "The delay becomes a fixed due time when you create the schedule, so a restart does not move it.",
+  },
+  {
+    term: "Repeating schedules",
+    description:
+      "They run at the same clock time every day or every week, also when the clocks change.",
+  },
+  {
+    term: "Restarts",
+    description: "Pending schedules are stored and run at their original time.",
+  },
+  {
+    term: "Missed schedules",
+    description:
+      "A schedule due while Home Assistant was down runs once, 10 seconds after startup, and is logged as late.",
+  },
+  {
+    term: "Permissions",
+    description:
+      "A schedule runs with the permissions of the user who created or last edited it. One created by an automation may run any action.",
+  },
+  {
+    term: "Failures",
+    description:
+      "A missing entity or service, or an error from the service, is logged with the schedule id, target and service. The run is not retried: the schedule is deleted, or waits for its next due time if it repeats.",
+  },
 ];
 
 const FAQ = [
@@ -57,11 +126,14 @@ const FAQ = [
 function Home() {
   return (
     <DocsPage page={page} toc={false}>
-      <div className="mb-14 grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1fr)_auto]">
+      <div className="mb-14 grid grid-cols-1 items-center gap-10 xl:grid-cols-[minmax(0,1fr)_22rem] xl:gap-12">
         <div className="flex min-w-0 flex-col gap-8">
-          <header>
-            <h1 className="text-[2.5rem] leading-[1.05] font-semibold tracking-[-0.035em] text-balance md:text-[3.25rem]">
-              Do it later. <span className="text-solar-ink">Once.</span>
+          <header className="@container">
+            <h1 className="text-[clamp(1.25rem,8.8cqi,3.25rem)] leading-[1.1] font-semibold tracking-[-0.035em] whitespace-nowrap">
+              <s className="text-muted-foreground after:bg-solar motion-safe:after:animate-strike relative block w-fit no-underline after:absolute after:inset-x-[-0.06em] after:top-[56%] after:h-[0.08em] after:origin-left after:rounded-full after:content-['']">
+                Remember to turn it off.
+              </s>{" "}
+              <span className="block">Later will.</span>
             </h1>
             <p className="text-foreground/75 mt-4 max-w-[52ch] text-[17px] leading-relaxed text-pretty">
               “Turn off the heater at 20:00”, “turn this off in 30 minutes”. Later runs a Home
@@ -82,32 +154,41 @@ function Home() {
               <BookOpen /> Read the guide
             </Link>
           </div>
-          <ul className="text-muted-foreground -mt-4 flex flex-wrap gap-x-2 text-xs">
-            {["HACS custom repository", "Home Assistant 2026.3+", "UI & YAML", "18 languages"].map(
-              (tag, index) => (
-                <li key={tag} className="flex items-center gap-2">
-                  {index > 0 ? <span aria-hidden>·</span> : null}
-                  {tag}
-                </li>
-              )
-            )}
-          </ul>
+          <div className="-mt-4 overflow-hidden">
+            <ul className="text-muted-foreground -ml-4 flex flex-wrap gap-y-1 text-xs">
+              {["Available in HACS", "Home Assistant 2026.3+", "UI & YAML", "18 languages"].map(
+                (tag) => (
+                  <li
+                    key={tag}
+                    className="relative pl-4 before:absolute before:left-1.5 before:content-['·']"
+                  >
+                    {tag}
+                  </li>
+                )
+              )}
+            </ul>
+          </div>
         </div>
-        <LiveCard
-          config={{ type: "custom:later-card", entity: "switch.heater" }}
-          className="mx-auto lg:mx-0"
-        />
+        <WatchItRun className="mx-auto lg:mx-0" />
       </div>
 
       <Section
         id="try-it"
         title="Try it"
-        description="The card above is the real one, against an in-memory Later and a dozen dummy devices: press + to schedule something, click a schedule to edit it, ✕ to cancel it. Nothing leaves this page."
+        description="The card above is the real one, with a dozen dummy devices: press + to schedule something, click a schedule to edit it, ✕ to cancel it. Schedules run when they are due, and nothing leaves this page."
       >
         <div className="grid gap-4 md:grid-cols-2">
           <div>
             <p className="mb-1 text-sm font-medium">On a dashboard</p>
-            <CodeBlock code="type: custom:later-card" />
+            <CodeBlock
+              code={`
+type: custom:later-card
+title: Heating
+entities:
+  - climate.office
+  - switch.heater
+`}
+            />
           </div>
           <div>
             <p className="mb-1 text-sm font-medium">From an automation or Developer tools</p>
@@ -125,68 +206,46 @@ data:
       </Section>
 
       <Section id="highlights" title="Highlights">
-        <ul className="text-foreground/85 grid max-w-3xl grid-cols-1 gap-x-8 gap-y-1 text-[15px] md:grid-cols-2">
-          {HIGHLIGHTS.map((highlight) => (
-            <li key={highlight} className="flex items-start gap-2.5 py-1">
-              <Check aria-hidden className="text-solar-ink mt-0.5 size-4 shrink-0" />
-              <span>{highlight}</span>
+        <ul className="bg-border grid gap-px overflow-hidden rounded-xl border sm:grid-cols-2 lg:grid-cols-3">
+          {HIGHLIGHTS.map(({ icon: Icon, title, description }) => (
+            <li key={title} className="bg-card p-5">
+              <Icon aria-hidden className="text-solar-ink size-5" />
+              <h3 className="mt-3 font-medium">{title}</h3>
+              <p className="text-muted-foreground [&_code]:bg-muted [&_code]:text-foreground/80 mt-1 text-sm leading-relaxed text-pretty [&_code]:rounded [&_code]:px-1 [&_code]:font-mono [&_code]:text-[12px]">
+                <Rich text={description} />
+              </p>
             </li>
           ))}
         </ul>
       </Section>
 
       <Section id="how-it-behaves" title="How it behaves">
-        <Prose>
-          <ul>
-            <li>
-              <strong>Clock times</strong> are in the Home Assistant time zone. A time that has
-              already passed today means tomorrow.
-            </li>
-            <li>
-              <strong>“In 30 minutes”</strong> is turned into a fixed due time when you create the
-              schedule, so a restart does not move it.
-            </li>
-            <li>
-              <strong>Repeating schedules</strong> run at the same clock time every day or every
-              week, also when the clocks change.
-            </li>
-            <li>
-              <strong>Restarts</strong>: pending schedules are stored and run at their original
-              time.
-            </li>
-            <li>
-              <strong>Missed schedules</strong> (due while Home Assistant was down) run once, 10
-              seconds after startup, and are logged as late.
-            </li>
-            <li>
-              <strong>Permissions</strong>: a schedule runs with the permissions of the user who
-              created or last edited it. One created by an automation may run any action.
-            </li>
-            <li>
-              <strong>Failures</strong> (missing entity or service, an error from the service) are
-              logged with the schedule id, target and service. The run is not retried: the schedule
-              is deleted, or waits for its next due time if it repeats.
-            </li>
-          </ul>
-        </Prose>
+        <dl className="divide-y border-y text-[15px] leading-relaxed">
+          {BEHAVIOUR.map(({ term, description }) => (
+            <div key={term} className="grid gap-x-8 py-3 sm:grid-cols-[12rem_minmax(0,1fr)]">
+              <dt className="font-medium">{term}</dt>
+              <dd className="text-foreground/75 max-w-[68ch] text-pretty">{description}</dd>
+            </div>
+          ))}
+        </dl>
       </Section>
 
       <Section id="faq" title="Common questions">
-        <div className="bg-card max-w-3xl divide-y overflow-hidden rounded-xl border">
+        <div className="bg-card divide-y overflow-hidden rounded-xl border">
           {FAQ.map((item) => (
-            <details key={item.question} className="group px-4 py-3.5">
-              <summary className="cursor-pointer list-none font-medium marker:hidden">
+            <details key={item.question} className="group">
+              <summary className="hover:bg-accent/60 cursor-pointer list-none px-4 py-3.5 font-medium transition-colors -outline-offset-2! [&::-webkit-details-marker]:hidden">
                 <span className="flex items-center justify-between gap-4">
                   {item.question}
-                  <span
+                  <Plus
                     aria-hidden
-                    className="text-muted-foreground transition-transform duration-200 group-open:rotate-45"
-                  >
-                    +
-                  </span>
+                    className="text-muted-foreground size-4 shrink-0 transition-transform duration-200 ease-(--ease-out-strong) group-open:rotate-45"
+                  />
                 </span>
               </summary>
-              <p className="text-foreground/80 mt-2 text-[15px] leading-relaxed">{item.answer}</p>
+              <p className="text-foreground/75 max-w-[68ch] px-4 pt-1 pb-4 text-[15px] leading-relaxed text-pretty">
+                {item.answer}
+              </p>
             </details>
           ))}
         </div>

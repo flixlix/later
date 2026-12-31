@@ -5,6 +5,7 @@
 /* Palette and type of cards.flixlix.com, so the two sites read as one family. */
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant rail (&:is([data-sidebar="collapsed"] aside *, [data-sidebar="collapsed"] aside));
 
 :root {
   --background: oklch(0.975 0.003 145);
@@ -64,6 +65,19 @@
   --font-sans: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --animate-strike: strike 500ms cubic-bezier(0.77, 0, 0.175, 1) 400ms backwards;
+  --animate-appear: appear 300ms var(--ease-out-strong);
+
+  @keyframes strike {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
 }
 
 @layer base {
@@ -72,9 +86,25 @@
   }
   html {
     scroll-padding-top: 5rem;
+    interpolate-size: allow-keywords;
   }
   body {
     @apply bg-background text-foreground;
+  }
+  details::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 200ms var(--ease-out-strong),
+      content-visibility 200ms allow-discrete;
+  }
+  details[open]::details-content {
+    height: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    details::details-content {
+      transition: none;
+    }
   }
   :focus-visible {
     @apply outline-ring/60 outline-2 outline-offset-2;

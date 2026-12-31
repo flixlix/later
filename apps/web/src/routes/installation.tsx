@@ -2,14 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { DocsPage } from "../components/docs-page";
 import {
-  BUTTON_OUTLINE,
   BUTTON_PRIMARY,
-  Callout,
   CodeBlock,
   HomeAssistantIcon,
   PageHeader,
   Prose,
   Section,
+  Step,
+  Steps,
 } from "../components/docs";
 import { pageHead } from "../lib/head";
 import { ADD_INTEGRATION_LINK, HACS_LINK, PAGE, REPO_URL } from "../lib/site";
@@ -30,41 +30,51 @@ function Installation() {
         description="Later needs Home Assistant 2026.3 or newer. The card ships inside the integration: there is no separate card download and no dashboard resource to add."
       />
 
-      <div className="mb-10 flex flex-wrap gap-2">
-        <a href={HACS_LINK} target="_blank" rel="noopener noreferrer" className={BUTTON_PRIMARY}>
-          <HomeAssistantIcon /> Open Later in HACS
-        </a>
-        <a
-          href={ADD_INTEGRATION_LINK}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={BUTTON_OUTLINE}
-        >
-          <HomeAssistantIcon /> Add the integration
-        </a>
-      </div>
-
       <Section id="hacs" title="HACS (recommended)">
-        <Callout title="Not in the default catalog yet">
-          Later is installed as a custom repository. The <strong>Open Later in HACS</strong> button
-          does step 1 for you.
-        </Callout>
-        <Prose>
-          <ol>
-            <li>
-              In HACS, open the <strong>⋮</strong> menu, choose <strong>Custom repositories</strong>{" "}
-              and add <code>{REPO_URL}</code> with type <strong>Integration</strong>.
-            </li>
-            <li>
-              Search for <strong>Later</strong>, select <strong>Download</strong> and restart Home
-              Assistant.
-            </li>
-            <li>
-              Go to <strong>Settings → Devices & services → Add integration → Later</strong>, or use
-              the <strong>Add the integration</strong> button above. It has no options.
-            </li>
-          </ol>
-        </Prose>
+        <Steps>
+          <Step title="Open Later in HACS">
+            <p>
+              The button opens Later in your own Home Assistant. You can also search for it in HACS.
+            </p>
+            <a
+              href={HACS_LINK}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={BUTTON_PRIMARY}
+            >
+              <HomeAssistantIcon /> Open Later in HACS
+            </a>
+          </Step>
+          <Step title="Download it and restart">
+            <p>
+              Select <strong className="text-foreground font-semibold">Download</strong>, then
+              restart Home Assistant.
+            </p>
+          </Step>
+          <Step title="Add the integration">
+            <p>
+              It has no options. By hand it is under Settings → Devices & services → Add integration
+              → Later.
+            </p>
+            <a
+              href={ADD_INTEGRATION_LINK}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={BUTTON_PRIMARY}
+            >
+              <HomeAssistantIcon /> Add the integration
+            </a>
+          </Step>
+          <Step title="Put the card on a dashboard">
+            <p>
+              Edit a dashboard, select{" "}
+              <strong className="text-foreground font-semibold">Add card</strong> and pick{" "}
+              <strong className="text-foreground font-semibold">Later</strong>, or paste this into
+              the YAML editor. Reload the browser once if the card isn't listed yet.
+            </p>
+            <CodeBlock code="type: custom:later-card" />
+          </Step>
+        </Steps>
       </Section>
 
       <Section id="manual" title="Manual installation">
@@ -78,7 +88,7 @@ function Installation() {
               Unpack it into a new folder <code>custom_components/later</code> in your Home
               Assistant config.
             </li>
-            <li>Restart Home Assistant and add the integration as above.</li>
+            <li>Restart Home Assistant and add the integration and the card as above.</li>
           </ol>
         </Prose>
         <CodeBlock
@@ -95,19 +105,19 @@ config/
         />
       </Section>
 
-      <Section id="verify" title="Verify the install">
+      <Section id="verify" title="If the card shows an error">
         <Prose>
-          <p>
-            Edit a dashboard, select <strong>Add card</strong> and pick <strong>Later</strong>, or
-            paste this into the YAML editor. Reload the browser once if the card isn't listed yet.
-          </p>
+          <ul>
+            <li>
+              <strong>“The Later integration is not installed”</strong>: Home Assistant doesn't have
+              the integration. Start at step 1.
+            </li>
+            <li>
+              <strong>“Installed but not set up”</strong>: it was downloaded but not added under
+              Devices & services. Do step 3.
+            </li>
+          </ul>
         </Prose>
-        <CodeBlock code="type: custom:later-card" />
-        <Callout variant="tip" title="Card shows an error?">
-          “The Later integration is not installed” means Home Assistant doesn't have the
-          integration; “installed but not set up” means it was downloaded but not added under
-          Devices & services.
-        </Callout>
       </Section>
 
       <Section id="how-the-card-loads" title="How the card is loaded">

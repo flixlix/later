@@ -18,7 +18,7 @@ export function DocsPage({
       <article className="min-w-0">
         {children}
         <SupportLinks />
-        <NextPageNav path={page.path} />
+        {page.path === "/" ? null : <NextPageNav path={page.path} />}
       </article>
       {toc ? (
         <aside className="hidden xl:block">

@@ -206,3 +206,19 @@ export function scheduleFields(
   };
   return { name: picked ?? kept ?? defaultName(fields), ...fields };
 }
+
+/** When a schedule that just ran is due again: the same clock time, or never. */
+export function nextDueTime(
+  { run_at: runAt, repeat }: Pick<ScheduleFields, "run_at" | "repeat">,
+  now: Date
+): Date | undefined {
+  if (!repeat) {
+    return undefined;
+  }
+  const due = new Date(runAt);
+  if (due > now) {
+    return due;
+  }
+  due.setDate(due.getDate() + (repeat === "daily" ? 1 : 7));
+  return nextDueTime({ run_at: due.toISOString(), repeat }, now);
+}

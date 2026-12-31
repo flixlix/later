@@ -14,7 +14,10 @@ Needs Home Assistant 2026.3 or newer. The card is part of the integration: no se
 
 ### HACS
 
-1. [Open Later in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=flixlix&repository=later&category=integration), or add `https://github.com/flixlix/later` in HACS as a custom repository of type **Integration**.
+1. Open Later in HACS with the button, or search for **Later** in HACS.
+
+   [![Open Later in HACS on your Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=flixlix&repository=later&category=integration)
+
 2. Download Later and restart Home Assistant.
 3. [Add the integration](https://my.home-assistant.io/redirect/config_flow_start/?domain=later): Settings → Devices & services → Add integration → Later. It has no options.
 4. Add the **Later** card to a dashboard (`type: custom:later-card`). Reload the browser once if it is not listed yet.

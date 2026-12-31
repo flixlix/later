@@ -8,10 +8,12 @@ import {
 import { PanelLeft, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef } from "react";
 
+import { Footer } from "../components/footer";
 import { Search } from "../components/search";
 import { Sidebar } from "../components/sidebar";
-import { BUTTON, GithubIcon, Scrim, cx } from "../components/docs";
-import { REPO_URL, findPage } from "../lib/site";
+import { BUTTON, GithubIcon, PageHeader, PageLinks, Scrim, cx } from "../components/docs";
+import { PAGES, REPO_URL, SITE_NAME, findPage } from "../lib/site";
+import { SIDEBAR_INIT_SCRIPT, toggleSidebar, useSidebarCollapsed } from "../lib/sidebar";
 import { THEME_INIT_SCRIPT } from "../lib/theme";
 import appCss from "../styles.css?url";
 
@@ -19,6 +21,7 @@ export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
+      { title: SITE_NAME },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "theme-color", content: "#f97316" },
     ],
@@ -28,6 +31,7 @@ export const Route = createRootRoute({
     ],
   }),
   shellComponent: RootDocument,
+  notFoundComponent: NotFound,
 });
 
 function RootDocument({ children }: { children: ReactNode }) {
@@ -35,6 +39,7 @@ function RootDocument({ children }: { children: ReactNode }) {
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: SIDEBAR_INIT_SCRIPT }} />
         <HeadContent />
       </head>
       <body className="font-sans antialiased selection:bg-solar/30">
@@ -45,17 +50,53 @@ function RootDocument({ children }: { children: ReactNode }) {
   );
 }
 
+function onSidebarShortcut(event: KeyboardEvent) {
+  const typing =
+    event.target instanceof Element && event.target.closest("input, textarea, [contenteditable]");
+  if (event.key.toLowerCase() === "b" && (event.metaKey || event.ctrlKey) && !typing) {
+    event.preventDefault();
+    toggleSidebar();
+  }
+}
+
+function NotFound() {
+  return (
+    <>
+      <PageHeader
+        eyebrow="404"
+        title="Nothing is scheduled here."
+        description="This page doesn't exist, or it moved. One of these might be what you were after."
+      />
+      <PageLinks
+        links={PAGES.map((page) => ({
+          to: page.path,
+          title: page.label,
+          description: page.description,
+        }))}
+      />
+    </>
+  );
+}
+
 function DocsLayout({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const page = findPage(pathname);
+  const collapsed = useSidebarCollapsed();
   const drawer = useRef<HTMLDialogElement>(null);
   const closeDrawer = () => drawer.current?.close();
 
   useEffect(closeDrawer, [pathname]);
+  useEffect(() => {
+    window.addEventListener("keydown", onSidebarShortcut);
+    return () => window.removeEventListener("keydown", onSidebarShortcut);
+  }, []);
 
   return (
     <div className="flex min-h-svh">
-      <aside className="bg-background sticky top-0 hidden h-svh w-64 shrink-0 border-r lg:block">
+      <aside
+        id="sidebar"
+        className="bg-background sticky top-0 hidden h-svh w-64 shrink-0 overflow-hidden border-r transition-[width] duration-200 ease-(--ease-out-strong) motion-reduce:transition-none lg:block rail:w-[49px]"
+      >
         <Sidebar />
       </aside>
       <dialog
@@ -84,6 +125,17 @@ function DocsLayout({ children }: { children: ReactNode }) {
             onClick={() => drawer.current?.showModal()}
             aria-label="Open navigation"
             className={cx(BUTTON, "hover:bg-accent -ml-1 size-8 px-0 lg:hidden")}
+          >
+            <PanelLeft />
+          </button>
+          <button
+            type="button"
+            onClick={toggleSidebar}
+            aria-label="Sidebar"
+            aria-expanded={!collapsed}
+            aria-controls="sidebar"
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className={cx(BUTTON, "hover:bg-accent -ml-1 size-8 px-0 max-lg:hidden")}
           >
             <PanelLeft />
           </button>
@@ -121,29 +173,7 @@ function DocsLayout({ children }: { children: ReactNode }) {
         <main className="flex-1 overflow-x-clip px-4 py-8 md:px-8 lg:px-12">
           <div className="mx-auto w-full max-w-5xl">{children}</div>
         </main>
-        <footer className="border-t px-4 py-6 md:px-8 lg:px-12">
-          <div className="text-muted-foreground mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 text-xs">
-            <p>Made by Luca, so the heater turns off even when you forget.</p>
-            <p className="inline-flex gap-3">
-              <a
-                href={`${REPO_URL}/blob/main/LICENSE`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-foreground decoration-solar font-medium underline-offset-4 hover:underline"
-              >
-                MIT License
-              </a>
-              <a
-                href="https://github.com/flixlix"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-foreground decoration-solar font-medium underline-offset-4 hover:underline"
-              >
-                @flixlix
-              </a>
-            </p>
-          </div>
-        </footer>
+        <Footer />
       </div>
     </div>
   );
