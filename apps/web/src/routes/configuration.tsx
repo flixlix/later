@@ -87,7 +87,8 @@ entities:
                 default name is renamed to match the change; a name you picked stays.
               </li>
               <li>
-                <strong>✕</strong> cancels a schedule without running it.
+                <strong>✕</strong> cancels a schedule without running it. One that ran shows a
+                check, or a warning if its action failed, for a moment and then leaves the list.
               </li>
             </ul>
           </Prose>

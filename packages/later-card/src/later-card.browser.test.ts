@@ -38,6 +38,9 @@ const mount = (later: FakeLater, config: object = {}) =>
 const rows = (root: ShadowRoot) =>
   [...root.querySelectorAll(".row")].map((row) => row.textContent?.replace(/\s+/g, " ").trim());
 
+const rowsLeft = (root: ShadowRoot, count: number) =>
+  vi.waitFor(() => expect(rows(root)).toHaveLength(count), 3000);
+
 const click = (root: ParentNode, selector: string) => {
   const element = root.querySelector<HTMLElement>(selector);
   if (!element) {
@@ -197,7 +200,8 @@ describe("pending list", () => {
 
     later.emit({ type: "ran", schedule: created, schedules: [] });
     await settle();
-    expect(rows(root)).toEqual([]);
+    expect(root.querySelector(".row")?.getAttribute("data-outcome")).toBe("ran");
+    await rowsLeft(root, 0);
     expect(root.querySelector(".empty")?.textContent).toContain("Nothing scheduled");
   });
 
@@ -235,7 +239,93 @@ describe("pending list", () => {
     await settle();
 
     expect(later.sent("later/cancel")).toEqual([{ type: "later/cancel", schedule_id: heater.id }]);
-    expect(rows(root).map((row) => row?.split(" ")[0])).toEqual(["Lamp"]);
+    await rowsLeft(root, 1);
+    expect(rows(root)[0]).toContain("Lamp");
+  });
+});
+
+const heightOf = (root: ShadowRoot, id: string) =>
+  root.querySelector(`[data-id="${id}"]`)?.getBoundingClientRect().height ?? 0;
+
+const allowMotion = () => {
+  const matchMedia = window.matchMedia.bind(window);
+  vi.spyOn(window, "matchMedia").mockImplementation((media) =>
+    matchMedia(media.includes("reduced-motion") ? "not all" : media)
+  );
+};
+
+describe("rows on the move", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  test("a new schedule unfolds, a cancelled one folds away at once", async () => {
+    allowMotion();
+    const later = new FakeLater([schedule({ name: "Lamp", now: NOW })]);
+    const { root } = await mount(later);
+    const created = schedule({ name: "Heater off", now: NOW });
+
+    later.emit({ type: "created", schedule: created, schedules: [...later.schedules, created] });
+    await vi.waitFor(() => expect(heightOf(root, created.id)).toBeGreaterThan(0), { interval: 5 });
+    expect(heightOf(root, created.id)).toBeLessThan(56);
+    await vi.waitFor(() => expect(heightOf(root, created.id)).toBeGreaterThanOrEqual(56));
+
+    later.emit({ type: "cancelled", schedule: created, schedules: later.schedules });
+    await vi.waitFor(() => expect(heightOf(root, created.id)).toBeLessThan(56), { interval: 5 });
+    await rowsLeft(root, 1);
+  });
+
+  test("a schedule that ran shows it did before it leaves, also when its state change arrives first", async () => {
+    const ran = schedule({ name: "Heat", entity_id: "climate.office", now: NOW });
+    const later = new FakeLater([ran]);
+    const { root, settle } = await mount(later);
+
+    later.emit({ type: "last_active", schedules: [], last_active: {} });
+    await settle();
+    expect(rows(root)).toHaveLength(1);
+    later.emit({ type: "ran", schedule: ran, schedules: [] });
+    await settle();
+
+    const row = root.querySelector(".row");
+    expect(row?.getAttribute("data-outcome")).toBe("ran");
+    expect(row?.hasAttribute("inert")).toBe(true);
+    await rowsLeft(root, 0);
+  });
+
+  test("a failed run is marked as failed", async () => {
+    const failed = schedule({ now: NOW });
+    const later = new FakeLater([failed]);
+    const { root, settle } = await mount(later);
+
+    later.emit({ type: "failed", schedule: failed, schedules: [] });
+    await settle();
+
+    expect(root.querySelector(".row")?.getAttribute("data-outcome")).toBe("failed");
+  });
+
+  test("a repeating schedule stays after its run", async () => {
+    const daily = schedule({ repeat: "daily", now: NOW });
+    const later = new FakeLater([daily]);
+    const { root, settle } = await mount(later);
+
+    later.emit({ type: "ran", schedule: daily, schedules: [daily] });
+    await settle();
+
+    expect(root.querySelector(".row")?.hasAttribute("data-outcome")).toBe(false);
+    expect(root.querySelector(".row")?.hasAttribute("inert")).toBe(false);
+  });
+
+  test("a heading leaves with its last row", async () => {
+    const daily = schedule({ repeat: "daily", now: NOW });
+    const once = schedule({ now: NOW });
+    const later = new FakeLater([daily, once]);
+    const { root } = await mount(later);
+    expect(root.querySelectorAll("h2.group")).toHaveLength(2);
+
+    later.emit({ type: "cancelled", schedule: daily, schedules: [once] });
+    await rowsLeft(root, 1);
+
+    expect(root.querySelectorAll("h2.group")).toHaveLength(0);
   });
 });
 
@@ -475,7 +565,7 @@ describe("creating a schedule", () => {
     await settle();
 
     expect(later.sent("later/cancel")).toHaveLength(1);
-    expect(rows(root)).toEqual([]);
+    await rowsLeft(root, 0);
   });
 
   test("shows the integration's error and keeps the form open", async () => {

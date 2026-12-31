@@ -1,7 +1,14 @@
 import { loadHaForm } from "@later/shared/ui-editor/load-ha-form";
 import { defineElement } from "@later/shared/utils/define-element";
 import { registerCustomCard } from "@later/shared/utils/register-custom-card";
-import { mdiClose, mdiPlus, mdiTimerSandComplete, mdiTimerOutline } from "@mdi/js";
+import {
+  mdiAlertCircleOutline,
+  mdiCheck,
+  mdiClose,
+  mdiPlus,
+  mdiTimerSandComplete,
+  mdiTimerOutline,
+} from "@mdi/js";
 import {
   type HomeAssistant,
   type LovelaceCard,
@@ -16,7 +23,9 @@ import { actionSummary } from "./actions";
 import { LaterCreateForm } from "./create-form";
 import { type Localize, localizer } from "./localize";
 import { type Clock, clockLabel, dueDayLabel, msToNextMinute, timeOfDay } from "./time";
+import { enter, fadeIn, leave } from "./row-motion";
 import { scheduleText } from "./schedule-text";
+import { GROUPS, groupKey, keepDeparted, partsOf } from "./shown-list";
 import { LaterTimeFields } from "./time-fields";
 import { LaterTimeWheel } from "./time-wheel";
 import {
@@ -24,8 +33,8 @@ import {
   type LastActive,
   type LaterCardConfig,
   laterCardConfigStruct,
-  REPEATS,
   type Schedule,
+  type ScheduleEvent,
 } from "./types";
 import { LaterCardEditor } from "./ui-editor/ui-editor";
 import {
@@ -50,6 +59,8 @@ defineElement("later-time-wheel", LaterTimeWheel);
 
 const PHONE = window.matchMedia("(max-width: 600px), (max-height: 500px)");
 const UNDO_MS = 8000;
+/** How long a row stays after its run, so its outcome can be read. */
+const OUTCOME_MS = 900;
 
 const INSTALL_URL =
   "https://my.home-assistant.io/redirect/hacs_repository/?owner=flixlix&repository=later&category=integration";
@@ -73,6 +84,10 @@ export class LaterCard extends LitElement implements LovelaceCard {
   @state() private _config?: LaterCardConfig;
   /** Undefined until the subscription delivers the first list. */
   @state() private _schedules?: Schedule[];
+  /** `_schedules` and the rows still on their way out. */
+  @state() private _shown: Schedule[] = [];
+  /** How the rows on their way out ended, once known. */
+  @state() private _outcomes: Record<string, "ran" | "failed"> = {};
   @state() private _lastActive: Record<string, LastActive> = {};
   @state() private _error?: WebsocketError;
   @state() private _phone = PHONE.matches;
@@ -165,7 +180,7 @@ export class LaterCard extends LitElement implements LovelaceCard {
     this._error = undefined;
     this._unsubscribe = subscribeSchedules(this.hass, (event) => {
       this._now = new Date();
-      this._schedules = event.schedules;
+      this._show(event);
       if ("last_active" in event) {
         this._lastActive = event.last_active;
       }
@@ -173,6 +188,66 @@ export class LaterCard extends LitElement implements LovelaceCard {
       this._error = websocketError(error);
       return () => Promise.resolve();
     });
+  }
+
+  private _show(event: ScheduleEvent): void {
+    const before = this._schedules;
+    const next = event.schedules;
+    this._schedules = next;
+    if (!before || event.type === "list" || document.hidden) {
+      this._shown = next;
+      this._outcomes = {};
+      return;
+    }
+    const pending = new Set(next.map((schedule) => schedule.id));
+    this._shown = keepDeparted(this._shown, next);
+    if ("schedule" in event && !pending.has(event.schedule.id)) {
+      const { id } = event.schedule;
+      if (event.type === "ran" || event.type === "late_ran") {
+        this._outcomes = { ...this._outcomes, [id]: "ran" };
+      } else if (event.type === "failed") {
+        this._outcomes = { ...this._outcomes, [id]: "failed" };
+      }
+    }
+    void this._moveRows(before, next, event);
+  }
+
+  /** Unfolds what `next` adds to the list and folds away what it no longer has. */
+  private async _moveRows(
+    before: Schedule[],
+    next: Schedule[],
+    event: ScheduleEvent
+  ): Promise<void> {
+    await this.updateComplete;
+    const old = partsOf(before);
+    const current = partsOf(next);
+    const ended = "schedule" in event ? event.schedule.id : undefined;
+    const delay = event.type === "cancelled" ? 0 : OUTCOME_MS;
+    this.renderRoot.querySelectorAll<HTMLElement>("[data-part]").forEach((element) => {
+      const part = element.dataset.part ?? "";
+      if (current.has(part)) {
+        if (!old.has(part)) {
+          enter(element);
+        }
+      } else if (old.has(part) || part === ended) {
+        leave(element, delay, () => void this._removeRow(part));
+      }
+    });
+  }
+
+  private async _removeRow(id: string): Promise<void> {
+    const pending = new Set(this._schedules?.map((schedule) => schedule.id));
+    if (pending.has(id) || !this._shown.some((schedule) => schedule.id === id)) {
+      return;
+    }
+    this._shown = this._shown.filter((schedule) => schedule.id !== id);
+    const { [id]: _ended, ...outcomes } = this._outcomes;
+    this._outcomes = outcomes;
+    await this.updateComplete;
+    const empty = this.renderRoot.querySelector<HTMLElement>(".empty");
+    if (empty) {
+      fadeIn(empty);
+    }
   }
 
   private get _localize(): Localize {
@@ -195,7 +270,7 @@ export class LaterCard extends LitElement implements LovelaceCard {
       return html`<p class="muted">${this._localize("card.loading")}</p>`;
     }
     return html`${this._creating ? this._renderDialog() : nothing}
-      ${this._schedules.length ? this._renderList(this._schedules) : this._renderEmpty()}
+      ${this._shown.length ? this._renderList(this._shown) : this._renderEmpty()}
       <ha-button class="schedule" size="l" @click=${() => this._openForm()}>
         <ha-svg-icon slot="start" .path=${mdiPlus}></ha-svg-icon>
         ${this._localize("card.schedule_action")}
@@ -277,14 +352,14 @@ export class LaterCard extends LitElement implements LovelaceCard {
   private _renderList(schedules: Schedule[]) {
     const clock = clockOf(this.hass);
     const repeats = schedules.some((schedule) => schedule.repeat);
-    const groups = [null, ...REPEATS].map((after) => {
-      const group = schedules.filter((schedule) => (schedule.repeat ?? null) === after);
+    const groups = GROUPS.map((after) => {
+      const group = schedules.filter((schedule) => schedule.repeat === after);
       if (group.length === 0) {
         return nothing;
       }
-      const key = after ?? "once";
+      const key = groupKey(after);
       const heading = this._localize(`repeat.${key}`);
-      return html`${repeats ? html`<h2 class="group">${heading}</h2>` : nothing}
+      return html`${repeats ? html`<h2 class="group" data-part=${key}>${heading}</h2>` : nothing}
         <ul class="list" data-group=${key} aria-label=${repeats ? heading : nothing}>
           ${repeat(
             group,
@@ -301,11 +376,25 @@ export class LaterCard extends LitElement implements LovelaceCard {
     const runAt = new Date(schedule.run_at);
     const stateObj = schedule.entity_id ? this.hass.states[schedule.entity_id] : undefined;
     const { title, detail } = scheduleText(schedule, this._targetOf(schedule), clock, t);
-    return html`<li class="row" data-id=${schedule.id}>
+    const leaving = !this._schedules?.some((pending) => pending.id === schedule.id);
+    const outcome = leaving ? this._outcomes[schedule.id] : undefined;
+    return html`<li
+      class="row"
+      data-id=${schedule.id}
+      data-part=${schedule.id}
+      data-outcome=${outcome ?? nothing}
+      aria-hidden=${leaving ? "true" : nothing}
+      ?inert=${leaving}
+    >
       ${
-        stateObj
-          ? html`<ha-state-icon .hass=${this.hass} .stateObj=${stateObj}></ha-state-icon>`
-          : html`<ha-svg-icon .path=${mdiTimerSandComplete}></ha-svg-icon>`
+        outcome
+          ? html`<ha-svg-icon
+              class="outcome"
+              .path=${outcome === "ran" ? mdiCheck : mdiAlertCircleOutline}
+            ></ha-svg-icon>`
+          : stateObj
+            ? html`<ha-state-icon .hass=${this.hass} .stateObj=${stateObj}></ha-state-icon>`
+            : html`<ha-svg-icon .path=${mdiTimerSandComplete}></ha-svg-icon>`
       }
       <button
         class="open"
@@ -482,6 +571,10 @@ export class LaterCard extends LitElement implements LovelaceCard {
       font-weight: var(--ha-font-weight-medium, 500);
       line-height: 16px;
       color: var(--secondary-text-color);
+      transition: margin-top 200ms cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    .row[inert] {
+      pointer-events: none;
     }
     .group:first-of-type {
       margin-top: 0;
@@ -502,6 +595,19 @@ export class LaterCard extends LitElement implements LovelaceCard {
     .row > ha-state-icon {
       color: var(--state-icon-color, var(--secondary-text-color));
       flex: none;
+    }
+    .row > .outcome {
+      color: var(--success-color, #43a047);
+      animation: outcome 200ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .row[data-outcome="failed"] > .outcome {
+      color: var(--error-color, #db4437);
+    }
+    @keyframes outcome {
+      from {
+        opacity: 0;
+        transform: scale(0.8);
+      }
     }
     .open {
       flex: 1;
@@ -601,8 +707,12 @@ export class LaterCard extends LitElement implements LovelaceCard {
       }
     }
     @media (prefers-reduced-motion: reduce) {
-      .sheet {
+      .sheet,
+      .row > .outcome {
         animation: none;
+      }
+      .group {
+        transition: none;
       }
       .open:active,
       .icon:active {
