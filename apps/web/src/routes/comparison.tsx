@@ -31,7 +31,6 @@ const ROWS: { topic: string; later: Support; scheduler: Support }[] = [
   },
   { topic: "Suggests the action", later: { has: true }, scheduler: { has: false } },
   { topic: "“In 30 minutes”", later: { has: true }, scheduler: { has: false } },
-  { topic: "Undo after scheduling", later: { has: true }, scheduler: { has: false } },
   { topic: "Missed one-off runs late", later: { has: true }, scheduler: { has: false } },
   { topic: "Failed runs in the logbook", later: { has: true }, scheduler: { has: false } },
   {
