@@ -1,7 +1,13 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Check, Minus } from "lucide-react";
 
-import { Downloads, OutageTimelines, PhoneSteps, WhichOne } from "../components/comparison-charts";
+import {
+  Downloads,
+  Forms,
+  OutageTimelines,
+  PhoneSteps,
+  WhichOne,
+} from "../components/comparison-charts";
 import { DocsPage } from "../components/docs-page";
 import { PageHeader, Prose, Section } from "../components/docs";
 import { pageHead } from "../lib/head";
@@ -101,12 +107,27 @@ function Comparison() {
         <PhoneSteps />
         <Prose>
           <p>
-            Later suggests the action, so there is nothing else to pick.{" "}
+            No action to pick, no option to change.{" "}
             <Link to="/" hash="try-it">
               Try it
             </Link>
           </p>
         </Prose>
+      </Section>
+
+      <Section
+        id="design"
+        title="Modern, and built around you"
+        description="Pick a device, and Later suggests what to do with it."
+      >
+        <Forms />
+        <p className="text-muted-foreground text-xs leading-relaxed">
+          Scheduler's picture is from{" "}
+          <a className="underline underline-offset-2" href={SCHEDULER_CARD_URL}>
+            its README
+          </a>
+          , by nielsfaber.
+        </p>
       </Section>
 
       <Section id="install" title="One thing to install">

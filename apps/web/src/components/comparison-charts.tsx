@@ -111,6 +111,76 @@ export function PhoneSteps() {
   );
 }
 
+function Form({
+  name,
+  image,
+  width,
+  height,
+  alt,
+  quick,
+  children,
+}: {
+  name: string;
+  image: string;
+  width: number;
+  height: number;
+  alt: string;
+  quick?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <figure className="bg-card flex flex-col overflow-hidden rounded-xl border">
+      <div
+        className={cx(
+          "grid place-items-center border-b px-4 py-6 @2xl:h-80",
+          quick ? "bg-solar/12" : "bg-muted/60"
+        )}
+      >
+        <img
+          src={image}
+          width={width}
+          height={height}
+          alt={alt}
+          loading="lazy"
+          className="h-auto max-h-[270px] w-auto max-w-full rounded-2xl shadow-lg ring-1 ring-black/5"
+        />
+      </div>
+      <figcaption className="px-4 py-3.5 text-sm leading-relaxed @2xl:px-5">
+        <span className="block font-medium">{name}</span>
+        <span className="text-muted-foreground">{children}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+export function Forms() {
+  return (
+    <div className="@container">
+      <div className="grid gap-4 @2xl:grid-cols-2">
+        <Form
+          name="Later"
+          image="/comparison/later-form.webp"
+          width={780}
+          height={940}
+          alt="Later's form on a phone: the heater, big Off and On buttons, a time wheel at 20:00, the next seven days and a Schedule button."
+          quick
+        >
+          One sheet with big buttons and a time wheel, all in reach of your thumb.
+        </Form>
+        <Form
+          name="Scheduler"
+          image="/comparison/scheduler-form.webp"
+          width={559}
+          height={486}
+          alt="Scheduler's form: repeated days, time with up and down arrows, a link to scheme mode, and an action with its entity."
+        >
+          More settings up front. Days and action each open another dialog.
+        </Form>
+      </div>
+    </div>
+  );
+}
+
 function Download({
   name,
   quick,
