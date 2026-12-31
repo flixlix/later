@@ -24,6 +24,11 @@ type Support = { has: boolean; detail?: string };
 
 const ROWS: { topic: string; later: Support; scheduler: Support }[] = [
   { topic: "Card included", later: { has: true }, scheduler: { has: false } },
+  {
+    topic: "Native feel on iOS",
+    later: { has: true, detail: "Time wheel, bottom sheet" },
+    scheduler: { has: false },
+  },
   { topic: "Suggests the action", later: { has: true }, scheduler: { has: false } },
   { topic: "“In 30 minutes”", later: { has: true }, scheduler: { has: false } },
   { topic: "Undo after scheduling", later: { has: true }, scheduler: { has: false } },
@@ -101,7 +106,20 @@ function Comparison() {
       <PageHeader
         eyebrow="Compare"
         title="Later or Scheduler?"
-        description="Later is for a quick one-off from your phone. Scheduler by nielsfaber is for your weekly routine."
+        description={
+          <>
+            You may be familiar with{" "}
+            <a
+              className="text-foreground decoration-solar font-medium underline underline-offset-4"
+              href={SCHEDULER_URL}
+            >
+              Scheduler by nielsfaber
+            </a>{" "}
+            and be asking yourself right now: isn't this the same? Well, not quite. Scheduler runs
+            your weekly routine. Later is for the quick one-off you set on your phone and forget
+            about.
+          </>
+        }
       />
 
       <Section
