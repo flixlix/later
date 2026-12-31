@@ -147,6 +147,7 @@ export function Search({ className }: { className?: string }) {
 function SearchDialog({ onClose }: { onClose: () => void }) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
+  const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -154,6 +155,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     dialog.current?.showModal();
+    input.current?.focus();
   }, []);
 
   useEffect(() => {
@@ -195,7 +197,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
         <div className="flex items-center gap-2 border-b px-3">
           <SearchIcon className="text-muted-foreground size-4 shrink-0" />
           <input
-            autoFocus
+            ref={input}
             type="search"
             placeholder="Search pages, options, services…"
             value={query}
