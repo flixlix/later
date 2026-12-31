@@ -26,13 +26,23 @@ Closes #<issue>
 <what was deliberately left out, and why>
 ```
 
-Skip preambles, keep prose brief, and use the vocabulary from [`CONTEXT.md`](../CONTEXT.md): schedule, due time, action, shortcut, target, run, late run, cancel, pending list. Drop a section only when it would be empty.
+Skip preambles and use the vocabulary from [`CONTEXT.md`](../CONTEXT.md): schedule, due time, action, shortcut, target, run, late run, cancel, pending list. Drop a section only when it would be empty.
+
+## Length
+
+A reviewer reads the body in under a minute: at most 150 words in the whole body, not counting code blocks and image links. Count them before you post, and again after every edit.
+
+- Summary: at most two sentences, one view and three bullets of one line each.
+- Every other section: at most three lines.
+- Keep what changes the reviewer's decision. Styling details, how it works and how you got there stay in the diff, the commits and the preview.
+- When a PR grows, rewrite the body for the whole change instead of adding a paragraph per commit. Group small changes into one bullet: "Polish: icons, spacing and animations on the home page."
+- When the main changes do not fit in three bullets, split the PR. If it has to stay whole, name the three that matter most and sum up the rest in one line.
 
 ## Summary
 
-Write the "what" from the issue or the request, not from the diff. When a PR holds several changes, give each its own line.
+Write the "what" from the issue or the request, not from the diff.
 
-Then pick the smallest view that makes the key point and put it next to the sentence it supports. One is usually enough. Keep only the calls, files and fields a reviewer needs to follow it:
+Then pick the smallest view that makes the key point and put it next to the sentence it supports. Keep only the calls, files and fields a reviewer needs to follow it:
 
 - **A service or websocket change:** the call a user or the card makes.
 

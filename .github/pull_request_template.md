@@ -1,4 +1,4 @@
-<!-- How to fill this in: docs/pull-requests.md -->
+<!-- How to fill this in: docs/pull-requests.md. At most 150 words. -->
 
 Closes #
 
