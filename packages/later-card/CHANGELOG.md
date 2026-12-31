@@ -1,5 +1,17 @@
 # later-card
 
+## 0.1.6
+
+### Patch Changes
+
+- **New:** The form's days fit on one line, also on a phone, and its button always reads **Schedule** (or **Save** when editing) instead of repeating the action and time. ([#44](https://github.com/flixlix/later/pull/44))
+
+- **New:** An entity with only one action, such as a script or scene, shows it as plain text in the form instead of a big button with nothing to choose. ([#47](https://github.com/flixlix/later/pull/47))
+
+- **New:** Schedules slide into the list when added and fold away when cancelled. One that ran shows a check first, or a warning if its action failed, so you see why it leaves. ([#44](https://github.com/flixlix/later/pull/44))
+
+- **New:** A schedule whose device is unavailable when it is due waits for it for up to 10 minutes and runs once it is back. If it stays away, the run is reported as failed; before, it was reported as done although nothing happened. ([#49](https://github.com/flixlix/later/pull/49))
+
 ## 0.1.5
 
 ### Patch Changes
