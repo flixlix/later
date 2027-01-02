@@ -11,8 +11,8 @@
     "test": "vp test run"
   },
   "dependencies": {
-    "@fontsource-variable/jetbrains-mono": "^6.0.0",
-    "@fontsource-variable/schibsted-grotesk": "^6.0.0",
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "@fontsource-variable/schibsted-grotesk": "^6.0.1",
     "@later/shared": "workspace:*",
     "@mdi/js": "catalog:packages",
     "@tailwindcss/vite": "4.3.5",
@@ -22,7 +22,7 @@
     "custom-card-helpers": "catalog:packages",
     "later-card": "workspace:*",
     "lit": "catalog:packages",
-    "lucide-react": "^1.96.0",
+    "lucide-react": "^1.97.0",
     "nitro": "3.0.26122300",
     "react": "catalog:",
     "react-dom": "catalog:",
